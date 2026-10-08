@@ -1,24 +1,44 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AuthHeader, AuthLayout } from "@/components/cashronicle/auth-layout";
+import { Brand, PillButton } from "@/components/cashronicle/shared";
+import { getSession } from "@/lib/cashronicle/session";
+import { startDemoSession } from "@/services/authentication";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Welcome to Cashronicle Insight" },
+      { name: "description", content: "Explore a calm, demo-only way to understand your spending patterns." },
+      { property: "og:title", content: "Welcome to Cashronicle Insight" },
+      { property: "og:description", content: "Explore a calm, demo-only way to understand your spending patterns." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: WelcomePage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function WelcomePage() {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    if (getSession()) void navigate({ to: "/home" });
+    const timer = window.setTimeout(() => setLoading(false), 400);
+    return () => window.clearTimeout(timer);
+  }, [navigate]);
+
+  if (loading) return <div className="cr-loading-screen"><Brand /><p className="cr-auth-description">A little clarity, at your own pace.</p><footer className="cr-auth-footnote">Prototype using demo data. Not financial advice.</footer></div>;
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <AuthLayout note="This is a prototype that uses demo data. It is not a bank, a financial advisor, or a production system.">
+      <AuthHeader eyebrow="A calmer view of your money" title="Understand your spending better." description="Upload your transactions, explore spending patterns, and ask questions about your data. You stay in control." />
+      <div className="cr-form">
+        <PillButton asChild className="cr-full"><Link to="/signup">Get started <ArrowRight size={16} /></Link></PillButton>
+        <PillButton className="cr-full" variant="secondary" type="button" onClick={async () => { await startDemoSession(); await navigate({ to: "/home" }); }}>View demo <Sparkles size={16} /></PillButton>
+        <div className="cr-form-links" style={{ justifyContent: "center" }}>Already have a demo account? <Link className="cr-link" to="/login">Log in</Link></div>
+      </div>
+    </AuthLayout>
   );
 }
