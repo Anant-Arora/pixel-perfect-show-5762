@@ -1,0 +1,4 @@
+- [ ] Build Cashronicle account screens and in-memory mock services.
+- [ ] Build responsive six-route interior shell and demo states.
+- [ ] Add semantic design tokens, accessibility, and route metadata.
+- [ ] Verify routing, account flows, responsive presentation, and build diagnostics.
