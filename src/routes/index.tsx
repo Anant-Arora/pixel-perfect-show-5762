@@ -3,8 +3,7 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AuthHeader, AuthLayout } from "@/components/cashronicle/auth-layout";
 import { Brand, PillButton } from "@/components/cashronicle/shared";
-import { getSession } from "@/lib/cashronicle/session";
-import { startDemoSession } from "@/services/authentication";
+import { useCashronicleAuth } from "@/lib/cashronicle/auth-context";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -22,12 +21,13 @@ export const Route = createFileRoute("/")({
 
 function WelcomePage() {
   const navigate = useNavigate();
+  const { user, startDemo } = useCashronicleAuth();
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    if (getSession()) void navigate({ to: "/home" });
+    if (user) void navigate({ to: "/app" });
     const timer = window.setTimeout(() => setLoading(false), 400);
     return () => window.clearTimeout(timer);
-  }, [navigate]);
+  }, [navigate, user]);
 
   if (loading) return <div className="cr-loading-screen"><Brand /><p className="cr-auth-description">A little clarity, at your own pace.</p><footer className="cr-auth-footnote">Prototype using demo data. Not financial advice.</footer></div>;
 
@@ -36,7 +36,7 @@ function WelcomePage() {
       <AuthHeader eyebrow="A calmer view of your money" title="Understand your spending better." description="Upload your transactions, explore spending patterns, and ask questions about your data. You stay in control." />
       <div className="cr-form">
         <PillButton asChild className="cr-full"><Link to="/signup">Get started <ArrowRight size={16} /></Link></PillButton>
-        <PillButton className="cr-full" variant="secondary" type="button" onClick={async () => { await startDemoSession(); await navigate({ to: "/home" }); }}>View demo <Sparkles size={16} /></PillButton>
+        <PillButton className="cr-full" variant="secondary" type="button" onClick={() => { startDemo(); void navigate({ to: "/app" }); }}>View demo <Sparkles size={16} /></PillButton>
         <div className="cr-form-links" style={{ justifyContent: "center" }}>Already have a demo account? <Link className="cr-link" to="/login">Log in</Link></div>
       </div>
     </AuthLayout>

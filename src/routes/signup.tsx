@@ -3,7 +3,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { AuthHeader, AuthLayout, Field } from "@/components/cashronicle/auth-layout";
 import { PillButton, PillInput } from "@/components/cashronicle/shared";
-import { createDemoAccount } from "@/services/authentication";
+import { useCashronicleAuth } from "@/lib/cashronicle/auth-context";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({ meta: [
@@ -22,6 +22,7 @@ type SignupField = keyof SignupValues;
 
 function SignupPage() {
   const navigate = useNavigate();
+  const { signUp } = useCashronicleAuth();
   const [values, setValues] = useState<SignupValues>({ name: "", email: "", password: "", confirm: "" });
   const [touched, setTouched] = useState<Partial<Record<SignupField, boolean>>>({});
   const [accepted, setAccepted] = useState(false);
@@ -42,7 +43,7 @@ function SignupPage() {
     if (Object.values(errors).some(Boolean) || !accepted) return;
     setLoading(true);
     try {
-      await createDemoAccount(values.name, values.email);
+      await signUp(values.name, values.email);
       await navigate({ to: "/profile-setup" });
     } finally { setLoading(false); }
   }
