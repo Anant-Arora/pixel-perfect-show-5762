@@ -1,18 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { authenticateDemo, createDemoAccount } from "@/services/authentication";
-import { clearSession, getSession, setSession, type DemoUser } from "@/lib/cashronicle/session";
-
-type AuthListener = (user: DemoUser | null) => void;
-const authListeners = new Set<AuthListener>();
-
-function notifyAuthChange(user: DemoUser | null) {
-  authListeners.forEach((listener) => listener(user));
-}
-
-export function onAuthChange(callback: AuthListener) {
-  authListeners.add(callback);
-  return () => authListeners.delete(callback);
-}
+import { getSession, onAuthChange, signIn as serviceSignIn, signOut as serviceSignOut, signUp as serviceSignUp } from "@/services/authentication";
+import { setSession, type DemoUser } from "@/lib/cashronicle/session";
 
 export interface CashronicleAuth {
   user: DemoUser | null;
@@ -42,27 +30,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
-    const signedIn = await authenticateDemo(email, password);
+    const signedIn = await serviceSignIn(email, password);
     if (!signedIn) return false;
     setIsDemo(false);
     setUser(signedIn);
-    notifyAuthChange(signedIn);
     return true;
   }, []);
 
   const signUp = useCallback(async (name: string, email: string) => {
-    const created = await createDemoAccount(name, email);
+    const created = await serviceSignUp(name, email);
     setIsDemo(false);
     setUser(created);
-    notifyAuthChange(created);
     return created;
   }, []);
 
-  const signOut = useCallback(() => {
-    clearSession();
+  const signOut = useCallback(async () => {
+    await serviceSignOut();
     setUser(null);
     setIsDemo(false);
-    notifyAuthChange(null);
   }, []);
 
   const startDemo = useCallback(() => {
@@ -70,7 +55,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(demoUser);
     setUser(demoUser);
     setIsDemo(true);
-    notifyAuthChange(demoUser);
   }, []);
 
   const value = useMemo(() => ({ user, isDemo, isLoading, signIn, signUp, signOut, startDemo }), [user, isDemo, isLoading, signIn, signUp, signOut, startDemo]);
