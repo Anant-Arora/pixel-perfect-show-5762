@@ -11,27 +11,27 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { demoScenarios, getSelectedScenario, setSelectedScenario } from "@/lib/cashronicle/preferences";
-import { clearSession, getSession } from "@/lib/cashronicle/session";
+import { useCashronicleAuth } from "@/lib/cashronicle/auth-context";
 import { Brand, PillButton, StatusBadge } from "@/components/cashronicle/shared";
 
 const navItems = [
-  { to: "/home", label: "Home", icon: Home },
-  { to: "/upload", label: "Upload", icon: Upload },
-  { to: "/transactions", label: "Transactions", icon: WalletCards },
-  { to: "/insights", label: "Insights", icon: BarChart3 },
-  { to: "/ask", label: "Ask Cashronicle", icon: CircleHelp },
-  { to: "/settings", label: "Settings", icon: Settings },
+  { to: "/app", label: "Home", icon: Home },
+  { to: "/app/upload", label: "Upload", icon: Upload },
+  { to: "/app/transactions", label: "Transactions", icon: WalletCards },
+  { to: "/app/insights", label: "Insights", icon: BarChart3 },
+  { to: "/app/ask", label: "Ask Cashronicle", icon: CircleHelp },
+  { to: "/app/settings", label: "Settings", icon: Settings },
 ] as const;
 
 export function AppShell({ title, children }: { title: string; children: React.ReactNode }) {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const user = getSession();
+  const { user, signOut } = useCashronicleAuth();
   const [scenario, updateScenario] = useState(getSelectedScenario());
   const initials = (user?.name ?? "Aarav").split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 
   function logout() {
-    clearSession();
+    signOut();
     void navigate({ to: "/" });
   }
 
@@ -46,7 +46,7 @@ export function AppShell({ title, children }: { title: string; children: React.R
   return (
     <div className="app-shell cr-app-frame">
       <aside className="cr-sidebar cr-app-sidebar">
-        <Link to="/home" aria-label="Cashronicle Home"><Brand interior /></Link>
+        <Link to="/app" aria-label="Cashronicle Home"><Brand interior /></Link>
         <nav className="cr-nav" aria-label="Main navigation">
           {navItems.map(({ to, label, icon: Icon }) => (
             <Link key={to} to={to} className="cr-nav-link" data-active={pathname === to} aria-current={pathname === to ? "page" : undefined}>
@@ -68,7 +68,7 @@ export function AppShell({ title, children }: { title: string; children: React.R
       <main className="cr-app-main">
         <header className="cr-topbar">
           <div className="cr-topbar-heading">
-            {title === "Settings" ? <Link to="/home" className="cr-settings-back"><ArrowLeft size={17} /><span>Back</span></Link> : null}
+            {title === "Settings" ? <Link to="/app" className="cr-settings-back"><ArrowLeft size={17} /><span>Back</span></Link> : null}
             <h1 className="cr-page-title">{title}</h1>
           </div>
           <div className="cr-topbar-tools">
