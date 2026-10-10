@@ -1,37 +1,54 @@
-import pandas as pd
 import hashlib
-from typing import Tuple, Dict, Any
+from typing import Any
 
-def generate_dedupe_hash(row) -> str:
-    """Generate stable dedupe hash."""
-    hash_input = f"{row.get('txn_date', '')}{row.get('amount', 0)}{row.get('direction', '')}{row.get('merchant', '')}{row.get('source_reference', '')}"
-    return hashlib.md5(hash_input.encode()).hexdigest()
+import pandas as pd
 
-def deduplicate_transactions(df: pd.DataFrame, flag_possible_duplicates: bool = True) -> Tuple[pd.DataFrame, Dict[str, Any]]:
-    """Remove exact duplicates and flag possible duplicates."""
-    df['dedupe_hash'] = df.apply(generate_dedupe_hash, axis=1)
-    
-    original_count = len(df)
-    df_no_duplicates = df.drop_duplicates(subset=['dedupe_hash'], keep='first')
-    exact_duplicates_removed = original_count - len(df_no_duplicates)
-    
+
+def generate_dedupe_hash(row: pd.Series) -> str:
+    txn_date = "" if pd.isna(row.get("txn_date")) else str(row.get("txn_date"))
+    amount = 0 if pd.isna(row.get("amount")) else float(row.get("amount"))
+    direction = "" if pd.isna(row.get("direction")) else str(row.get("direction"))
+    merchant = "" if pd.isna(row.get("merchant")) else str(row.get("merchant"))
+    reference = "" if pd.isna(row.get("source_reference")) else str(row.get("source_reference"))
+
+    hash_input = (
+        f"{txn_date}|{amount:.2f}|{direction}|{merchant}|{reference}"
+    )
+
+    return hashlib.md5(hash_input.encode("utf-8")).hexdigest()
+
+
+def deduplicate_transactions(
+    dataframe: pd.DataFrame,
+    flag_possible_duplicates: bool = True
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    dataframe["dedupe_hash"] = dataframe.apply(
+        generate_dedupe_hash,
+        axis=1
+    )
+
+    original_count = len(dataframe)
+
+    dataframe = dataframe.drop_duplicates(
+        subset=["dedupe_hash"],
+        keep="first"
+    ).copy()
+
+    exact_duplicates_removed = original_count - len(dataframe)
+
     possible_duplicates = 0
+
     if flag_possible_duplicates:
-        grouped = df_no_duplicates.groupby(['txn_date', 'amount', 'merchant', 'direction'])
-        possible_duplicate_mask = grouped.transform('size') > 1
-        
-        if 'source_reference' in df_no_duplicates.columns:
-            df_final = df_no_duplicates.drop_duplicates(subset=['txn_date', 'amount', 'merchant', 'direction'], keep='first')
-            possible_duplicates = len(df_no_duplicates) - len(df_final)
-            df_final['possible_duplicate'] = False
-        else:
-            df_final = df_no_duplicates.copy()
-            df_final['possible_duplicate'] = possible_duplicate_mask
-            possible_duplicates = possible_duplicate_mask.sum()
-    
-    return df_final, {
+        duplicate_group_sizes = dataframe.groupby(
+            ["txn_date", "amount", "merchant", "direction"]
+        )["txn_date"].transform("size")
+
+        dataframe["possible_duplicate"] = duplicate_group_sizes > 1
+        possible_duplicates = int(dataframe["possible_duplicate"].sum())
+
+    return dataframe, {
         "exact_duplicates_removed": int(exact_duplicates_removed),
-        "possible_duplicates_flagged": int(possible_duplicates),
-        "final_transaction_count": len(df_final),
+        "possible_duplicates_flagged": possible_duplicates,
+        "final_transaction_count": len(dataframe),
         "errors": []
     }

@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any
 
 import pandas as pd
 
@@ -11,6 +11,10 @@ from app.preprocessing.merchant_normalizer import normalize_merchants
 from app.preprocessing.categorizer import categorize_transactions
 from app.preprocessing.deduplicator import deduplicate_transactions
 from app.preprocessing.feature_builder import build_features
+from app.preprocessing.gemini_input_builder import (
+    build_gemini_input,
+    FINAL_COLUMNS
+)
 
 
 PIPELINE_STAGES = [
@@ -27,10 +31,11 @@ PIPELINE_STAGES = [
 
 def run_pipeline(file_bytes: bytes) -> dict[str, Any]:
     """Run the complete CSV preprocessing pipeline."""
+
     trace = []
     reports: dict[str, Any] = {}
 
-    # Stage 1: Load CSV
+    # Stage 1: Load and validate CSV
     try:
         dataframe, loader_report = load_and_validate_csv(file_bytes)
     except Exception as error:
@@ -52,7 +57,7 @@ def run_pipeline(file_bytes: bytes) -> dict[str, Any]:
             "errors": loader_report.get("errors", [])
         }
 
-    # Run preprocessing stages
+    # Stage 2: Run preprocessing stages
     for stage_name, stage_function in PIPELINE_STAGES:
         try:
             dataframe, stage_report = stage_function(dataframe)
@@ -68,7 +73,6 @@ def run_pipeline(file_bytes: bytes) -> dict[str, Any]:
             "columns": list(dataframe.columns)
         })
 
-        # Stop only if there are no usable rows left.
         if dataframe.empty:
             return {
                 "valid": False,
@@ -78,9 +82,25 @@ def run_pipeline(file_bytes: bytes) -> dict[str, Any]:
                 "errors": stage_report.get("errors", [])
             }
 
+    # Stage 3: Prepare privacy-safe Gemini input
+    try:
+        gemini_transactions, gemini_report = build_gemini_input(dataframe)
+    except Exception as error:
+        raise RuntimeError(
+            f"Stage 'gemini_input_builder' failed: {error}"
+        ) from error
+
+    reports["gemini_input_builder"] = gemini_report
+    trace.append({
+        "stage": "gemini_input_builder",
+        "rows": len(gemini_transactions),
+        "columns": FINAL_COLUMNS
+    })
+
     return {
         "valid": True,
         "dataframe": dataframe,
+        "gemini_transactions": gemini_transactions,
         "reports": reports,
         "trace": trace
     }
