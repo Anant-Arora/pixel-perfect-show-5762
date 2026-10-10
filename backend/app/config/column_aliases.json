@@ -1,0 +1,50 @@
+{
+  "date": [
+    "txn date",
+    "transaction date",
+    "value dt",
+    "value date",
+    "date",
+    "txndate"
+  ],
+  "description": [
+    "narration",
+    "particulars",
+    "description",
+    "remarks",
+    "details",
+    "particular"
+  ],
+  "debit": [
+    "withdrawal amt",
+    "debit",
+    "dr",
+    "withdrawal",
+    "amount (dr)"
+  ],
+  "credit": [
+    "deposit amt",
+    "credit",
+    "cr",
+    "deposit",
+    "amount (cr)"
+  ],
+  "amount": [
+    "amount",
+    "amt",
+    "txn amount",
+    "transaction amount"
+  ],
+  "source_reference": [
+    "chq/ref no",
+    "reference",
+    "ref no",
+    "utr",
+    "transaction id"
+  ],
+  "category": [
+    "category",
+    "type",
+    "txn type"
+  ]
+}
