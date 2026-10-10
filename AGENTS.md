@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep Cashronicle pages in TanStack file routes and reuse the shared `src/components/cashronicle` shell and presentation pieces so navigation and styling stay consistent.
