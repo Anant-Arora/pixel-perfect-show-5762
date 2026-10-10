@@ -13,6 +13,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { demoScenarios, getSelectedScenario, setSelectedScenario } from "@/lib/cashronicle/preferences";
 import { useCashronicleAuth } from "@/lib/cashronicle/auth-context";
+import { clearSession } from "@/lib/cashronicle/session";
 import { Brand, PillButton, StatusBadge } from "@/components/cashronicle/shared";
 
 const navItems = [
@@ -32,6 +33,7 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
   const initials = (user?.name ?? "Aarav").split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 
   function logout() {
+    clearSession();
     void signOut().then(() => navigate({ to: "/" }));
   }
 
