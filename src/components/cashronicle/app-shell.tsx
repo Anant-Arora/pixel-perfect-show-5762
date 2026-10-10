@@ -32,8 +32,7 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
   const initials = (user?.name ?? "Aarav").split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 
   function logout() {
-    signOut();
-    void navigate({ to: "/" });
+    void signOut().then(() => navigate({ to: "/" }));
   }
 
   function changeScenario(value: string) {

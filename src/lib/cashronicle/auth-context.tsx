@@ -8,7 +8,7 @@ export interface CashronicleAuth {
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<boolean>;
   signUp: (name: string, email: string) => Promise<DemoUser>;
-  signOut: () => void;
+  signOut: () => Promise<void>;
   startDemo: () => void;
 }
 
