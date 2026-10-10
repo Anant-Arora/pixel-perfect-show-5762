@@ -1,7 +1,8 @@
 import { useEffect, type ReactNode } from "react";
-import { Outlet, useNavigate } from "@tanstack/react-router";
+import { Outlet, redirect, useNavigate } from "@tanstack/react-router";
 import { Brand } from "@/components/cashronicle/shared";
 import { useCashronicleAuth } from "@/lib/cashronicle/auth-context";
+import { getSession } from "@/services/authentication";
 
 export function ProtectedApp({ children }: { children?: ReactNode }) {
   const { user, isLoading } = useCashronicleAuth();
@@ -22,4 +23,8 @@ export function ProtectedApp({ children }: { children?: ReactNode }) {
   }
 
   return children ?? <Outlet />;
+}
+
+export function requireSession() {
+  if (!getSession()) throw redirect({ to: "/login" });
 }

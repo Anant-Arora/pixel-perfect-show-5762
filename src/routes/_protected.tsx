@@ -1,7 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { ProtectedApp } from "@/components/cashronicle/protected-app";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { requireSession } from "@/components/cashronicle/protected-app";
 
 export const Route = createFileRoute("/_protected")({
   ssr: false,
-  component: ProtectedApp,
+  beforeLoad: requireSession,
+  component: () => <Outlet />,
 });

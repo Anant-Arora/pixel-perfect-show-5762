@@ -10,14 +10,25 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProfileSetupRouteImport } from './routes/profile-setup'
 import { Route as SessionExpiredRouteImport } from './routes/session-expired'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as ProtectedAskRouteImport } from './routes/_protected.ask'
+import { Route as ProtectedHomeRouteImport } from './routes/_protected.home'
+import { Route as ProtectedInsightsRouteImport } from './routes/_protected.insights'
+import { Route as ProtectedSettingsRouteImport } from './routes/_protected.settings'
+import { Route as ProtectedTransactionsRouteImport } from './routes/_protected.transactions'
+import { Route as ProtectedUploadRouteImport } from './routes/_protected.upload'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProtectedRoute = ProtectedRouteImport.update({
+  id: '/_protected',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -40,6 +51,36 @@ const SignupRoute = SignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProtectedAskRoute = ProtectedAskRouteImport.update({
+  id: '/ask',
+  path: '/ask',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedHomeRoute = ProtectedHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedInsightsRoute = ProtectedInsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedSettingsRoute = ProtectedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedTransactionsRoute = ProtectedTransactionsRouteImport.update({
+  id: '/transactions',
+  path: '/transactions',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedUploadRoute = ProtectedUploadRouteImport.update({
+  id: '/upload',
+  path: '/upload',
+  getParentRoute: () => ProtectedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +88,12 @@ export interface FileRoutesByFullPath {
   '/profile-setup': typeof ProfileSetupRoute
   '/session-expired': typeof SessionExpiredRoute
   '/signup': typeof SignupRoute
+  '/ask': typeof ProtectedAskRoute
+  '/home': typeof ProtectedHomeRoute
+  '/insights': typeof ProtectedInsightsRoute
+  '/settings': typeof ProtectedSettingsRoute
+  '/transactions': typeof ProtectedTransactionsRoute
+  '/upload': typeof ProtectedUploadRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,31 +101,74 @@ export interface FileRoutesByTo {
   '/profile-setup': typeof ProfileSetupRoute
   '/session-expired': typeof SessionExpiredRoute
   '/signup': typeof SignupRoute
+  '/ask': typeof ProtectedAskRoute
+  '/home': typeof ProtectedHomeRoute
+  '/insights': typeof ProtectedInsightsRoute
+  '/settings': typeof ProtectedSettingsRoute
+  '/transactions': typeof ProtectedTransactionsRoute
+  '/upload': typeof ProtectedUploadRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_protected': typeof ProtectedRouteWithChildren
   '/login': typeof LoginRoute
   '/profile-setup': typeof ProfileSetupRoute
   '/session-expired': typeof SessionExpiredRoute
   '/signup': typeof SignupRoute
+  '/_protected/ask': typeof ProtectedAskRoute
+  '/_protected/home': typeof ProtectedHomeRoute
+  '/_protected/insights': typeof ProtectedInsightsRoute
+  '/_protected/settings': typeof ProtectedSettingsRoute
+  '/_protected/transactions': typeof ProtectedTransactionsRoute
+  '/_protected/upload': typeof ProtectedUploadRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/profile-setup' | '/session-expired' | '/signup'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/profile-setup' | '/session-expired' | '/signup'
-  id:
-    | '__root__'
+  fullPaths:
     | '/'
     | '/login'
     | '/profile-setup'
     | '/session-expired'
     | '/signup'
+    | '/ask'
+    | '/home'
+    | '/insights'
+    | '/settings'
+    | '/transactions'
+    | '/upload'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/login'
+    | '/profile-setup'
+    | '/session-expired'
+    | '/signup'
+    | '/ask'
+    | '/home'
+    | '/insights'
+    | '/settings'
+    | '/transactions'
+    | '/upload'
+  id:
+    | '__root__'
+    | '/'
+    | '/_protected'
+    | '/login'
+    | '/profile-setup'
+    | '/session-expired'
+    | '/signup'
+    | '/_protected/ask'
+    | '/_protected/home'
+    | '/_protected/insights'
+    | '/_protected/settings'
+    | '/_protected/transactions'
+    | '/_protected/upload'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ProtectedRoute: typeof ProtectedRouteWithChildren
   LoginRoute: typeof LoginRoute
   ProfileSetupRoute: typeof ProfileSetupRoute
   SessionExpiredRoute: typeof SessionExpiredRoute
@@ -92,6 +182,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_protected': {
+      id: '/_protected'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof ProtectedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -122,11 +219,76 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_protected/ask': {
+      id: '/_protected/ask'
+      path: '/ask'
+      fullPath: '/ask'
+      preLoaderRoute: typeof ProtectedAskRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/home': {
+      id: '/_protected/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof ProtectedHomeRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/insights': {
+      id: '/_protected/insights'
+      path: '/insights'
+      fullPath: '/insights'
+      preLoaderRoute: typeof ProtectedInsightsRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/settings': {
+      id: '/_protected/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof ProtectedSettingsRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/transactions': {
+      id: '/_protected/transactions'
+      path: '/transactions'
+      fullPath: '/transactions'
+      preLoaderRoute: typeof ProtectedTransactionsRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/upload': {
+      id: '/_protected/upload'
+      path: '/upload'
+      fullPath: '/upload'
+      preLoaderRoute: typeof ProtectedUploadRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
   }
 }
 
+interface ProtectedRouteChildren {
+  ProtectedAskRoute: typeof ProtectedAskRoute
+  ProtectedHomeRoute: typeof ProtectedHomeRoute
+  ProtectedInsightsRoute: typeof ProtectedInsightsRoute
+  ProtectedSettingsRoute: typeof ProtectedSettingsRoute
+  ProtectedTransactionsRoute: typeof ProtectedTransactionsRoute
+  ProtectedUploadRoute: typeof ProtectedUploadRoute
+}
+
+const ProtectedRouteChildren: ProtectedRouteChildren = {
+  ProtectedAskRoute: ProtectedAskRoute,
+  ProtectedHomeRoute: ProtectedHomeRoute,
+  ProtectedInsightsRoute: ProtectedInsightsRoute,
+  ProtectedSettingsRoute: ProtectedSettingsRoute,
+  ProtectedTransactionsRoute: ProtectedTransactionsRoute,
+  ProtectedUploadRoute: ProtectedUploadRoute,
+}
+
+const ProtectedRouteWithChildren = ProtectedRoute._addFileChildren(
+  ProtectedRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ProtectedRoute: ProtectedRouteWithChildren,
   LoginRoute: LoginRoute,
   ProfileSetupRoute: ProfileSetupRoute,
   SessionExpiredRoute: SessionExpiredRoute,

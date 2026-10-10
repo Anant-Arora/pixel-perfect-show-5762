@@ -2,6 +2,7 @@ import { BarChart3, CircleHelp, FileUp, ReceiptText, Settings, Sparkles } from "
 import { AppShell } from "@/components/cashronicle/app-shell";
 import { EmptyState, HeroCard, Skeleton } from "@/components/cashronicle/shared";
 import { useCashronicleAuth } from "@/lib/cashronicle/auth-context";
+import type { ReactNode } from "react";
 
 export function HomePage() {
   const { user } = useCashronicleAuth();
@@ -37,6 +38,6 @@ export function SettingsPage() {
   return <AppShell title="Settings"><PageEmpty icon={<Settings size={22} />} title="Settings" /></AppShell>;
 }
 
-function PageEmpty({ icon, title }: { icon: React.ReactNode; title: string }) {
-  return <main className="cr-content"><EmptyState icon={icon} title={title} description="This page is coming soon in the prototype." /><div className="cr-empty-quiet"><Sparkles size={15} />More detail will appear here in a later prototype update.</div></main>;
+function PageEmpty({ icon, title }: { icon: ReactNode; title: string }) {
+  return <main className="cr-content"><EmptyState icon={icon} title={title} description="This page is coming soon in the prototype." /></main>;
 }
