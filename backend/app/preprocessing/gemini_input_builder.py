@@ -1,62 +1,83 @@
-import pandas as pd
+import json
 from typing import Any
 
+from app.preprocessing.privacy_sanitizer import validate_gemini_payload
 
-FINAL_COLUMNS = [
-    "txn_date",
-    "amount",
-    "direction",
-    "merchant",
-    "category",
-    "transaction_type",
-    "day_of_week",
-    "is_weekend",
-    "time_of_month",
-    "possible_recurring",
-    "possible_unusual",
+
+GEMINI_PAYLOAD_FIELDS = [
+    "schema_version",
+    "analysis_period",
+    "overview",
+    "categories",
+    "top_merchants",
+    "monthly_totals",
+    "repeat_purchase_checks",
+    "recurring_candidates",
+    "price_change_candidates",
+    "unusual_amounts",
+    "data_quality"
 ]
 
 
-def build_gemini_input(dataframe: pd.DataFrame) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def build_gemini_input(
+    summary: dict[str, Any],
+    max_characters: int = 12_000
+) -> tuple[dict[str, Any], dict[str, Any]]:
     """
-    Prepare the final privacy-safe transaction records for Gemini.
+    Build a compact, privacy-checked facts-only JSON payload for Gemini.
 
-    This function does not call Gemini.
-    It only selects and validates normalized fields.
+    The input must be a financial summary, not row-level transactions.
     """
 
-    missing_columns = [
-        column for column in FINAL_COLUMNS
-        if column not in dataframe.columns
-    ]
+    if not isinstance(summary, dict):
+        raise ValueError("Gemini input must be built from a summary object.")
 
-    if missing_columns:
+    if summary.get("status") != "ok":
         raise ValueError(
-            "Cannot prepare Gemini input. Missing columns: "
-            + ", ".join(missing_columns)
+            "Cannot build Gemini input because the summary is not valid."
         )
 
-    safe_dataframe = dataframe[FINAL_COLUMNS].copy()
+    payload = {
+        "schema_version": "1.0",
+        "analysis_period": summary.get("analysis_period", {}),
+        "overview": summary.get("overview", {}),
+        "categories": summary.get("categories", []),
+        "top_merchants": summary.get("top_merchants", []),
+        "monthly_totals": summary.get("monthly_totals", []),
+        "repeat_purchase_checks": summary.get(
+            "repeat_purchase_checks",
+            []
+        ),
+        "recurring_candidates": summary.get("recurring_candidates", []),
+        "price_change_candidates": summary.get(
+            "price_change_candidates",
+            []
+        ),
+        "unusual_amounts": summary.get("unusual_amounts", []),
+        "data_quality": summary.get("data_quality", {})
+    }
 
-    # Convert pandas types to JSON-safe Python types
-    safe_dataframe["txn_date"] = safe_dataframe["txn_date"].astype(str)
-    safe_dataframe["amount"] = safe_dataframe["amount"].astype(float).round(2)
-    safe_dataframe["direction"] = safe_dataframe["direction"].astype(str)
-    safe_dataframe["merchant"] = safe_dataframe["merchant"].fillna("Unknown").astype(str)
-    safe_dataframe["category"] = safe_dataframe["category"].fillna("Other").astype(str)
-    safe_dataframe["transaction_type"] = safe_dataframe["transaction_type"].fillna("purchase").astype(str)
-    safe_dataframe["day_of_week"] = safe_dataframe["day_of_week"].astype(str)
-    safe_dataframe["is_weekend"] = safe_dataframe["is_weekend"].astype(bool)
-    safe_dataframe["time_of_month"] = safe_dataframe["time_of_month"].astype(str)
-    safe_dataframe["possible_recurring"] = safe_dataframe["possible_recurring"].fillna(False).astype(bool)
-    safe_dataframe["possible_unusual"] = safe_dataframe["possible_unusual"].fillna(False).astype(bool)
+    privacy_report = validate_gemini_payload(payload)
 
-    transactions = safe_dataframe.to_dict(orient="records")
+    serialized_payload = json.dumps(
+        payload,
+        ensure_ascii=False,
+        separators=(",", ":"),
+        default=str
+    )
 
-    return transactions, {
-        "transaction_count": len(transactions),
-        "fields_sent": FINAL_COLUMNS,
-        "raw_narration_excluded": True,
-        "sensitive_fields_excluded": True,
-        "errors": []
+    character_count = len(serialized_payload)
+
+    if character_count > max_characters:
+        raise ValueError(
+            "Gemini payload is too large: "
+            f"{character_count} characters exceeds {max_characters}."
+        )
+
+    return payload, {
+        "payload_type": "summary_facts_only",
+        "fields_sent": GEMINI_PAYLOAD_FIELDS,
+        "character_count": character_count,
+        "approximate_token_budget": round(character_count / 4),
+        **privacy_report
     }

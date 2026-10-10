@@ -11,10 +11,8 @@ from app.preprocessing.merchant_normalizer import normalize_merchants
 from app.preprocessing.categorizer import categorize_transactions
 from app.preprocessing.deduplicator import deduplicate_transactions
 from app.preprocessing.feature_builder import build_features
-from app.preprocessing.gemini_input_builder import (
-    build_gemini_input,
-    FINAL_COLUMNS
-)
+from app.preprocessing.gemini_input_builder import build_gemini_input
+from app.preprocessing.summary import create_summary
 
 
 PIPELINE_STAGES = [
@@ -82,25 +80,59 @@ def run_pipeline(file_bytes: bytes) -> dict[str, Any]:
                 "errors": stage_report.get("errors", [])
             }
 
-    # Stage 3: Prepare privacy-safe Gemini input
+        # Stage 3: Build compact financial summary
     try:
-        gemini_transactions, gemini_report = build_gemini_input(dataframe)
+        feature_report = reports.get("feature_builder", {})
+
+        summary = create_summary(
+            dataframe,
+            quality_report=reports,
+            recurring_candidates=feature_report.get(
+                "recurring_candidates",
+                []
+            ),
+            price_change_candidates=feature_report.get(
+                "price_change_candidates",
+                []
+            )
+        )
+    except Exception as error:
+        raise RuntimeError(
+            f"Stage 'summary' failed: {error}"
+        ) from error
+
+    reports["summary"] = {
+        "status": summary.get("status"),
+        "errors": []
+    }
+
+    trace.append({
+        "stage": "summary",
+        "rows": len(dataframe),
+        "columns": list(summary.keys())
+    })
+
+    # Stage 4: Prepare compact privacy-safe Gemini payload
+    try:
+        gemini_payload, gemini_report = build_gemini_input(summary)
     except Exception as error:
         raise RuntimeError(
             f"Stage 'gemini_input_builder' failed: {error}"
         ) from error
 
     reports["gemini_input_builder"] = gemini_report
+
     trace.append({
         "stage": "gemini_input_builder",
-        "rows": len(gemini_transactions),
-        "columns": FINAL_COLUMNS
+        "rows": 1,
+        "columns": list(gemini_payload.keys())
     })
 
     return {
         "valid": True,
         "dataframe": dataframe,
-        "gemini_transactions": gemini_transactions,
+        "summary": summary,
+        "gemini_payload": gemini_payload,
         "reports": reports,
         "trace": trace
     }

@@ -5,14 +5,14 @@ import pandas as pd
 
 
 def generate_dedupe_hash(row: pd.Series) -> str:
-    txn_date = "" if pd.isna(row.get("txn_date")) else str(row.get("txn_date"))
+    date = "" if pd.isna(row.get("date")) else str(row.get("date"))
     amount = 0 if pd.isna(row.get("amount")) else float(row.get("amount"))
     direction = "" if pd.isna(row.get("direction")) else str(row.get("direction"))
     merchant = "" if pd.isna(row.get("merchant")) else str(row.get("merchant"))
     reference = "" if pd.isna(row.get("source_reference")) else str(row.get("source_reference"))
 
     hash_input = (
-        f"{txn_date}|{amount:.2f}|{direction}|{merchant}|{reference}"
+        f"{date}|{amount:.2f}|{direction}|{merchant}|{reference}"
     )
 
     return hashlib.md5(hash_input.encode("utf-8")).hexdigest()
@@ -40,8 +40,8 @@ def deduplicate_transactions(
 
     if flag_possible_duplicates:
         duplicate_group_sizes = dataframe.groupby(
-            ["txn_date", "amount", "merchant", "direction"]
-        )["txn_date"].transform("size")
+            ["date", "amount", "merchant", "direction"]
+        )["date"].transform("size")
 
         dataframe["possible_duplicate"] = duplicate_group_sizes > 1
         possible_duplicates = int(dataframe["possible_duplicate"].sum())

@@ -1,58 +1,98 @@
-import pandas as pd
+import json
 import re
-from typing import Tuple, Dict, Any
+from typing import Any
 
-def mask_sensitive_patterns(text: str) -> str:
-    """Remove or mask sensitive patterns in text."""
-    if not isinstance(text, str):
-        return ""
-    
-    # Account numbers (8+ digits)
-    text = re.sub(r'\b\d{8,}\b', '****', text)
-    
-    # Card numbers (13-19 digits)
-    text = re.sub(r'\b\d{13,19}\b', '****', text)
-    
-    # UPI IDs / VPAs
-    text = re.sub(r'\b\w+@\w+\b', '****', text)
-    
-    # Phone numbers (10 digits)
-    text = re.sub(r'\b\d{10}\b', '***', text)
-    
-    # Email addresses
-    text = re.sub(r'\b[\w\.-]+@[\w\.-]+\.\w+\b', '****', text)
-    
-    # IFSC codes
-    text = re.sub(r'\b[A-Za-z]{4}0[A-Za-z0-9]{6}\b', '****', text)
-    
-    # PAN-like patterns
-    text = re.sub(r'\b[A-Za-z]{5}\d{4}[A-Za-z]\b', '****', text)
-    
-    # Aadhaar-like patterns (12 digits)
-    text = re.sub(r'\b\d{12}\b', '****', text)
-    
-    return text
 
-def sanitize_for_llm(df) -> tuple:
-    """Sanitize data before sending to LLM."""
-    # Keep only safe columns
-    safe_columns = ['txn_date', 'amount', 'direction', 'merchant', 'category']
-    safe_df = df[safe_columns].copy()
-    
-    # Sanitize merchant names
-    safe_df['merchant'] = safe_df['merchant'].apply(sanitize_text)
-    
-    # Check for leftover sensitive patterns
-    sensitive_found = False
-    for col in safe_df.columns:
-        if safe_df[col].astype(str).str.contains(r'\b\d{8,}\b|@\w+|[\w\.-]+@[\w\.-]+\.\w+').any():
-            sensitive_found = True
-            break
-    
-    if sensitive_found:
-        raise ValueError("Sensitive patterns detected in sanitized data. Check privacy settings.")
-    
-    return safe_df, {
-        "sensitive_data_removed": True,
+FORBIDDEN_FIELD_NAMES = {
+    "description",
+    "raw_description",
+    "narration",
+    "account_number",
+    "account_no",
+    "card_number",
+    "card_no",
+    "phone",
+    "phone_number",
+    "email",
+    "upi_id",
+    "vpa",
+    "ifsc",
+    "pan",
+    "aadhaar",
+    "source_reference"
+}
+
+EMAIL_PATTERN = re.compile(
+    r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
+)
+
+UPI_PATTERN = re.compile(
+    r"\b[A-Za-z0-9._-]{2,}@[A-Za-z0-9._-]{2,}\b"
+)
+
+LONG_DIGIT_PATTERN = re.compile(
+    r"(?<!\d)\d{8,}(?!\d)"
+)
+
+
+def validate_gemini_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    """
+    Validate that a final Gemini payload contains no prohibited fields
+    or obvious sensitive-data patterns.
+    """
+
+    if not isinstance(payload, dict):
+        raise ValueError("Gemini payload must be a JSON object.")
+
+    found_forbidden_fields: list[str] = []
+
+    def inspect_object(value: Any) -> None:
+        if isinstance(value, dict):
+            for key, nested_value in value.items():
+                normalized_key = str(key).strip().lower()
+
+                if normalized_key in FORBIDDEN_FIELD_NAMES:
+                    found_forbidden_fields.append(normalized_key)
+
+                inspect_object(nested_value)
+
+        elif isinstance(value, list):
+            for item in value:
+                inspect_object(item)
+
+    inspect_object(payload)
+
+    if found_forbidden_fields:
+        unique_fields = ", ".join(sorted(set(found_forbidden_fields)))
+        raise ValueError(
+            "Unsafe Gemini payload: forbidden field(s) found: "
+            + unique_fields
+        )
+
+    serialized_payload = json.dumps(
+        payload,
+        ensure_ascii=False,
+        default=str
+    )
+
+    if EMAIL_PATTERN.search(serialized_payload):
+        raise ValueError(
+            "Unsafe Gemini payload: an email-like value was detected."
+        )
+
+    if UPI_PATTERN.search(serialized_payload):
+        raise ValueError(
+            "Unsafe Gemini payload: a UPI-ID-like value was detected."
+        )
+
+    if LONG_DIGIT_PATTERN.search(serialized_payload):
+        raise ValueError(
+            "Unsafe Gemini payload: a long digit sequence was detected."
+        )
+
+    return {
+        "privacy_check_passed": True,
+        "raw_narration_excluded": True,
+        "sensitive_fields_excluded": True,
         "errors": []
     }
