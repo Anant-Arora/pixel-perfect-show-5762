@@ -1,0 +1,47 @@
+.hm-root{--card:#151A21;--line:#232A33;--text:#F2F5F7;--muted:#8B95A1;--lime:#E8E21A;--teal:#27B59A;--amber:#F5A524;color:var(--text);display:flex;flex-direction:column;gap:18px;padding-bottom:96px}
+.hm-greet h1{font-size:26px;font-weight:700;margin:0}
+.hm-greet p{color:var(--muted);margin:4px 0 0;font-size:14px}
+
+.hm-grid{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-areas:"hero hero buy nudge" "actions actions budget recent" "top recurring budget recent" "ask ask ask ask"}
+@media (max-width:1100px){.hm-grid{grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-areas:"hero hero" "actions actions" "buy nudge" "top recurring" "budget recent" "ask ask"}}
+@media (max-width:640px){.hm-grid{grid-template-columns:1fr;
+  grid-template-areas:"hero" "actions" "buy" "nudge" "top" "recurring" "budget" "recent" "ask"}}
+
+.hm-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;min-width:0}
+.hm-title{font-size:16px;font-weight:600;margin:0 0 12px}
+.hm-muted{color:var(--muted);font-size:12px}
+.hm-pill{border:1px solid var(--line);background:#0F141A;color:var(--text);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;min-height:44px}
+.hm-pill:hover{border-color:var(--lime)}
+.hm-pill-lime{background:var(--lime);color:#11150A;border:none;font-weight:700}
+.hm-row{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Hero */
+.hm-hero{grid-area:hero;border:none;background:linear-gradient(135deg,#E8E21A 0%,#7FD18A 55%,#27B59A 100%);color:#0B1410;position:relative;overflow:hidden;min-height:210px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.hm-hero::after{content:"";position:absolute;right:-40px;top:-40px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.25)}
+.hm-hero-amount{font-size:44px;font-weight:800;line-height:1.1;margin:8px 0}
+.hm-chip{display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.15);font-size:12px;font-weight:600}
+.hm-bars{display:flex;align-items:flex-end;gap:8px;height:48px;position:relative;z-index:1}
+.hm-bars span{width:14px;border-radius:6px;background:rgba(0,0,0,.75)}
+
+/* Quick actions */
+.hm-actions{grid-area:actions;display:flex;justify-content:space-around;align-items:flex-start;padding:14px}
+.hm-action{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:none;color:var(--text);font-size:12px;cursor:pointer;text-decoration:none}
+.hm-action i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#0F141A;border:1px solid var(--line);color:var(--lime)}
+.hm-action:first-child i{background:var(--lime);color:#11150A}
+
+/* Should I buy */
+.hm-buy{grid-area:buy;border-color:rgba(232,226,26,.6);box-shadow:0 0 24px rgba(232,226,26,.08)}
+.hm-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.hm-input{width:100%;min-height:44px;border-radius:14px;border:1px solid var(--line);background:#0F141A;color:var(--text);padding:0 12px;font-size:14px}
+.hm-result{margin-top:10px;font-size:13px;line-height:1.5}
+.hm-verdict{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;margin-bottom:4px}
+.hm-v-go_ahead{background:rgba(39,181,154,.2);color:#27B59A}
+.hm-v-think_twice{background:rgba(245,165,36,.2);color:#F5A524}
+.hm-v-skip{background:rgba(245,165,36,.3);color:#FFC766}
+
+/* Nudge */
+.hm-nudge{grid-area:nudge}
+.hm-privacy{display:inline-flex;gap:6px;align-items:center;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px;margin-bottom:10px}
+.hm-nudge p{font-size:14px;line-height:1.5;margin:0 0 12px}

@@ -1,6 +1,7 @@
-import { BarChart3, CircleHelp, FileUp, ReceiptText, Settings, Sparkles } from "lucide-react";
+import { BarChart3, CircleHelp, FileUp, ReceiptText, Settings } from "lucide-react";
 import { AppShell } from "@/components/cashronicle/app-shell";
-import { EmptyState, HeroCard, Skeleton } from "@/components/cashronicle/shared";
+import { EmptyState } from "@/components/cashronicle/shared";
+import { HomeScreen } from "@/components/cashronicle/home/home-screen";
 import { useCashronicleAuth } from "@/lib/cashronicle/auth-context";
 import type { ReactNode } from "react";
 
@@ -9,10 +10,7 @@ export function HomePage() {
   return (
     <AppShell title="Home">
       <main className="cr-content">
-        <h2 className="cr-greeting">Good evening, {user?.name ?? "Aarav"}</h2>
-        <p className="cr-content-subtitle">A little clarity, at your own pace.</p>
-        <HeroCard eyebrow="Your overview" title="Dashboard coming next" />
-        <div className="cr-loader-stack"><Skeleton /><Skeleton /></div>
+        <HomeScreen name={user?.name} />
       </main>
     </AppShell>
   );
