@@ -10,6 +10,5 @@ export const Route = createFileRoute("/_protected/transactions")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
-  beforeLoad: () => import("@/components/cashronicle/protected-app").then(({ requireSession }) => requireSession()),
   component: TransactionsPage,
 });
