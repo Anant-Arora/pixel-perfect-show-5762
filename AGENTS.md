@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep Cashronicle pages in TanStack file routes and reuse the shared `src/components/cashronicle` shell and presentation pieces so navigation and styling stay consistent.
+- Keep signed-in destinations under the shared pathless protected route so every app page applies the same session gate.
