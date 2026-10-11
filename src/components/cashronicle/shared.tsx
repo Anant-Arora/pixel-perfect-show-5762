@@ -14,7 +14,10 @@ export function Brand({ interior = false }: { interior?: boolean }) {
   );
 }
 
-export function PillButton({ className = "", variant = "primary", ...props }: ButtonProps & { variant?: "primary" | "secondary" | "ghost" }) {
+type PillVariant = "primary" | "secondary" | "ghost";
+type PillButtonProps = Omit<ButtonProps, "variant"> & { variant?: PillVariant };
+
+export function PillButton({ className = "", variant = "primary", ...props }: PillButtonProps) {
   const style = variant === "primary" ? "cr-button-primary" : variant === "secondary" ? "cr-button-secondary" : "cr-button-ghost";
   return <Button className={`cr-button ${style} ${className}`} {...props} />;
 }

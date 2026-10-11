@@ -1,6 +1,0 @@
-- [ ] Build Cashronicle account screens and in-memory mock services.
-- [ ] Build responsive six-route interior shell and demo states.
-- [ ] Add semantic design tokens, accessibility, and route metadata.
-- [ ] Verify routing, account flows, responsive presentation, and build diagnostics.
-- [ ] Reconcile the new routing/auth brief: keep Welcome and Signup visually unchanged, use exact /app paths, and leave service files untouched from this point forward.
-- [ ] Review the latest Welcome-page preservation note and honor it while completing the /app routing.

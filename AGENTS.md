@@ -9,4 +9,4 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Keep Cashronicle pages in TanStack file routes and reuse the shared `src/components/cashronicle` shell and presentation pieces so navigation and styling stay consistent.
+- Keep Cashronicle pages in TanStack file routes; place signed-in pages under the shared pathless protected route and reuse `src/components/cashronicle` shell pieces so every page applies one session gate and consistent styling.
