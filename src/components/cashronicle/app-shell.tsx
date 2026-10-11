@@ -63,7 +63,7 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
               <div className="cr-user-name">{user?.name ?? "Aarav"}</div>
               <div className="cr-user-caption">Demo profile</div>
             </div>
-            <button className="cr-logout" type="button" title="Log out" aria-label="Log out" onClick={logout}><LogOut size={18} /></button>
+            <PillButton className="cr-logout" variant="ghost" type="button" title="Log out" aria-label="Log out" onClick={logout}><LogOut size={18} /></PillButton>
           </div>
         </div>
       </aside>
