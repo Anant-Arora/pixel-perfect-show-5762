@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep Cashronicle pages in TanStack file routes; place signed-in pages under the shared pathless protected route and reuse `src/components/cashronicle` shell pieces so every page applies one session gate and consistent styling.
+- Keep transaction upload presentation in its own Cashronicle feature folder and isolate file parsing/progress behind the transaction-upload service so the UI can later use the same result shape from a backend.
