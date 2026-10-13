@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
 .hm-root{--card:#151A21;--line:#232A33;--text:#F2F5F7;--muted:#8B95A1;--lime:#E8E21A;--teal:#27B59A;--amber:#F5A524;color:var(--text);display:flex;flex-direction:column;gap:18px;padding-bottom:96px}
 .hm-greet h1{font-size:26px;font-weight:700;margin:0}
 .hm-greet p{color:var(--muted);margin:4px 0 0;font-size:14px}
@@ -45,3 +46,105 @@
 .hm-nudge{grid-area:nudge}
 .hm-privacy{display:inline-flex;gap:6px;align-items:center;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px;margin-bottom:10px}
 .hm-nudge p{font-size:14px;line-height:1.5;margin:0 0 12px}
+
+/* Grid areas for steps 6-10 */
+.hm-top{grid-area:top}
+.hm-recurring{grid-area:recurring}
+.hm-budget{grid-area:budget;display:flex;flex-direction:column;align-items:center;gap:14px}
+.hm-recent{grid-area:recent}
+.hm-ask{grid-area:ask;display:flex;flex-direction:column;gap:12px}
+
+/* Top spending gauge */
+.hm-gauge{position:relative;width:100%;max-width:200px;margin:0 auto}
+.hm-gauge svg{width:100%;display:block}
+.hm-gauge path{fill:none;stroke-width:12}
+.hm-gauge-track{stroke:#232A33}
+.hm-gauge-label{position:absolute;left:0;right:0;bottom:2px;text-align:center;line-height:1.1}
+.hm-gauge-label b{display:block;font-size:20px}
+.hm-gauge-label span{font-size:11px;color:var(--muted)}
+.hm-legend{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:13px}
+.hm-legend li{display:flex;align-items:center;gap:8px}
+.hm-legend li b{margin-left:auto}
+.hm-dot{width:9px;height:9px;border-radius:50%;flex:none}
+
+/* Lists with round letter icons */
+.hm-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.hm-list li{display:flex;align-items:center;gap:12px;min-width:0}
+.hm-avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#0B1410;flex:none}
+.hm-list-text{min-width:0;flex:1}
+.hm-list-text b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-list-text span{font-size:12px;color:var(--muted)}
+.hm-amount{font-weight:600;font-size:14px;white-space:nowrap}
+.hm-amount-in{color:var(--teal)}
+.hm-head{display:flex;justify-content:space-between;align-items:baseline}
+.hm-link{color:var(--muted);font-size:12px;text-decoration:none}
+.hm-link:hover{color:var(--lime)}
+
+/* Budget ring */
+.hm-ring{position:relative;width:150px;height:150px}
+.hm-ring svg{width:100%;height:100%}
+.hm-ring-label{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.hm-ring-label b{font-size:30px}
+.hm-mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.hm-mini div{background:#0F141A;border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.hm-mini small{display:block;color:var(--muted);font-size:11px}
+.hm-mini b{font-size:15px}
+
+/* Ask bar */
+.hm-askform{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#0F141A;border-radius:999px;padding:6px 6px 6px 16px}
+.hm-askform input{flex:1;min-width:0;background:none;border:none;outline:none;color:var(--text);font-size:14px;min-height:40px}
+.hm-askform:focus-within{border-color:var(--lime)}
+
+/* ===== Round 2: fonts, wide layout, side panel, ambient glow, motion ===== */
+.hm-root{--hm-display:"Plus Jakarta Sans","Inter","Segoe UI",system-ui,sans-serif;position:relative;isolation:isolate}
+main.cr-content.hm-wide{max-width:1600px;width:100%}
+
+/* Greeting */
+.hm-greet{display:flex;flex-direction:column;gap:6px}
+.hm-date{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--lime)}
+.hm-greet h1{font-family:var(--hm-display);font-size:clamp(26px,3vw,36px);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:0}
+.hm-greet p{font-size:15px;color:#B4BEC9;margin:0}
+.hm-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.hm-meta span{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;padding:5px 12px;font-size:12px;color:#B4BEC9}
+.hm-title,.hm-hero-amount{font-family:var(--hm-display)}
+
+/* Layout with right-hand panel */
+.hm-layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.hm-aside{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.hm-aside{grid-template-columns:1fr}}
+@media (min-width:1440px){
+  .hm-layout{grid-template-columns:minmax(0,1fr) 320px;align-items:start}
+  .hm-aside{grid-template-columns:1fr}
+}
+
+/* Side panel cards */
+.hm-bar{height:10px;border-radius:999px;background:#232A33;overflow:hidden}
+.hm-bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--lime),var(--teal))}
+.hm-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px}
+.hm-cal-h{color:var(--muted);padding-bottom:4px}
+.hm-cal-d{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;background:#0F141A;color:var(--muted)}
+
+/* Ambient glow and glass */
+.hm-root::before{content:"";position:absolute;inset:-60px 0 auto 0;height:560px;z-index:-1;pointer-events:none;
+  background:radial-gradient(520px 280px at 18% 8%,rgba(232,226,26,.13),transparent 70%),
+             radial-gradient(560px 320px at 82% 0%,rgba(39,181,154,.16),transparent 70%)}
+.hm-card:not(.hm-hero){background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 45%),var(--card)}
+
+/* Motion */
+@keyframes hm-rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes hm-grow{from{transform:scaleY(0)}}
+.hm-card{animation:hm-rise .55s cubic-bezier(.2,.7,.2,1) backwards;transition:transform .2s ease,border-color .2s ease}
+.hm-bars span{transform-origin:bottom;animation:hm-grow .7s ease backwards}
+.hm-grid>:nth-child(2){animation-delay:70ms}
+.hm-grid>:nth-child(3){animation-delay:140ms}
+.hm-grid>:nth-child(4){animation-delay:210ms}
+.hm-grid>:nth-child(5){animation-delay:280ms}
+.hm-grid>:nth-child(6){animation-delay:350ms}
+.hm-grid>:nth-child(7){animation-delay:420ms}
+.hm-grid>:nth-child(8){animation-delay:490ms}
+.hm-grid>:nth-child(9){animation-delay:560ms}
+.hm-aside>:nth-child(1){animation-delay:250ms}
+.hm-aside>:nth-child(2){animation-delay:330ms}
+.hm-aside>:nth-child(3){animation-delay:410ms}
+@media (hover:hover){.hm-card:hover{transform:translateY(-2px);border-color:#34404c}}
+@media (prefers-reduced-motion:reduce){.hm-card,.hm-bars span{animation:none;transition:none}}

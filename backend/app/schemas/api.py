@@ -1,0 +1,24 @@
+from pydantic import BaseModel, Field
+
+
+class NudgeRequest(BaseModel):
+    merchant: str = Field(min_length=1, max_length=120)
+    item: str = Field(min_length=1, max_length=160)
+    amount: float = Field(gt=0)
+    category: str | None = Field(default=None, max_length=80)
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=1_000)
+
+
+class FeedbackRequest(BaseModel):
+    nudge_id: str = Field(min_length=1, max_length=64)
+    feedback: str = Field(min_length=1, max_length=40)
+    comment: str | None = Field(default=None, max_length=500)
+
+
+class ProfileRequest(BaseModel):
+    monthly_budget: float | None = Field(default=None, ge=0)
+    main_goal: str | None = Field(default=None, max_length=200)
+    preferences: dict | None = None

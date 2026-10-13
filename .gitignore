@@ -38,3 +38,9 @@ __pycache__/
 !.env.example
 
 backend/test_data/
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc

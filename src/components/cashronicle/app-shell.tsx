@@ -2,10 +2,13 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   ArrowLeft,
   BarChart3,
+  Bell,
   CircleHelp,
   Home,
   LogOut,
+  Search,
   Settings,
+  SlidersHorizontal,
   Upload,
   WalletCards,
 } from "lucide-react";
@@ -15,6 +18,7 @@ import { demoScenarios, getSelectedScenario, setSelectedScenario } from "@/lib/c
 import { useCashronicleAuth } from "@/lib/cashronicle/auth-context";
 import { clearSession } from "@/lib/cashronicle/session";
 import { Brand, PillButton, StatusBadge } from "@/components/cashronicle/shared";
+import "./shell-extras.css";
 
 const navItems = [
   { to: "/home", label: "Home", icon: Home },
@@ -71,15 +75,26 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
         <header className="cr-topbar">
           <div className="cr-topbar-heading">
             {title === "Settings" ? <Link to="/home" className="cr-settings-back"><ArrowLeft size={17} /><span>Back</span></Link> : null}
-            <h1 className="cr-page-title">{title}</h1>
+            <h1 className={title === "Home" ? "sr-only" : "cr-page-title"}>{title}</h1>
           </div>
           <div className="cr-topbar-tools">
-            <label className="sr-only" htmlFor="demo-scenario">Demo scenario</label>
-            <label className="cr-scenario-label" htmlFor="demo-scenario">Demo scenario</label>
-            <select className="cr-select" id="demo-scenario" aria-label="Demo scenario" value={scenario} onChange={(event) => changeScenario(event.target.value)}>
-              {demoScenarios.map((item) => <option key={item} value={item}>{item}</option>)}
-            </select>
-            <StatusBadge>Demo data</StatusBadge>
+            <button type="button" className="cr-iconbtn" aria-label="Search transactions" onClick={() => void navigate({ to: "/transactions" })}>
+              <Search size={18} />
+            </button>
+            <button type="button" className="cr-iconbtn" aria-label="Insights and notifications" onClick={() => void navigate({ to: "/insights" })}>
+              <Bell size={18} />
+            </button>
+            <details className="cr-tools">
+              <summary className="cr-iconbtn" aria-label="Prototype tools"><SlidersHorizontal size={18} /></summary>
+              <div className="cr-tools-panel">
+                <p className="cr-tools-title">Prototype tools</p>
+                <label className="cr-scenario-label" htmlFor="demo-scenario">Demo scenario</label>
+                <select className="cr-select" id="demo-scenario" value={scenario} onChange={(event) => changeScenario(event.target.value)}>
+                  {demoScenarios.map((item) => <option key={item} value={item}>{item}</option>)}
+                </select>
+                <StatusBadge>Demo data</StatusBadge>
+              </div>
+            </details>
           </div>
         </header>
         {title === "Settings" ? (
