@@ -8,6 +8,7 @@ import {
   LogOut,
   Search,
   Settings,
+  ShoppingBag,
   SlidersHorizontal,
   Upload,
   WalletCards,
@@ -23,6 +24,7 @@ import "./shell-extras.css";
 const navItems = [
   { to: "/home", label: "Home", icon: Home },
   { to: "/upload", label: "Upload", icon: Upload },
+  { to: "/nudge", label: "Nudge", icon: ShoppingBag },
   { to: "/transactions", label: "Transactions", icon: WalletCards },
   { to: "/insights", label: "Insights", icon: BarChart3 },
   { to: "/ask", label: "Ask Cashronicle", icon: CircleHelp },

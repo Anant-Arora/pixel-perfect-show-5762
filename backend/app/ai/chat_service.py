@@ -1,5 +1,6 @@
 from typing import Any
 
+from app.ai.fallback import build_fallback_chat_answer
 from app.ai.generate import generate_structured_response
 from app.ai.prompts import CHAT_SYSTEM_PROMPT, build_chat_prompt
 from app.ai.safety import validate_ai_payload
@@ -32,13 +33,16 @@ def create_chat_answer(
 
     safe_recent_messages = (recent_messages or [])[-10:]
 
-    return generate_structured_response(
-        system_instruction=CHAT_SYSTEM_PROMPT,
-        prompt=build_chat_prompt(
-            facts=context,
-            question=question,
-            recent_messages=safe_recent_messages
-        ),
-        response_model=ChatAnswer,
-        temperature=0.35
-    )
+    try:
+        return generate_structured_response(
+            system_instruction=CHAT_SYSTEM_PROMPT,
+            prompt=build_chat_prompt(
+                facts=context,
+                question=question,
+                recent_messages=safe_recent_messages
+            ),
+            response_model=ChatAnswer,
+            temperature=0.35
+        )
+    except Exception:
+        return build_fallback_chat_answer(financial_summary, question)

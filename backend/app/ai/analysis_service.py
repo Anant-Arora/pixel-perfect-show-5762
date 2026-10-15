@@ -1,5 +1,6 @@
 from typing import Any
 
+from app.ai.fallback import build_fallback_spending_analysis
 from app.ai.generate import generate_structured_response
 from app.ai.prompts import ANALYSIS_SYSTEM_PROMPT, build_analysis_prompt
 from app.ai.safety import validate_ai_payload
@@ -23,9 +24,12 @@ def create_spending_analysis(
 
     validate_ai_payload(context)
 
-    return generate_structured_response(
-        system_instruction=ANALYSIS_SYSTEM_PROMPT,
-        prompt=build_analysis_prompt(context),
-        response_model=SpendingAnalysis,
-        temperature=0.25
-    )
+    try:
+        return generate_structured_response(
+            system_instruction=ANALYSIS_SYSTEM_PROMPT,
+            prompt=build_analysis_prompt(context),
+            response_model=SpendingAnalysis,
+            temperature=0.25
+        )
+    except Exception:
+        return build_fallback_spending_analysis(financial_summary)

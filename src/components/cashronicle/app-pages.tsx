@@ -1,9 +1,13 @@
-import { BarChart3, CircleHelp, FileUp, ReceiptText, Settings } from "lucide-react";
 import { AppShell } from "@/components/cashronicle/app-shell";
-import { EmptyState } from "@/components/cashronicle/shared";
+import { AskApiPage } from "@/components/cashronicle/api-pages/ask-api-page";
+import { InsightsApiPage } from "@/components/cashronicle/api-pages/insights-api-page";
+import { NudgeApiPage } from "@/components/cashronicle/api-pages/nudge-api-page";
+import { SettingsApiPage } from "@/components/cashronicle/api-pages/settings-api-page";
+import { UploadApiPage } from "@/components/cashronicle/api-pages/upload-api-page";
 import { HomeScreen } from "@/components/cashronicle/home/home-screen";
 import { useCashronicleAuth } from "@/lib/cashronicle/auth-context";
-import type { ReactNode } from "react";
+import { ReceiptText } from "lucide-react";
+import { EmptyState } from "@/components/cashronicle/shared";
 
 
 export function HomePage() {
@@ -22,10 +26,7 @@ export function HomePage() {
 export function UploadPage() {
   return (
     <AppShell title="Upload">
-      <PageEmpty
-        icon={<FileUp size={22} />}
-        title="Upload"
-      />
+      <UploadApiPage />
     </AppShell>
   );
 }
@@ -34,10 +35,13 @@ export function UploadPage() {
 export function TransactionsPage() {
   return (
     <AppShell title="Transactions">
-      <PageEmpty
-        icon={<ReceiptText size={22} />}
-        title="Transactions"
-      />
+      <main className="cr-content">
+        <EmptyState
+          icon={<ReceiptText size={22} />}
+          title="Transactions"
+          description="Transaction history from uploads will appear here in a later step."
+        />
+      </main>
     </AppShell>
   );
 }
@@ -46,10 +50,7 @@ export function TransactionsPage() {
 export function InsightsPage() {
   return (
     <AppShell title="Insights">
-      <PageEmpty
-        icon={<BarChart3 size={22} />}
-        title="Insights"
-      />
+      <InsightsApiPage />
     </AppShell>
   );
 }
@@ -58,10 +59,7 @@ export function InsightsPage() {
 export function AskPage() {
   return (
     <AppShell title="Ask Cashronicle">
-      <PageEmpty
-        icon={<CircleHelp size={22} />}
-        title="Ask Cashronicle"
-      />
+      <AskApiPage />
     </AppShell>
   );
 }
@@ -70,29 +68,16 @@ export function AskPage() {
 export function SettingsPage() {
   return (
     <AppShell title="Settings">
-      <PageEmpty
-        icon={<Settings size={22} />}
-        title="Settings"
-      />
+      <SettingsApiPage />
     </AppShell>
   );
 }
 
 
-function PageEmpty({
-  icon,
-  title,
-}: {
-  icon: ReactNode;
-  title: string;
-}) {
+export function NudgePage() {
   return (
-    <main className="cr-content">
-      <EmptyState
-        icon={icon}
-        title={title}
-        description="This page is coming soon in the prototype."
-      />
-    </main>
+    <AppShell title="Purchase Nudge">
+      <NudgeApiPage />
+    </AppShell>
   );
 }

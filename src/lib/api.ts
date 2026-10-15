@@ -1,4 +1,12 @@
 import { supabase } from "@/lib/supabase";
+import type {
+  ChatAnswerResponse,
+  FeedbackResponse,
+  NudgeResponse,
+  ProfileResponse,
+  SpendingAnalysisResponse,
+  UploadResponse,
+} from "@/lib/api-types";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -22,31 +30,145 @@ export async function getAccessToken(): Promise<string> {
   return token;
 }
 
+function formatApiError(data: unknown, status: number): string {
+  if (!data || typeof data !== "object") {
+    return `Something went wrong (${status}). Please try again.`;
+  }
+
+  const detail = (data as { detail?: unknown }).detail;
+
+  if (typeof detail === "string") {
+    return detail;
+  }
+
+  if (Array.isArray(detail)) {
+    const messages = detail
+      .map((item) => {
+        if (typeof item === "string") return item;
+        if (item && typeof item === "object" && "msg" in item) {
+          return String((item as { msg: unknown }).msg);
+        }
+        return "";
+      })
+      .filter(Boolean);
+
+    if (messages.length > 0) {
+      return messages.join(" ");
+    }
+  }
+
+  return `Something went wrong (${status}). Please try again.`;
+}
+
+async function parseResponse(response: Response): Promise<unknown> {
+  const responseText = await response.text();
+
+  if (!responseText) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(responseText) as unknown;
+  } catch {
+    throw new Error("The server returned an unexpected response. Please try again.");
+  }
+}
+
 export async function apiRequest<T>(
   path: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
 ): Promise<T> {
   const token = await getAccessToken();
 
+  const headers = new Headers(options.headers ?? {});
+
+  if (!headers.has("Content-Type") && options.body !== undefined) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  headers.set("Authorization", `Bearer ${token}`);
+
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-      ...(options.headers ?? {}),
-    },
+    headers,
   });
 
-  const responseText = await response.text();
-  const responseData = responseText ? JSON.parse(responseText) : null;
+  const responseData = await parseResponse(response);
 
   if (!response.ok) {
-    const message =
-      responseData?.detail ??
-      `Request failed with status ${response.status}.`;
-
-    throw new Error(message);
+    throw new Error(formatApiError(responseData, response.status));
   }
 
   return responseData as T;
+}
+
+export async function apiUploadCsv(file: File): Promise<UploadResponse> {
+  const token = await getAccessToken();
+  const formData = new FormData();
+  formData.append("file", file, file.name);
+
+  const response = await fetch(`${API_URL}/upload`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  });
+
+  const responseData = await parseResponse(response);
+
+  if (!response.ok) {
+    throw new Error(formatApiError(responseData, response.status));
+  }
+
+  return responseData as UploadResponse;
+}
+
+export function getProfile() {
+  return apiRequest<ProfileResponse>("/profile");
+}
+
+export function saveProfile(body: {
+  monthly_budget?: number | null;
+  main_goal?: string | null;
+  preferences?: Record<string, unknown> | null;
+}) {
+  return apiRequest<ProfileResponse>("/profile", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function createNudge(body: {
+  merchant: string;
+  item: string;
+  amount: number;
+  category?: string | null;
+}) {
+  return apiRequest<NudgeResponse>("/nudge", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function askQuestion(question: string) {
+  return apiRequest<ChatAnswerResponse>("/ask", {
+    method: "POST",
+    body: JSON.stringify({ question }),
+  });
+}
+
+export function getInsights() {
+  return apiRequest<SpendingAnalysisResponse>("/insights");
+}
+
+export function saveNudgeFeedback(body: {
+  nudge_id: string;
+  feedback: string;
+  comment?: string | null;
+}) {
+  return apiRequest<FeedbackResponse>("/feedback", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
 }

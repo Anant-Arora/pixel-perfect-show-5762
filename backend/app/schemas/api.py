@@ -22,3 +22,15 @@ class ProfileRequest(BaseModel):
     monthly_budget: float | None = Field(default=None, ge=0)
     main_goal: str | None = Field(default=None, max_length=200)
     preferences: dict | None = None
+
+
+class UploadResponse(BaseModel):
+    upload_id: str
+    summary_id: str
+    rows_found: int
+    rows_accepted: int
+    rows_rejected: int
+    period_start: str | None = None
+    period_end: str | None = None
+    months_available: int
+    processing_status: str

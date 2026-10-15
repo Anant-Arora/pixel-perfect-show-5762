@@ -19,6 +19,7 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as ProtectedAskRouteImport } from './routes/_protected.ask'
 import { Route as ProtectedHomeRouteImport } from './routes/_protected.home'
 import { Route as ProtectedInsightsRouteImport } from './routes/_protected.insights'
+import { Route as ProtectedNudgeRouteImport } from './routes/_protected.nudge'
 import { Route as ProtectedSettingsRouteImport } from './routes/_protected.settings'
 import { Route as ProtectedTransactionsRouteImport } from './routes/_protected.transactions'
 import { Route as ProtectedUploadRouteImport } from './routes/_protected.upload'
@@ -72,6 +73,11 @@ const ProtectedInsightsRoute = ProtectedInsightsRouteImport.update({
   path: '/insights',
   getParentRoute: () => ProtectedRoute,
 } as any)
+const ProtectedNudgeRoute = ProtectedNudgeRouteImport.update({
+  id: '/nudge',
+  path: '/nudge',
+  getParentRoute: () => ProtectedRoute,
+} as any)
 const ProtectedSettingsRoute = ProtectedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/ask': typeof ProtectedAskRoute
   '/home': typeof ProtectedHomeRoute
   '/insights': typeof ProtectedInsightsRoute
+  '/nudge': typeof ProtectedNudgeRoute
   '/settings': typeof ProtectedSettingsRoute
   '/transactions': typeof ProtectedTransactionsRoute
   '/upload': typeof ProtectedUploadRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByTo {
   '/ask': typeof ProtectedAskRoute
   '/home': typeof ProtectedHomeRoute
   '/insights': typeof ProtectedInsightsRoute
+  '/nudge': typeof ProtectedNudgeRoute
   '/settings': typeof ProtectedSettingsRoute
   '/transactions': typeof ProtectedTransactionsRoute
   '/upload': typeof ProtectedUploadRoute
@@ -128,6 +136,7 @@ export interface FileRoutesById {
   '/_protected/ask': typeof ProtectedAskRoute
   '/_protected/home': typeof ProtectedHomeRoute
   '/_protected/insights': typeof ProtectedInsightsRoute
+  '/_protected/nudge': typeof ProtectedNudgeRoute
   '/_protected/settings': typeof ProtectedSettingsRoute
   '/_protected/transactions': typeof ProtectedTransactionsRoute
   '/_protected/upload': typeof ProtectedUploadRoute
@@ -144,6 +153,7 @@ export interface FileRouteTypes {
     | '/ask'
     | '/home'
     | '/insights'
+    | '/nudge'
     | '/settings'
     | '/transactions'
     | '/upload'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/ask'
     | '/home'
     | '/insights'
+    | '/nudge'
     | '/settings'
     | '/transactions'
     | '/upload'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/_protected/ask'
     | '/_protected/home'
     | '/_protected/insights'
+    | '/_protected/nudge'
     | '/_protected/settings'
     | '/_protected/transactions'
     | '/_protected/upload'
@@ -260,6 +272,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedInsightsRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/_protected/nudge': {
+      id: '/_protected/nudge'
+      path: '/nudge'
+      fullPath: '/nudge'
+      preLoaderRoute: typeof ProtectedNudgeRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
     '/_protected/settings': {
       id: '/_protected/settings'
       path: '/settings'
@@ -288,6 +307,7 @@ interface ProtectedRouteChildren {
   ProtectedAskRoute: typeof ProtectedAskRoute
   ProtectedHomeRoute: typeof ProtectedHomeRoute
   ProtectedInsightsRoute: typeof ProtectedInsightsRoute
+  ProtectedNudgeRoute: typeof ProtectedNudgeRoute
   ProtectedSettingsRoute: typeof ProtectedSettingsRoute
   ProtectedTransactionsRoute: typeof ProtectedTransactionsRoute
   ProtectedUploadRoute: typeof ProtectedUploadRoute
@@ -297,6 +317,7 @@ const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedAskRoute: ProtectedAskRoute,
   ProtectedHomeRoute: ProtectedHomeRoute,
   ProtectedInsightsRoute: ProtectedInsightsRoute,
+  ProtectedNudgeRoute: ProtectedNudgeRoute,
   ProtectedSettingsRoute: ProtectedSettingsRoute,
   ProtectedTransactionsRoute: ProtectedTransactionsRoute,
   ProtectedUploadRoute: ProtectedUploadRoute,

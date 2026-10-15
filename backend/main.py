@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import routes_ai, routes_nudge, routes_user
+from app.api import routes_ai, routes_nudge, routes_upload, routes_user
 
 app = FastAPI(
     title="Cash Logical API",
@@ -36,4 +36,5 @@ def root():
 
 app.include_router(routes_nudge.router)
 app.include_router(routes_ai.router)
+app.include_router(routes_upload.router)
 app.include_router(routes_user.router)

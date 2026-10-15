@@ -2,10 +2,22 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.ai.nudge_service import create_purchase_nudge
 from app.api.deps import get_current_user_id
+from app.api.user_context import (
+    get_feedback_summary,
+    get_latest_summary,
+    get_profile_context,
+)
 from app.core.supabase_client import get_supabase_service_client
 from app.schemas.api import NudgeRequest
 
 router = APIRouter(prefix="/nudge", tags=["Nudge"])
+
+
+def _nudge_type(category: str | None) -> str:
+    if not category:
+        return "purchase"
+    cleaned = category.strip().lower().replace(" ", "_")
+    return cleaned[:40] or "purchase"
 
 
 @router.post("")
@@ -15,35 +27,9 @@ def create_nudge(
 ):
     supabase = get_supabase_service_client()
 
-    summary_response = (
-        supabase.table("processed_statement_summaries")
-        .select("summary")
-        .eq("user_id", user_id)
-        .order("created_at", desc=True)
-        .limit(1)
-        .execute()
-    )
-
-    summary_rows = summary_response.data or []
-
-    if not summary_rows:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="No processed statement summary found. Upload a statement first.",
-        )
-
-    summary = summary_rows[0]["summary"]
-
-    profile_response = (
-        supabase.table("profiles")
-        .select("profile")
-        .eq("id", user_id)
-        .limit(1)
-        .execute()
-    )
-
-    profile_rows = profile_response.data or []
-    profile = profile_rows[0].get("profile", {}) if profile_rows else {}
+    summary = get_latest_summary(supabase, user_id)
+    profile = get_profile_context(supabase, user_id)
+    feedback_summary = get_feedback_summary(supabase, user_id)
 
     nudge, metadata = create_purchase_nudge(
         summary=summary,
@@ -54,28 +40,40 @@ def create_nudge(
             "category": request.category,
         },
         profile=profile,
-        feedback_summary=[],
+        feedback_summary=feedback_summary,
     )
+
+    evidence_payload = [
+        item.model_dump() if hasattr(item, "model_dump") else item
+        for item in nudge.evidence
+    ]
 
     insert_response = (
         supabase.table("nudges")
-        .insert({
-            "user_id": user_id,
-            "merchant": request.merchant,
-            "item": request.item,
-            "amount": request.amount,
-            "category": request.category,
-            "verdict": nudge.verdict,
-            "confidence": nudge.confidence,
-            "reason": nudge.reason,
-            "evidence": nudge.evidence,
-            "suggestion": nudge.suggestion,
-            "status": "active",
-        })
+        .insert(
+            {
+                "user_id": user_id,
+                "merchant": request.merchant,
+                "item": request.item,
+                "amount": request.amount,
+                "type": _nudge_type(request.category),
+                "verdict": nudge.verdict,
+                "reason": nudge.reason,
+                "evidence": evidence_payload,
+                "suggestion": nudge.suggestion,
+                "status": "active",
+            }
+        )
         .execute()
     )
 
-    saved_nudge = insert_response.data[0] if insert_response.data else {}
+    if not insert_response.data:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="The nudge could not be saved.",
+        )
+
+    saved_nudge = insert_response.data[0]
 
     return {
         "nudge_id": saved_nudge.get("id"),
