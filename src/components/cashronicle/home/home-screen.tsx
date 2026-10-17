@@ -20,6 +20,7 @@ function today() {
 export function HomeScreen({ name }: { name?: string }) {
   return (
     <div className="hm-root">
+    <div className="hm-glow" aria-hidden />
       <header className="hm-greet">
         <span className="hm-date">{today()}</span>
         <h1>{greeting()}, {name || homeData.user}</h1>

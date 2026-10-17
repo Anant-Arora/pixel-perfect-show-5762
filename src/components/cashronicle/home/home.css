@@ -148,3 +148,11 @@ main.cr-content.hm-wide{max-width:1600px;width:100%}
 .hm-aside>:nth-child(3){animation-delay:410ms}
 @media (hover:hover){.hm-card:hover{transform:translateY(-2px);border-color:#34404c}}
 @media (prefers-reduced-motion:reduce){.hm-card,.hm-bars span{animation:none;transition:none}}
+
+/* Round 3: soft full-screen glow with no visible edges */
+.hm-root::before{display:none}
+.hm-glow{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 520px at 16% 14%,rgba(232,226,26,.08),transparent 68%),
+    radial-gradient(1000px 560px at 88% 20%,rgba(39,181,154,.11),transparent 68%),
+    radial-gradient(900px 520px at 55% 100%,rgba(39,181,154,.05),transparent 70%)}

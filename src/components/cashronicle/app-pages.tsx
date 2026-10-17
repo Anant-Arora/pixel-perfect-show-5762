@@ -1,3 +1,4 @@
+import { TransactionsScreen } from "@/components/cashronicle/transactions/transactions-screen";
 import { AppShell } from "@/components/cashronicle/app-shell";
 import { AskApiPage } from "@/components/cashronicle/api-pages/ask-api-page";
 import { InsightsApiPage } from "@/components/cashronicle/api-pages/insights-api-page";
@@ -35,12 +36,8 @@ export function UploadPage() {
 export function TransactionsPage() {
   return (
     <AppShell title="Transactions">
-      <main className="cr-content">
-        <EmptyState
-          icon={<ReceiptText size={22} />}
-          title="Transactions"
-          description="Transaction history from uploads will appear here in a later step."
-        />
+      <main className="cr-content tx-wide">
+        <TransactionsScreen />
       </main>
     </AppShell>
   );
