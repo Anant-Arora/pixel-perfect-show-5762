@@ -1,0 +1,32 @@
+[
+  {
+    "seed": 7,
+    "train": 456,
+    "test": 240,
+    "injected": 24,
+    "forest_ap": 0.8514,
+    "robust_ap": 0.8703,
+    "mean_abs_z": 0.036,
+    "mean_abs_ratio": 0.03945
+  },
+  {
+    "seed": 42,
+    "train": 456,
+    "test": 240,
+    "injected": 24,
+    "forest_ap": 0.8178,
+    "robust_ap": 0.8867,
+    "mean_abs_z": 0.03115,
+    "mean_abs_ratio": 0.03036
+  },
+  {
+    "seed": 91,
+    "train": 456,
+    "test": 240,
+    "injected": 24,
+    "forest_ap": 0.8841,
+    "robust_ap": 0.9142,
+    "mean_abs_z": 0.03553,
+    "mean_abs_ratio": 0.04021
+  }
+]

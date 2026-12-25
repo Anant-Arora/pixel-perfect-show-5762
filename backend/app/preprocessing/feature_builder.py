@@ -1,4 +1,5 @@
 import pandas as pd
+from .explanations import audit_debits
 from typing import Any
 from datetime import timedelta
 
@@ -45,6 +46,7 @@ def build_features(dataframe: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any
     )
 
     return dataframe, {
+        "debit_audit": audit_debits(dataframe),
         "recurring_candidates": recurring_candidates,
         "price_change_candidates": price_change_candidates,
         "errors": []
