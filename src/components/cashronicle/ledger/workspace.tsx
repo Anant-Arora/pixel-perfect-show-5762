@@ -49,11 +49,18 @@ export function Workspace(props: Props) {
   });
   const all = q.data ?? [];
   const a = all.find((x) => x.id === (selected || p.account)) ?? all[0];
-  const range = custom ?? (a ? period(a, p.period) : { starts: "", ends: "" });
+  const selectedRange = custom ?? (a ? period(a, p.period) : { starts: "", ends: "" });
+  const targetYear = selectedRange.starts.slice(0, 4);
+  const range =
+    view === "Annual recap"
+      ? { starts: targetYear + "-01-01", ends: targetYear + "-12-31" }
+      : selectedRange;
   const budget = a ? p.budgets[a.id] : undefined;
   const key = [...root, a?.id ?? "", String(a?.revision), range.starts, range.ends, String(budget)];
   const refresh = async () => {
-    await cache.invalidateQueries({ queryKey: root });
+    await cache.invalidateQueries({ queryKey: root, refetchType: "none" });
+    await cache.refetchQueries({ queryKey: [...root, "accounts"], type: "active" });
+    await cache.refetchQueries({ queryKey: root, type: "active", stale: true });
   };
   const report = useQuery({
     queryKey: [...key, "report"],
@@ -82,6 +89,7 @@ export function Workspace(props: Props) {
     open(n);
   }
   function drill(f: Filters) {
+    if (view === "Annual recap") setRange(range);
     setFilter(f);
     open("Transactions");
   }
@@ -269,11 +277,6 @@ export function Workspace(props: Props) {
             }}
           />
         </Suspense>
-      ) : view === "Annual recap" &&
-        (range.starts !== year + "-01-01" || range.ends !== year + "-12-31") ? (
-        <button className="accent" onClick={() => setYear(year)}>
-          Show full year {year}
-        </button>
       ) : report.isError ? (
         <Retry retry={refresh} error={report.error} />
       ) : !scope ? (

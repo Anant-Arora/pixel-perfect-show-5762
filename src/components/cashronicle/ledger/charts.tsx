@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Card, More } from "./parts";
+import { useMemo, useState } from "react";
+import { Card, More, Pager } from "./parts";
 import { day, days, sorted, type Scope, type Totals } from "./model";
 const colors = ["#109884", "#8b82ee", "#f3ab55", "#589fdb", "#e58097", "#8899ac"];
 const dot = (i: number) => <i className="dot" style={{ background: colors[i % colors.length] }} />;
@@ -56,8 +56,7 @@ const modes = [
   "Weekly",
 ];
 type Point = { label: string; starts: string; ends: string; value: number; second?: number };
-function points(s: Scope, mode: string) {
-  const { r } = s;
+function points(r: Scope["r"], mode: string) {
   const size = days(r),
     monthly =
       mode === "Monthly" ||
@@ -119,13 +118,15 @@ function points(s: Scope, mode: string) {
 export function Trends({ s, wide = false }: { s: Scope; wide?: boolean }) {
   const [mode, set] = useState("Income & spend"),
     [active, focus] = useState<Point>();
-  const data = points(s, mode);
+  const [page, jump] = useState(0);
+  const series = useMemo(() => points(s.r, mode), [s.r, mode]);
+  const data = series.slice(page * 31, page * 31 + 31);
   const max = Math.max(1, ...data.flatMap((d) => [Math.abs(d.value), d.second ?? 0]));
   const signed = data.some((d) => d.value < 0);
   const bar = (n: number, second = false) => (
     <span
       style={{
-        height: (Math.abs(n) / max) * (signed ? 45 : 90) + "%",
+        height: (Math.abs(n) / max) * (signed ? 50 : 100) + "%",
         background: second ? "var(--teal)" : n < 0 ? "#cf5969" : "var(--violet)",
         transform: n < 0 ? "translateY(100%)" : "none",
       }}
@@ -138,6 +139,11 @@ export function Trends({ s, wide = false }: { s: Scope; wide?: boolean }) {
     (d.second != null ? "Income " + s.fmt(d.second) + " · Spend " : mode + " ") +
     s.fmt(d.value);
   const pair = data[0]?.second != null;
+  const drill = (d: Point) =>
+    s.drill({
+      starts: mode === "Cumulative" || mode === "Daily pace" ? s.r.starts : d.starts,
+      ends: d.ends,
+    });
   return (
     <Card
       title="Cash flow"
@@ -148,6 +154,7 @@ export function Trends({ s, wide = false }: { s: Scope; wide?: boolean }) {
           value={mode}
           onChange={(e) => {
             set(e.target.value);
+            jump(0);
             focus(undefined);
           }}
         >
@@ -178,7 +185,10 @@ export function Trends({ s, wide = false }: { s: Scope; wide?: boolean }) {
               ))}
             </div>
             <div className="pan">
-              <div className="bars" style={{ minWidth: data.length * 45 }}>
+              <div
+                className={data.length <= 8 ? "bars fit" : "bars"}
+                style={{ minWidth: data.length <= 8 ? 0 : data.length * 54 }}
+              >
                 {data.map((d) => (
                   <button
                     key={d.starts}
@@ -187,7 +197,7 @@ export function Trends({ s, wide = false }: { s: Scope; wide?: boolean }) {
                     onMouseEnter={() => focus(d)}
                     onMouseLeave={() => focus(undefined)}
                     onBlur={() => focus(undefined)}
-                    onClick={() => s.drill({ starts: d.starts, ends: d.ends })}
+                    onClick={() => drill(d)}
                   >
                     <div style={{ bottom: signed ? "50%" : "0%" }}>
                       {d.second != null && bar(d.second, true)}
@@ -205,14 +215,13 @@ export function Trends({ s, wide = false }: { s: Scope; wide?: boolean }) {
               : "Select a bar to inspect transactions. " +
                 (s.r.coverage === "complete" ? "" : "Unobserved intervals omitted.")}
           </p>
+          {series.length > 31 && (
+            <Pager page={page} set={jump} more={series.length > (page + 1) * 31} />
+          )}
           <details>
             <summary>View chart data</summary>
             {data.map((d) => (
-              <button
-                className="row"
-                key={d.starts}
-                onClick={() => s.drill({ starts: d.starts, ends: d.ends })}
-              >
+              <button className="row" key={d.starts} onClick={() => drill(d)}>
                 {title(d)}
               </button>
             ))}

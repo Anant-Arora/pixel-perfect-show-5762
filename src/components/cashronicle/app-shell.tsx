@@ -1,5 +1,5 @@
 import { useAction } from "./ledger/use-action";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCashronicleAuth } from "@/lib/cashronicle/auth-context";
 import {
@@ -65,6 +65,13 @@ export function AppShell({ initial }: { initial: string }) {
   const cache = useQueryClient();
   const [view, setView] = useState(initial),
     [menu, toggle] = useState(false);
+  useEffect(() => {
+    if (menu) document.querySelector<HTMLButtonElement>(".shown .compact")?.focus();
+    const media = window.matchMedia("(min-width:1001px)");
+    const close = () => toggle(false);
+    media.addEventListener("change", close);
+    return () => media.removeEventListener("change", close);
+  }, [menu]);
   const key = ["dashboard", id];
   const pref = useQuery({
     queryKey: key,
@@ -92,7 +99,7 @@ export function AppShell({ initial }: { initial: string }) {
       {name}
     </button>
   ));
-  const hidden = p.hidden && ["Settings", "Assistant", "Reflection", "Privacy"].includes(view);
+  const hidden = p.hidden && ["Settings", "Assistant", "Reflection"].includes(view);
   return (
     <div
       className={"book " + (p.dark ? "night" : "")}

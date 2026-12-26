@@ -112,3 +112,16 @@ describe("Supabase adapter with synthetic provider", () => {
     prompt.mockRestore();
   });
 });
+
+it("leaves multipart boundaries to the browser and rejects unsafe ledger integers", async () => {
+  await signIn("a@example.invalid", "synthetic");
+  const form = new FormData();
+  form.append("file", new File(["Date,Amount"], "statement.csv"));
+  const mocked = vi.mocked(fetch);
+  mocked.mockResolvedValueOnce(new Response("{}"));
+  await apiRequest("/v1/accounts/a/imports/preview", { method: "POST", body: form });
+  const request = mocked.mock.calls.at(-1)?.[1];
+  expect(new Headers(request?.headers).has("Content-Type")).toBe(false);
+  mocked.mockResolvedValueOnce(new Response('{"minor":9007199254740993}'));
+  await expect(apiRequest("/v1/accounts/a/summary")).rejects.toThrow();
+});

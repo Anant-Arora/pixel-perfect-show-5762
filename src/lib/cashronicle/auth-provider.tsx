@@ -38,7 +38,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         invalidate();
         return;
       }
-      if (session.user.id !== getSession()?.id) invalidate();
+      if ((event !== "INITIAL_SESSION" || getSession()) && session.user.id !== getSession()?.id)
+        invalidate();
       window.clearTimeout(timer);
       timer = window.setTimeout(() => void restore(), 0);
     });

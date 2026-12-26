@@ -219,7 +219,7 @@ function Entry({ s, close }: { s: Scope; close: () => void }) {
 }
 type Change = {
   revision: number;
-  previous: { category: string; merchant: string };
+  previous: { category: string; merchant: string; kind: string; subcategory: string | null };
   replacement: { category: string; merchant: string | null };
 };
 function Detail({ s, tx, close }: { s: Scope; tx: Tx; close: () => void }) {
@@ -377,6 +377,27 @@ function Detail({ s, tx, close }: { s: Scope; tx: Tx; close: () => void }) {
           <p key={h.revision}>
             r{h.revision} · {h.previous.merchant} / {h.previous.category} →{" "}
             {h.replacement.merchant ?? h.previous.merchant} / {h.replacement.category}
+            {!tx.classification.pair && (
+              <button
+                disabled={act.busy}
+                onClick={() =>
+                  void act.run(async () => {
+                    await apiRequest(path, {
+                      method: "PUT",
+                      body: JSON.stringify({
+                        ...h.previous,
+                        revision: s.r.revision,
+                        remember: false,
+                      }),
+                    });
+                    await s.refresh();
+                    close();
+                  })
+                }
+              >
+                Restore classification before r{h.revision}
+              </button>
+            )}
           </p>
         ))
       )}

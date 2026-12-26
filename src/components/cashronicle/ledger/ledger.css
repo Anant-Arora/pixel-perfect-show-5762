@@ -690,3 +690,61 @@
     animation: none !important;
   }
 }
+
+.book .bars.fit small {
+  white-space: nowrap;
+}
+@media (max-width: 760px), (min-width: 1001px) and (max-width: 1200px) {
+  .book .bars.fit button:nth-child(even) small {
+    display: none;
+  }
+  .book .bars.fit button:first-child small {
+    left: 0;
+  }
+  .book .bars.fit button:last-child small {
+    right: 0;
+  }
+}
+.book .bars.fit button:focus-visible {
+  outline-offset: -2px;
+}
+.book .panel.pulse {
+  min-height: 200px;
+  background:
+    linear-gradient(var(--line), var(--line)) 22px 65px / 65% 13px no-repeat,
+    linear-gradient(var(--line), var(--line)) 22px 98px / 40% 13px no-repeat,
+    var(--panel);
+}
+.book .calendar button.has-event {
+  background: var(--tint);
+  color: var(--deep);
+  border-color: var(--teal);
+}
+.book .wide:last-child {
+  grid-column: 1/-1;
+}
+.book .metrics button:hover {
+  transform: translateY(-1px);
+}
+.book .legacy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.book .inset {
+  overflow-wrap: anywhere;
+}
+.book .axis {
+  transform: none;
+  position: relative;
+}
+.book .axis small {
+  line-height: 1px;
+}
+.book fieldset {
+  min-width: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .book .metrics button:hover {
+    transform: none;
+  }
+}

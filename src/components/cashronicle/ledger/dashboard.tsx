@@ -125,6 +125,53 @@ function Merchants({ s, full = false }: { s: Scope; full?: boolean }) {
     </Card>
   );
 }
+function Schedule({ s }: { s: Scope }) {
+  const dates = s.r.candidates.map((c) => c.next_expected).sort();
+  const [month, set] = useState(dates[0]!.slice(0, 7));
+  const first = month + "-01";
+  return (
+    <section className="inset">
+      <div className="line">
+        <h3>Estimated payment calendar</h3>
+        <select aria-label="Expected month" value={month} onChange={(e) => set(e.target.value)}>
+          {[...new Set(dates.map((d) => d.slice(0, 7)))].map((m) => (
+            <option key={m}>{m}</option>
+          ))}
+        </select>
+      </div>
+      <div className="calendar">
+        {Array.from("MTWTFSS", (d, i) => (
+          <small key={i}>{d}</small>
+        ))}
+        {Array.from({ length: 31 }, (_, i) => day(first, i))
+          .filter((d) => d.startsWith(month))
+          .map((d, i) => {
+            const events = s.r.candidates.filter((c) => c.next_expected === d);
+            return (
+              <button
+                key={d}
+                disabled={!events.length}
+                className={events.length ? "has-event" : ""}
+                style={{
+                  gridColumnStart: i ? undefined : ((new Date(first).getUTCDay() + 6) % 7) + 1,
+                }}
+                aria-label={
+                  "Estimated schedule " + d + " " + events.map((c) => c.merchant).join(", ")
+                }
+                onClick={() => document.getElementById("due-" + d)?.focus()}
+              >
+                {i + 1}
+                {events.length ? " •" : ""}
+              </button>
+            );
+          })}
+      </div>
+      <p>
+        Dates inferred from posting intervals. Select a marked date to review the evidence below.
+      </p>
+    </section>
+  );
+}
 function Recurring({ s, full = false }: { s: Scope; full?: boolean }) {
   const { r, fmt, drill } = s;
   const cs = [...r.candidates].sort((a, b) => a.next_expected.localeCompare(b.next_expected));
@@ -145,8 +192,13 @@ function Recurring({ s, full = false }: { s: Scope; full?: boolean }) {
           only. No subscription is confirmed.
         </p>
       )}
-      {cs.map((c) => (
-        <div key={c.merchant}>
+      {full && cs.length > 0 && <Schedule s={s} />}
+      {cs.map((c, i) => (
+        <div
+          key={c.merchant}
+          tabIndex={-1}
+          id={cs[i - 1]?.next_expected === c.next_expected ? undefined : "due-" + c.next_expected}
+        >
           <button className="row" onClick={() => drill({ merchant: c.merchant, kind: "expense" })}>
             <span className="grow">
               {c.merchant}
@@ -395,6 +447,15 @@ export function Dashboard({
           <button onClick={() => s.drill({})}>Add transaction</button>
         </div>
       </Card>
+    );
+  if (view === "Insights")
+    return (
+      <div className="tiles">
+        {tally}
+        <Patterns s={s} />
+        {cards.Recurring}
+        {cards.Merchants}
+      </div>
     );
   if (view === "Recurring") return <Recurring s={s} full />;
   if (view === "Merchants") return <Merchants s={s} full />;
