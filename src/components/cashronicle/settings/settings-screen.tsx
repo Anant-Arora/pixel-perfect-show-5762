@@ -56,14 +56,6 @@ type Note = { tone: "ok" | "warn" | "err"; text: string };
 
 const style = (i: number) => ({ "--i": i }) as CSSProperties;
 
-function monthLabel(month: string) {
-  const [y, m] = month.split("-").map(Number);
-  return new Date(y ?? 1970, (m ?? 1) - 1, 1).toLocaleDateString("en-IN", {
-    month: "long",
-    year: "numeric",
-  });
-}
-
 export function SettingsScreen() {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [loaded, setLoaded] = useState<Loaded | null>(null);
@@ -72,8 +64,6 @@ export function SettingsScreen() {
   const [tab, setTab] = useState<Tab>("profile");
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<Note | null>(null);
-  const [month, setMonth] = useState<{ label: string; total: number } | null>(null);
-
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
   const [pwBusy, setPwBusy] = useState(false);
@@ -103,14 +93,6 @@ export function SettingsScreen() {
     } catch {
       setStatus("error");
       return;
-    }
-    try {
-      const data = await fetchTransactions();
-      const totals = computeStats(data.items).monthTotals;
-      const last = totals[totals.length - 1];
-      setMonth(last ? { label: monthLabel(last.month), total: last.total } : null);
-    } catch {
-      setMonth(null);
     }
   }, []);
 
@@ -256,7 +238,6 @@ export function SettingsScreen() {
         return;
       }
       setDeleteOpen(false);
-      setMonth(null);
       setDeleteNote({
         tone: "ok",
         text: "Your uploaded data has been deleted. Your account and sign-in are unchanged.",
@@ -276,10 +257,6 @@ export function SettingsScreen() {
     [form.budget],
   );
   const perDay = budgetNum && budgetNum > 0 ? budgetNum / 30 : null;
-  const pct =
-    month && budgetNum && budgetNum > 0 ? Math.round((month.total / budgetNum) * 100) : null;
-  const quick = [10000, 25000, 50000];
-
   function renderTab() {
     if (tab === "profile") {
       return (
@@ -404,7 +381,9 @@ export function SettingsScreen() {
               <Wallet size={16} color="#E8E21A" aria-hidden /> Monthly budget
             </h3>
             <div className="st-field">
-              <label htmlFor="st-budget">Budget per month (optional)</label>
+              <label htmlFor="st-budget">
+                Assistant budget per month (separate from account limits)
+              </label>
               <div className="st-prefix">
                 <span aria-hidden>{symbol(form.currency)}</span>
                 <input
@@ -417,57 +396,11 @@ export function SettingsScreen() {
                 />
               </div>
             </div>
-            <div className="st-chips" aria-label="Quick amounts">
-              {quick.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  className="st-chip"
-                  onClick={() => set("budget", String(q))}
-                >
-                  {money(q, form.currency)}
-                </button>
-              ))}
-            </div>
             <p className="st-sub" aria-live="polite">
               {perDay !== null
                 ? `That’s about ${money(perDay, form.currency)} a day (based on a 30-day month).`
                 : "Set a number and we’ll show what it works out to per day."}
             </p>
-          </section>
-
-          <section className="st-card st-rise" style={style(1)}>
-            <h3>This month against your budget</h3>
-            {pct !== null && month ? (
-              <div className="st-ringrow">
-                <BudgetRing pct={pct} />
-                <div className="st-ring-text">
-                  <b>{month.label}</b>
-                  <span>
-                    {money(month.total, form.currency)} spent of{" "}
-                    {money(budgetNum ?? 0, form.currency)}.
-                  </span>
-                  <span className="st-fine">
-                    The latest month in your statement. It may be a partial month.
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <p className="st-sub">
-                {month
-                  ? "Set a monthly budget above to see how much of it the latest month used."
-                  : "Upload a statement to see how your spending compares with your budget."}{" "}
-                {!month ? (
-                  <Link
-                    to="/upload"
-                    className="st-chip"
-                    style={{ display: "inline-flex", alignItems: "center" }}
-                  >
-                    Upload a statement
-                  </Link>
-                ) : null}
-              </p>
-            )}
           </section>
 
           <section className="st-card st-rise" style={style(2)}>

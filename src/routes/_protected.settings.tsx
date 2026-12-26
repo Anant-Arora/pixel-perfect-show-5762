@@ -5,9 +5,9 @@ export const Route = createFileRoute("/_protected/settings")({
   head: () => ({
     meta: [
       { title: "Settings — Cashronicle Insight" },
-      { name: "description", content: "Settings page in the Cashronicle Insight demo." },
+      { name: "description", content: "Settings page in the Cashronicle." },
       { property: "og:title", content: "Settings — Cashronicle Insight" },
-      { property: "og:description", content: "Settings page in the Cashronicle Insight demo." },
+      { property: "og:description", content: "Settings page in the Cashronicle." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

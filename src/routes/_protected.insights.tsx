@@ -5,9 +5,9 @@ export const Route = createFileRoute("/_protected/insights")({
   head: () => ({
     meta: [
       { title: "Insights — Cashronicle Insight" },
-      { name: "description", content: "Insights page in the Cashronicle Insight demo." },
+      { name: "description", content: "Insights page in the Cashronicle." },
       { property: "og:title", content: "Insights — Cashronicle Insight" },
-      { property: "og:description", content: "Insights page in the Cashronicle Insight demo." },
+      { property: "og:description", content: "Insights page in the Cashronicle." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

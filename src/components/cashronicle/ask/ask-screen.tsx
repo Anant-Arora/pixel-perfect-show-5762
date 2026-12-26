@@ -1,3 +1,4 @@
+import { demoMode } from "@/lib/supabase";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
 import { Link } from "@tanstack/react-router";
@@ -142,6 +143,10 @@ export function AskScreen({ name }: { name: string }) {
     let alive = true;
     void (async () => {
       try {
+        if (!demoMode) {
+          setStatus("ready");
+          return;
+        }
         const result = await fetchTransactions();
         if (!alive) return;
         setItems(result.items);
@@ -374,11 +379,12 @@ export function AskScreen({ name }: { name: string }) {
                 ) : null}
                 {status === "ready" && !demo && !hasData ? (
                   <Link to="/upload" className="ak-chip">
-                    Upload a statement for data-based answers
+                    Manage statement context
                   </Link>
                 ) : null}
                 <span className="ak-chip">
-                  <ShieldCheck size={13} aria-hidden /> Only summaries are shared with AI
+                  <ShieldCheck size={13} aria-hidden /> Your question and filtered summary may be
+                  shared
                 </span>
               </div>
               {composer}

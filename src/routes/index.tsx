@@ -40,9 +40,7 @@ function WelcomePage() {
       <div className="cr-loading-screen">
         <Brand />
         <p className="cr-auth-description">A little clarity, at your own pace.</p>
-        <footer className="cr-auth-footnote">
-          Prototype using demo data. Not financial advice.
-        </footer>
+        <footer className="cr-auth-footnote">Use synthetic data during testing.</footer>
       </div>
     );
 

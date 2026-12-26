@@ -1,271 +1,203 @@
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import {
-  ArrowLeft,
-  BarChart3,
-  Bell,
-  CircleHelp,
-  Home,
-  LogOut,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Search,
-  Settings,
-  ShoppingBag,
-  SlidersHorizontal,
-  Upload,
-  WalletCards,
-} from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
-import {
-  demoScenarios,
-  getSelectedScenario,
-  setSelectedScenario,
-} from "@/lib/cashronicle/preferences";
+import { useAction } from "./ledger/use-action";
+import { lazy, Suspense, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCashronicleAuth } from "@/lib/cashronicle/auth-context";
-
-import { Brand, PillButton, StatusBadge } from "@/components/cashronicle/shared";
-import "./shell-extras.css";
-import "./shell-collapse.css";
-
-const COLLAPSE_KEY = "cr-sidebar-collapsed";
-
-const navItems = [
-  { to: "/home", label: "Home", icon: Home },
-  { to: "/upload", label: "Upload", icon: Upload },
-  { to: "/nudge", label: "Nudge", icon: ShoppingBag },
-  { to: "/transactions", label: "Transactions", icon: WalletCards },
-  { to: "/insights", label: "Insights", icon: BarChart3 },
-  { to: "/ask", label: "Ask Cashronicle", icon: CircleHelp },
-  { to: "/settings", label: "Settings", icon: Settings },
-] as const;
-
-export function AppShell({ title, children }: { title: string; children: ReactNode }) {
-  const navigate = useNavigate();
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+import {
+  LayoutGrid,
+  ArrowLeftRight,
+  Landmark,
+  FileUp,
+  ChartNoAxesCombined,
+  Store,
+  CalendarClock,
+  Target,
+  Lightbulb,
+  MessageCircle,
+  ShoppingBag,
+  Settings,
+  ShieldCheck,
+  LogOut,
+  Eye,
+  EyeOff,
+  Sun,
+  Moon,
+  Menu,
+  SlidersHorizontal,
+  CalendarDays,
+  Layers,
+  RefreshCw,
+  X,
+} from "lucide-react";
+import { preferences, save, defaults, type Prefs } from "./ledger/model";
+import { Retry, Wait } from "./ledger/parts";
+import { Workspace } from "./ledger/workspace";
+import "./ledger/ledger.css";
+const SettingsPage = lazy(() =>
+  import("./api-pages/settings-api-page").then((m) => ({ default: m.SettingsApiPage })),
+);
+const Ask = lazy(() => import("./api-pages/ask-api-page").then((m) => ({ default: m.AskApiPage })));
+const Reflection = lazy(() =>
+  import("./api-pages/nudge-api-page").then((m) => ({ default: m.NudgeApiPage })),
+);
+const Privacy = lazy(() =>
+  import("./settings/privacy-controls").then((m) => ({ default: m.PrivacyControls })),
+);
+const nav = {
+  Overview: LayoutGrid,
+  Accounts: Landmark,
+  Transactions: ArrowLeftRight,
+  Import: FileUp,
+  Spending: ChartNoAxesCombined,
+  Merchants: Store,
+  Recurring: CalendarClock,
+  Budgets: Target,
+  Insights: Lightbulb,
+  "Annual recap": CalendarDays,
+  Assistant: MessageCircle,
+  Reflection: ShoppingBag,
+  Settings,
+  Privacy: ShieldCheck,
+  Customise: SlidersHorizontal,
+};
+export function AppShell({ initial }: { initial: string }) {
   const { user, signOut, isDemo } = useCashronicleAuth();
-  const [scenario, updateScenario] = useState(getSelectedScenario());
-
-  const [collapsed, setCollapsed] = useState(false);
-  const [desktop, setDesktop] = useState(false);
-  const [sideWidth, setSideWidth] = useState(256);
-  const sideRef = useRef<HTMLElement>(null);
-  const mobileNavRef = useRef<HTMLElement>(null);
-
-  // Restore the saved choice once the page has loaded
-  useEffect(() => {
-    try {
-      setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1");
-    } catch {
-      /* storage can be unavailable */
-    }
-  }, []);
-
-  // Desktop layout = the existing styles hide the mobile bottom bar
-  useEffect(() => {
-    const check = () => {
-      const nav = mobileNavRef.current;
-      setDesktop(nav ? window.getComputedStyle(nav).display === "none" : false);
-    };
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
-
-  const hidden = collapsed && desktop;
-
-  // Keeps the button on the sidebar's edge, whatever its width is
-  useEffect(() => {
-    if (hidden) return;
-    const measure = () => {
-      const width = sideRef.current?.getBoundingClientRect().width ?? 0;
-      if (width > 80) setSideWidth(Math.round(width));
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [hidden, desktop]);
-
-  function toggleSidebar() {
-    const next = !collapsed;
-    setCollapsed(next);
-    try {
-      localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0");
-    } catch {
-      /* ignore */
-    }
+  const id = user!.id;
+  const cache = useQueryClient();
+  const [view, setView] = useState(initial),
+    [menu, toggle] = useState(false);
+  const key = ["dashboard", id];
+  const pref = useQuery({
+    queryKey: key,
+    queryFn: ({ signal }) => preferences(id, signal),
+    enabled: !isDemo,
+    staleTime: Infinity,
+    retry: false,
+  });
+  const p = pref.data ?? defaults;
+  const { busy, status, run } = useAction();
+  const update = (next: Prefs) =>
+    run(async () => {
+      await save(id, next);
+      if (cache.getQueryState(key)) cache.setQueryData(key, next);
+    });
+  function open(name: string) {
+    toggle(false);
+    setView(name);
+    window.scrollTo(0, 0);
+    if (["Privacy", "Settings"].includes(name)) cache.removeQueries({ queryKey: ["ledger", id] });
   }
-
-  const initials = (user?.name ?? "Aarav")
-    .split(/\s+/)
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
-  function logout() {
-    void signOut().then(() => navigate({ to: "/" }));
-  }
-
-  function changeScenario(value: string) {
-    const next = demoScenarios.find((item) => item === value);
-    if (next) {
-      updateScenario(next);
-      setSelectedScenario(next);
-    }
-  }
-
+  const links = Object.entries(nav).map(([name, Icon]) => (
+    <button key={name} aria-current={name === view ? "page" : undefined} onClick={() => open(name)}>
+      <Icon />
+      {name}
+    </button>
+  ));
+  const hidden = p.hidden && ["Settings", "Assistant", "Reflection", "Privacy"].includes(view);
   return (
-    <div className="app-shell cr-app-frame" data-sidebar={hidden ? "collapsed" : "open"}>
-      <aside id="cr-sidebar" ref={sideRef} className="cr-sidebar cr-app-sidebar">
-        <Link to="/home" aria-label="Cashronicle Home">
-          <Brand interior />
-        </Link>
-        <nav className="cr-nav" aria-label="Main navigation">
-          {navItems.map(({ to, label, icon: Icon }) => (
-            <Link
-              key={to}
-              to={to}
-              className="cr-nav-link"
-              data-active={pathname === to}
-              aria-current={pathname === to ? "page" : undefined}
-            >
-              <Icon size={18} strokeWidth={1.8} />
-              <span>{label}</span>
-            </Link>
-          ))}
+    <div
+      className={"book " + (p.dark ? "night" : "")}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") toggle(false);
+      }}
+    >
+      <aside className={menu ? "shown" : ""}>
+        <div className="wordmark">
+          <i>
+            <Layers />
+          </i>
+          Cashronicle
+          <button className="compact" aria-label="Close menu" onClick={() => toggle(false)}>
+            <X />
+          </button>
+        </div>
+        <nav aria-label="Workspace">
+          {links.slice(0, 4)}
+          <small>Analysis</small>
+          {links.slice(4, 10)}
+          <small>Tools</small>
+          {links.slice(10)}
         </nav>
-        <div className="cr-sidebar-bottom">
-          <div className="cr-sidebar-user">
-            <Link to="/profile-setup" className="cr-avatar" aria-label="Edit profile">
-              {initials}
-            </Link>
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div className="cr-user-name">{user?.name ?? "Aarav"}</div>
-              <div className="cr-user-caption">{isDemo ? "Demo profile" : "Signed in"}</div>
-            </div>
-            <PillButton
-              className="cr-logout"
-              variant="ghost"
-              type="button"
-              title="Log out"
-              aria-label="Log out"
-              onClick={logout}
-            >
-              <LogOut size={18} />
-            </PillButton>
-          </div>
+        <div className="member">
+          <i>{user!.name.slice(0, 1).toUpperCase()}</i>
+          <b>{user!.name}</b>
+          <button aria-label="Sign out" onClick={() => void signOut()}>
+            <LogOut />
+          </button>
         </div>
       </aside>
-      <main className="cr-app-main">
-        <header className="cr-topbar">
-          <div className="cr-topbar-heading">
-            {title === "Settings" ? (
-              <Link to="/home" className="cr-settings-back">
-                <ArrowLeft size={17} />
-                <span>Back</span>
-              </Link>
-            ) : null}
-            <h1 className={title === "Home" ? "sr-only" : "cr-page-title"}>{title}</h1>
-          </div>
-          <div className="cr-topbar-tools">
-            <button
-              type="button"
-              className="cr-iconbtn"
-              aria-label="Search transactions"
-              onClick={() => void navigate({ to: "/transactions" })}
-            >
-              <Search size={18} />
-            </button>
-            <button
-              type="button"
-              className="cr-iconbtn"
-              aria-label="Insights and notifications"
-              onClick={() => void navigate({ to: "/insights" })}
-            >
-              <Bell size={18} />
-            </button>
-            {isDemo && (
-              <details className="cr-tools">
-                <summary className="cr-iconbtn" aria-label="Prototype tools">
-                  <SlidersHorizontal size={18} />
-                </summary>
-                <div className="cr-tools-panel">
-                  <p className="cr-tools-title">Prototype tools</p>
-                  <label className="cr-scenario-label" htmlFor="demo-scenario">
-                    Demo scenario
-                  </label>
-                  <select
-                    className="cr-select"
-                    id="demo-scenario"
-                    value={scenario}
-                    onChange={(event) => changeScenario(event.target.value)}
-                  >
-                    {demoScenarios.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </select>
-                  <StatusBadge>Demo data</StatusBadge>
-                </div>
-              </details>
-            )}
-          </div>
-        </header>
-        {title === "Settings" ? (
-          <div className="cr-mobile-profile">
-            <span className="cr-avatar">{initials}</span>
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div className="cr-user-name">{user?.name ?? "Aarav"}</div>
-              <div className="cr-user-caption">{isDemo ? "Your demo profile" : "Signed in"}</div>
-            </div>
-            <PillButton asChild variant="secondary" className="cr-settings-edit">
-              <Link to="/profile-setup">Edit</Link>
-            </PillButton>
-          </div>
-        ) : null}
-        <div className="cr-page-slot">{children}</div>
-      </main>
-      <nav ref={mobileNavRef} className="cr-mobile-nav" aria-label="Main navigation">
-        {navItems.map(({ to, label, icon: Icon }) => (
-          <Link
-            key={to}
-            to={to}
-            className="cr-nav-link"
-            data-active={pathname === to}
-            aria-label={label}
-            aria-current={pathname === to ? "page" : undefined}
+      {menu && <button aria-label="Dismiss menu" className="veil" onClick={() => toggle(false)} />}
+      <div className="desk" inert={menu}>
+        <header className="top">
+          <button className="compact" aria-label="Open navigation" onClick={() => toggle(true)}>
+            <Menu />
+          </button>
+          <h1>{view}</h1>
+          <button
+            title="Refresh"
+            aria-label="Refresh"
+            onClick={() => void cache.invalidateQueries({ queryKey: ["ledger", id] })}
           >
-            <Icon size={19} strokeWidth={1.8} />
-            <span>
-              {label === "Transactions" ? "Activity" : label === "Ask Cashronicle" ? "Ask" : label}
-            </span>
-          </Link>
-        ))}
-      </nav>
-      {desktop ? (
-        <button
-          type="button"
-          className="cr-side-toggle"
-          data-open={!hidden}
-          style={{ left: hidden ? 12 : Math.max(12, sideWidth - 20) }}
-          onClick={toggleSidebar}
-          aria-label={hidden ? "Show menu" : "Hide menu"}
-          title={hidden ? "Show menu" : "Hide menu"}
-          aria-expanded={!hidden}
-          aria-controls="cr-sidebar"
-        >
-          {hidden ? (
-            <PanelLeftOpen size={18} aria-hidden />
+            <RefreshCw />
+          </button>
+          <button
+            disabled={busy}
+            aria-label={p.hidden ? "Show amounts" : "Hide amounts"}
+            onClick={() => update({ ...p, hidden: !p.hidden })}
+          >
+            {p.hidden ? <EyeOff /> : <Eye />}
+          </button>
+          <button
+            disabled={busy}
+            aria-label="Switch theme"
+            onClick={() => update({ ...p, dark: !p.dark })}
+          >
+            {p.dark ? <Sun /> : <Moon />}
+          </button>
+          <button className="accent" aria-label="Import statement" onClick={() => open("Import")}>
+            <FileUp />
+            <span>Import CSV</span>
+          </button>
+        </header>
+        {status}
+        <Suspense fallback={<Wait />}>
+          {isDemo ? (
+            <p>Offline demo. Sign in with a verified account to access the ledger.</p>
+          ) : pref.isPending ? (
+            <Wait />
+          ) : pref.isError && view !== "Privacy" ? (
+            <Retry error={pref.error} retry={pref.refetch} />
+          ) : hidden ? (
+            <p>Amounts are hidden. Use Show amounts to access this tool.</p>
+          ) : view === "Privacy" ? (
+            <div className="legacy">
+              <Privacy />
+            </div>
+          ) : view === "Settings" ? (
+            <div className="legacy">
+              <SettingsPage />
+            </div>
+          ) : view === "Assistant" || view === "Reflection" ? (
+            <div className="legacy">
+              <p>
+                Uses the latest statement context, independent of dashboard filters. Check
+                permissions before sharing details.
+              </p>
+              {view === "Assistant" ? <Ask /> : <Reflection />}
+            </div>
           ) : (
-            <PanelLeftClose size={18} aria-hidden />
+            <Workspace {...{ id, p, view, open, update, busy }} />
           )}
+        </Suspense>
+      </div>
+      <nav className="dock" aria-label="Mobile">
+        {links[0]}
+        {links[2]}
+        {links[4]}
+        <button aria-expanded={menu} onClick={() => toggle(!menu)}>
+          <Menu />
+          More
         </button>
-      ) : null}
-      <footer className="cr-app-footer">
-        <span>Prototype for synthetic data only. Not financial advice.</span>
-      </footer>
+      </nav>
     </div>
   );
 }

@@ -347,3 +347,8 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+.auth-theme {--primary:#087763;--primary-foreground:#fff;--ring:#087763;--foreground:#132e37;--background:#f7faf9;--border:#cbdad8;--muted-foreground:#516866}
+.auth-theme.cr-auth-layout {background:#f7faf9}
+.auth-theme .cr-showcase {background:#0c4946;color:white}
+.auth-theme .cr-button-primary,.auth-theme .cr-brand-mark {background:#087763;color:white}
+.auth-theme .cr-auth-title {letter-spacing:-.045em;line-height:1.08}
