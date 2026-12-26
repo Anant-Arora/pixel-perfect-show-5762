@@ -1,3 +1,4 @@
+import { PrivacyControls } from "./privacy-controls";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
@@ -551,6 +552,7 @@ export function SettingsScreen() {
     if (tab === "privacy") {
       return (
         <>
+          {!demo && <PrivacyControls />}
           <section className="st-card st-rise" style={style(0)}>
             <h3>
               <Database size={16} color="#27B59A" aria-hidden /> Your data
@@ -573,7 +575,7 @@ export function SettingsScreen() {
                 </h4>
                 <ul>
                   <li>Summary totals, categories and merchant names</li>
-                  <li>Your question, and recent messages as context</li>
+                  <li>Your question and, with permission, recent messages</li>
                   <li>
                     Not kept or sent: raw bank descriptions, balances, account numbers, reference
                     numbers
@@ -588,7 +590,8 @@ export function SettingsScreen() {
               <Download size={16} color="#E8E21A" aria-hidden /> Export my data
             </h3>
             <p className="st-sub">
-              Download your cleaned transactions and nudges. Chat messages are not included.
+              JSON includes all application records and saved chats. CSV includes transactions. Keep
+              downloaded files private.
             </p>
             {demo ? (
               <p className="st-msg st-msg-warn">Sign in with a real account to export your data.</p>

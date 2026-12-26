@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.deps import get_current_user_id
+from app.api.deps import get_current_user_id, user_db
+from app.api.privacy import require
 from app.api.user_context import get_profile_row
 from app.core.supabase_client import get_supabase_service_client
 from app.schemas.api import FeedbackRequest, ProfileRequest
@@ -9,8 +10,8 @@ router = APIRouter(tags=["User"])
 
 
 @router.get("/profile")
-def get_profile(user_id: str = Depends(get_current_user_id)):
-    supabase = get_supabase_service_client()
+def get_profile(db=Depends(user_db), user_id: str = Depends(get_current_user_id)):
+    supabase = db
     row = get_profile_row(supabase, user_id)
 
     if not row:
@@ -28,9 +29,9 @@ def get_profile(user_id: str = Depends(get_current_user_id)):
 @router.post("/profile")
 def save_profile(
     request: ProfileRequest,
-    user_id: str = Depends(get_current_user_id),
+    db=Depends(user_db), user_id: str = Depends(get_current_user_id),
 ):
-    supabase = get_supabase_service_client()
+    supabase = db
 
     if get_profile_row(supabase, user_id) is None:
         raise HTTPException(
@@ -38,6 +39,8 @@ def save_profile(
             detail="Profile not found.",
         )
 
+    if request.preferences:
+        raise HTTPException(422, "Use the dedicated preferences or consent controls.")
     update_data: dict = {}
 
     if request.monthly_budget is not None:
@@ -50,7 +53,7 @@ def save_profile(
         row = get_profile_row(supabase, user_id) or {}
         return {
             **row,
-            "preferences": request.preferences or {},
+            "preferences": {},
         }
 
     response = (
@@ -73,17 +76,18 @@ def save_profile(
 
     return {
         **saved,
-        "preferences": request.preferences or {},
+        "preferences": {},
     }
 
 
 @router.post("/feedback")
 def save_feedback(
     request: FeedbackRequest,
-    user_id: str = Depends(get_current_user_id),
+    db=Depends(user_db), user_id: str = Depends(get_current_user_id),
 ):
-    supabase = get_supabase_service_client()
+    supabase = db
 
+    require(db, "recommendations")
     nudge_response = (
         supabase.table("nudges")
         .select("id")
@@ -106,7 +110,7 @@ def save_feedback(
         feedback_value = combined[:40]
 
     response = (
-        supabase.table("nudge_feedback")
+        get_supabase_service_client().table("nudge_feedback")
         .insert(
             {
                 "user_id": user_id,

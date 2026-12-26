@@ -1,38 +1,42 @@
-from fastapi import Depends, HTTPException, status
+from dataclasses import dataclass
+from uuid import UUID
+
+from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from supabase import Client
 
-from app.core.supabase_client import get_supabase_service_client
+from app.core.supabase_client import get_supabase_public_client
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
-def get_current_user_id(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-) -> str:
-    if credentials is None or credentials.scheme.lower() != "bearer":
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing or invalid Authorization header.",
-        )
+@dataclass(frozen=True)
+class Identity:
+    id: str
+    email: str
+    db: Client
 
-    access_token = credentials.credentials
-    supabase: Client = get_supabase_service_client()
 
+def authenticate(credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme)) -> Identity:
+    denied = HTTPException(401, "Authentication required.", headers={"WWW-Authenticate": "Bearer"})
+    if not credentials or credentials.scheme.lower() != "bearer":
+        raise denied
     try:
-        user_response = supabase.auth.get_user(access_token)
-    except Exception as error:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired access token.",
-        ) from error
+        client = get_supabase_public_client()
+        token = credentials.credentials
+        user = client.auth.get_user(token).user
+        subject = str(UUID(str(user.id)))
+        client.postgrest.auth(token)
+        if not user.email_confirmed_at or client.rpc("active_session").execute().data is not True:
+            raise denied
+        return Identity(subject, user.email, client)
+    except Exception:
+        raise denied from None
 
-    user = getattr(user_response, "user", None)
 
-    if user is None or not getattr(user, "id", None):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Could not verify the logged-in user.",
-        )
+def get_current_user_id(identity: Identity = Depends(authenticate)) -> str:
+    return identity.id
 
-    return str(user.id)
+
+def user_db(identity: Identity = Depends(authenticate)) -> Client:
+    return identity.db

@@ -23,7 +23,7 @@ import {
   setSelectedScenario,
 } from "@/lib/cashronicle/preferences";
 import { useCashronicleAuth } from "@/lib/cashronicle/auth-context";
-import { clearSession } from "@/lib/cashronicle/session";
+
 import { Brand, PillButton, StatusBadge } from "@/components/cashronicle/shared";
 import "./shell-extras.css";
 import "./shell-collapse.css";
@@ -43,7 +43,7 @@ const navItems = [
 export function AppShell({ title, children }: { title: string; children: ReactNode }) {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const { user, signOut } = useCashronicleAuth();
+  const { user, signOut, isDemo } = useCashronicleAuth();
   const [scenario, updateScenario] = useState(getSelectedScenario());
 
   const [collapsed, setCollapsed] = useState(false);
@@ -104,7 +104,6 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
     .toUpperCase();
 
   function logout() {
-    clearSession();
     void signOut().then(() => navigate({ to: "/" }));
   }
 
@@ -143,7 +142,7 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
             </Link>
             <div style={{ minWidth: 0, flex: 1 }}>
               <div className="cr-user-name">{user?.name ?? "Aarav"}</div>
-              <div className="cr-user-caption">Demo profile</div>
+              <div className="cr-user-caption">{isDemo ? "Demo profile" : "Signed in"}</div>
             </div>
             <PillButton
               className="cr-logout"
@@ -186,30 +185,32 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
             >
               <Bell size={18} />
             </button>
-            <details className="cr-tools">
-              <summary className="cr-iconbtn" aria-label="Prototype tools">
-                <SlidersHorizontal size={18} />
-              </summary>
-              <div className="cr-tools-panel">
-                <p className="cr-tools-title">Prototype tools</p>
-                <label className="cr-scenario-label" htmlFor="demo-scenario">
-                  Demo scenario
-                </label>
-                <select
-                  className="cr-select"
-                  id="demo-scenario"
-                  value={scenario}
-                  onChange={(event) => changeScenario(event.target.value)}
-                >
-                  {demoScenarios.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
-                <StatusBadge>Demo data</StatusBadge>
-              </div>
-            </details>
+            {isDemo && (
+              <details className="cr-tools">
+                <summary className="cr-iconbtn" aria-label="Prototype tools">
+                  <SlidersHorizontal size={18} />
+                </summary>
+                <div className="cr-tools-panel">
+                  <p className="cr-tools-title">Prototype tools</p>
+                  <label className="cr-scenario-label" htmlFor="demo-scenario">
+                    Demo scenario
+                  </label>
+                  <select
+                    className="cr-select"
+                    id="demo-scenario"
+                    value={scenario}
+                    onChange={(event) => changeScenario(event.target.value)}
+                  >
+                    {demoScenarios.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                  <StatusBadge>Demo data</StatusBadge>
+                </div>
+              </details>
+            )}
           </div>
         </header>
         {title === "Settings" ? (
@@ -217,7 +218,7 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
             <span className="cr-avatar">{initials}</span>
             <div style={{ minWidth: 0, flex: 1 }}>
               <div className="cr-user-name">{user?.name ?? "Aarav"}</div>
-              <div className="cr-user-caption">Your demo profile</div>
+              <div className="cr-user-caption">{isDemo ? "Your demo profile" : "Signed in"}</div>
             </div>
             <PillButton asChild variant="secondary" className="cr-settings-edit">
               <Link to="/profile-setup">Edit</Link>
@@ -263,7 +264,7 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
         </button>
       ) : null}
       <footer className="cr-app-footer">
-        <span>Prototype using demo data. Not financial advice.</span>
+        <span>Prototype for synthetic data only. Not financial advice.</span>
       </footer>
     </div>
   );

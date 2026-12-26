@@ -1,3 +1,4 @@
+from app.ai.permission import verify_dispatch
 import time
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 from typing import TypeVar
@@ -44,6 +45,7 @@ def _call_gemini(
     response_model: type[ResponseModel],
     temperature: float,
 ) -> ResponseModel:
+    verify_dispatch()
     client = get_gemini_client()
 
     with ThreadPoolExecutor(max_workers=1) as executor:

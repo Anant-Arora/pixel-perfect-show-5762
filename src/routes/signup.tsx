@@ -8,12 +8,12 @@ import { useCashronicleAuth } from "@/lib/cashronicle/auth-context";
 export const Route = createFileRoute("/signup")({
   head: () => ({
     meta: [
-      { title: "Create a Cashronicle demo profile" },
-      { name: "description", content: "Create your in-memory Cashronicle Insight demo account." },
-      { property: "og:title", content: "Create a Cashronicle demo profile" },
+      { title: "Create a Cashronicle profile" },
+      { name: "description", content: "Create your Cashronicle Insight account." },
+      { property: "og:title", content: "Create a Cashronicle profile" },
       {
         property: "og:description",
-        content: "Create your in-memory Cashronicle Insight demo account.",
+        content: "Create your Cashronicle Insight account.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -28,6 +28,7 @@ type SignupField = keyof SignupValues;
 function SignupPage() {
   const navigate = useNavigate();
   const { signUp } = useCashronicleAuth();
+  const [notice, setNotice] = useState("");
   const [values, setValues] = useState<SignupValues>({
     name: "",
     email: "",
@@ -69,8 +70,14 @@ function SignupPage() {
     if (Object.values(errors).some(Boolean) || !accepted) return;
     setLoading(true);
     try {
-      await signUp(values.name, values.email);
+      const user = await signUp(values.name, values.email, values.password);
+      if (!user) {
+        setNotice("Check your email to confirm your account in this browser.");
+        return;
+      }
       await navigate({ to: "/profile-setup" });
+    } catch {
+      setNotice("Could not register. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -82,10 +89,11 @@ function SignupPage() {
   return (
     <AuthLayout>
       <AuthHeader
-        eyebrow="Start with a demo profile"
+        eyebrow="Start with a profile"
         title="Make space for a clearer picture."
-        description="This prototype keeps your session in memory on this device."
+        description="Use your email address to verify your account."
       />
+      {notice && <p role="status">{notice}</p>}
       <form className="cr-form" noValidate onSubmit={submit}>
         <Field htmlFor="signup-name" label="Display name" error={errorFor("name")}>
           <PillInput
@@ -168,7 +176,7 @@ function SignupPage() {
           ) : null}
         </div>
         <PillButton className="cr-full" type="submit" disabled={loading}>
-          {loading ? "Creating your demo profile…" : "Continue"}
+          {loading ? "Creating your profile…" : "Continue"}
         </PillButton>
         <div className="cr-form-links" style={{ justifyContent: "center" }}>
           Already have an account?{" "}

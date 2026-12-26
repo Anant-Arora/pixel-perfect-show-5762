@@ -48,7 +48,7 @@ def get_profile_context(supabase, user_id: str) -> dict[str, Any]:
         "monthly_budget": row.get("monthly_budget"),
         "main_goal": row.get("main_goal"),
         "currency": row.get("currency"),
-        "display_name": row.get("display_name"),
+
     }
 
 

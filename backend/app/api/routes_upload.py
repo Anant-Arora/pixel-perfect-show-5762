@@ -3,7 +3,9 @@ from typing import Any
 import pandas as pd
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 
-from app.api.deps import get_current_user_id
+from app.api.deps import get_current_user_id, user_db
+from app.api.privacy import require
+from app.core.security import FILE_LIMIT
 from app.core.supabase_client import get_supabase_service_client
 from app.preprocessing.pipeline import run_pipeline
 from app.schemas.api import UploadResponse
@@ -98,15 +100,18 @@ def _delete_upload_for_user(supabase, upload_id: str, user_id: str) -> None:
 @router.post("/upload", response_model=UploadResponse)
 async def upload_statement_csv(
     file: UploadFile = File(...),
-    user_id: str = Depends(get_current_user_id),
+    db=Depends(user_db), user_id: str = Depends(get_current_user_id),
 ):
+    require(db, "financial")
     if not _csv_extension_ok(file.filename):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Upload a CSV file with a .csv extension.",
         )
 
-    file_bytes = await file.read()
+    file_bytes = await file.read(FILE_LIMIT + 1)
+    if len(file_bytes) > FILE_LIMIT:
+        raise HTTPException(413, "File exceeds 5 MiB.")
 
     try:
         pipeline_result = run_pipeline(file_bytes)
@@ -117,16 +122,7 @@ async def upload_statement_csv(
         ) from error
 
     if not pipeline_result.get("valid"):
-        errors = pipeline_result.get("errors") or []
-        message = (
-            "; ".join(str(item) for item in errors)
-            if errors
-            else "The CSV could not be processed."
-        )
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=message,
-        )
+        raise HTTPException(400, "Check the statement format.")
 
     summary = pipeline_result.get("summary") or {}
 
@@ -154,8 +150,9 @@ async def upload_statement_csv(
             detail="No valid transactions were found in the file.",
         )
 
+    require(db, "financial")
     supabase = get_supabase_service_client()
-    safe_filename = (file.filename or "statement.csv").split("\\")[-1].split("/")[-1]
+    safe_filename = "statement.csv"
 
     upload_response = (
         supabase.table("uploads")

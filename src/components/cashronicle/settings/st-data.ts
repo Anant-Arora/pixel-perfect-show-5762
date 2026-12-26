@@ -1,3 +1,5 @@
+import { apiRequest } from "@/lib/api";
+import { demoMode } from "@/lib/supabase";
 import { supabase } from "@/lib/supabase";
 
 export type Currency = "INR" | "USD" | "EUR" | "GBP";
@@ -201,10 +203,11 @@ async function userId(): Promise<string> {
 }
 
 export async function loadSettings(): Promise<Loaded> {
-  const local = readLocal();
+  const local: Partial<Settings> = demoMode ? readLocal() : {};
   const { data: sess } = await supabase.auth.getSession();
   const session = sess.session;
 
+  if (!session && !demoMode) throw new Error("Sign in again.");
   if (!session) {
     return {
       settings: { ...DEFAULTS, ...local, name: local.name ?? "Aarav" },
@@ -269,7 +272,7 @@ export async function loadSettings(): Promise<Loaded> {
 }
 
 export async function saveSettings(s: Settings, demo: boolean): Promise<{ prefsSaved: boolean }> {
-  writeLocal(s);
+  if (demoMode) writeLocal(s);
   if (demo) return { prefsSaved: false };
 
   const uid = await userId();
@@ -293,8 +296,7 @@ export async function saveSettings(s: Settings, demo: boolean): Promise<{ prefsS
 
 export async function changePassword(pw: string): Promise<void> {
   const { error } = await supabase.auth.updateUser({ password: pw });
-  if (error)
-    throw new Error(error.message || "We couldn't change your password. Please try again.");
+  if (error) throw new Error("We couldn't change your password. Please try again.");
 }
 
 // ---- Export, clear and delete: the user's own rows only, through their own login ----
@@ -309,22 +311,6 @@ const TX_COLS = [
   "possible_recurring",
   "possible_unusual",
 ];
-
-async function fetchAll(table: string, columns: string, order: string): Promise<Obj[]> {
-  const out: Obj[] = [];
-  for (let from = 0; from < 20000; from += 1000) {
-    const { data, error } = await supabase
-      .from(table)
-      .select(columns)
-      .order(order, { ascending: false })
-      .range(from, from + 999);
-    if (error) throw new Error("We couldn't read your data right now. Please try again.");
-    const rows = (Array.isArray(data) ? data : []) as unknown as Obj[];
-    out.push(...rows);
-    if (rows.length < 1000) break;
-  }
-  return out;
-}
 
 // Stops spreadsheet programs from running text that starts with = + - or @
 function cell(v: unknown): string {
@@ -342,27 +328,14 @@ export interface ExportBundle {
 }
 
 export async function buildExport(): Promise<ExportBundle> {
-  await userId();
-  const transactions = await fetchAll("transactions", TX_COLS.join(","), "txn_date");
-  let nudges: Obj[] = [];
-  try {
-    nudges = (await fetchAll("nudges", "*", "created_at")).map((n) => {
-      const copy: Obj = { ...n };
-      delete copy["user_id"];
-      return copy;
-    });
-  } catch {
-    nudges = [];
-  }
+  const records = await apiRequest<Record<string, Obj[]>>("/privacy/export");
+  const transactions = records["transactions"] ?? [];
+  const nudges = records["nudges"] ?? [];
   const csv = [
     TX_COLS.join(","),
     ...transactions.map((t) => TX_COLS.map((c) => cell(t[c])).join(",")),
   ].join("\n");
-  const json = JSON.stringify(
-    { exported_at: new Date().toISOString(), transactions, nudges },
-    null,
-    2,
-  );
+  const json = JSON.stringify({ exported_at: new Date().toISOString(), ...records }, null, 2);
   return { json, csv, transactions: transactions.length, nudges: nudges.length };
 }
 

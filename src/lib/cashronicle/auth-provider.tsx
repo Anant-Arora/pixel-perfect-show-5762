@@ -1,60 +1,66 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useState, Fragment, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
-  getSession,
+  signIn,
+  signOut,
+  signUp,
+  startDemo,
   onAuthChange,
-  signIn as serviceSignIn,
-  signOut as serviceSignOut,
-  signUp as serviceSignUp,
+  invalidate,
+  restore,
 } from "@/services/authentication";
-import { setSession, type DemoUser } from "@/lib/cashronicle/session";
-
+import { supabase, demoMode } from "@/lib/supabase";
+import { getSession, type DemoUser } from "./session";
 import { AuthContext } from "./auth-context";
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<DemoUser | null>(null);
-  const [isDemo, setIsDemo] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-
+  const [isLoading, setLoading] = useState(true);
+  const cache = useQueryClient();
   useEffect(() => {
-    const unsubscribe = onAuthChange((nextUser) => {
-      setUser(nextUser);
-      if (!nextUser) setIsDemo(false);
+    let owner = getSession()?.id;
+    const update = (next: DemoUser | null) => {
+      if (!next || next.id !== owner) cache.clear();
+      owner = next?.id;
+      setUser(next);
+      setLoading(false);
+    };
+    const stop = onAuthChange(update);
+    if (demoMode) {
+      update(getSession());
+      return stop;
+    }
+    let timer: number | undefined;
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || !session) {
+        invalidate();
+        return;
+      }
+      if (session.user.id !== getSession()?.id) invalidate();
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void restore(), 0);
     });
-    setUser(getSession());
-    setIsLoading(false);
-    return unsubscribe;
-  }, []);
-
-  const signIn = useCallback(async (email: string, password: string) => {
-    const signedIn = await serviceSignIn(email, password);
-    if (!signedIn) return false;
-    setIsDemo(false);
-    setUser(signedIn);
-    return true;
-  }, []);
-
-  const signUp = useCallback(async (name: string, email: string) => {
-    const created = await serviceSignUp(name, email);
-    setIsDemo(false);
-    setUser(created);
-    return created;
-  }, []);
-
-  const signOut = useCallback(async () => {
-    await serviceSignOut();
-    setUser(null);
-    setIsDemo(false);
-  }, []);
-
-  const startDemo = useCallback(() => {
-    const demoUser = { id: "demo-aarav", name: "Aarav", email: "demo@cashronicle.app" };
-    setSession(demoUser);
-    setUser(demoUser);
-    setIsDemo(true);
-  }, []);
-
-  const value = useMemo(
-    () => ({ user, isDemo, isLoading, signIn, signUp, signOut, startDemo }),
-    [user, isDemo, isLoading, signIn, signUp, signOut, startDemo],
+    const refresh = () => {
+      void restore();
+    };
+    refresh();
+    window.addEventListener("focus", refresh);
+    const interval = window.setInterval(refresh, 60000);
+    return () => {
+      stop();
+      subscription.unsubscribe();
+      window.clearTimeout(timer);
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [cache]);
+  return (
+    <AuthContext.Provider
+      value={{ user, isLoading, isDemo: demoMode, signIn, signUp, signOut, startDemo }}
+    >
+      <Fragment key={user?.id ?? "guest"}>{children}</Fragment>
+    </AuthContext.Provider>
   );
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

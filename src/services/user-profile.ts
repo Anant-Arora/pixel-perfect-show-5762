@@ -41,17 +41,22 @@ function budgetToDb(value: string): number | null {
 
 let savedProfile: DemoProfile | null = null;
 
+export function clearProfile() {
+  savedProfile = null;
+}
 function isDemoUser(id?: string) {
-  return !id || id.startsWith("demo-");
+  return id === "demo-local";
 }
 
 // Saves to the profiles table for real users. The demo user stays in memory only.
 export async function saveDemoProfile(profile: DemoProfile): Promise<DemoProfile> {
   const user = getSession();
+  if (!user) throw new Error("Sign in first");
   const name = profile.name.trim() || user?.name || "Aarav";
 
   if (isDemoUser(user?.id)) {
     await delay();
+    if (getSession()?.id !== user.id) throw new Error("Session changed");
     savedProfile = { ...profile, name };
     return savedProfile;
   }
@@ -65,7 +70,7 @@ export async function saveDemoProfile(profile: DemoProfile): Promise<DemoProfile
     onboarding_done: true,
     updated_at: new Date().toISOString(),
   });
-  if (error) throw new Error(error.message);
+  if (error || getSession()?.id !== user.id) throw new Error("Profile could not be saved.");
 
   savedProfile = { ...profile, name };
   return savedProfile;
@@ -74,6 +79,7 @@ export async function saveDemoProfile(profile: DemoProfile): Promise<DemoProfile
 // Loads the saved profile from Supabase (call it once after login).
 export async function loadProfile(): Promise<DemoProfile | null> {
   const user = getSession();
+  if (!user) throw new Error("Sign in first");
   if (isDemoUser(user?.id)) return savedProfile;
 
   const { data, error } = await supabase
@@ -81,7 +87,7 @@ export async function loadProfile(): Promise<DemoProfile | null> {
     .select("display_name, currency, monthly_budget, main_goal")
     .eq("id", user!.id)
     .maybeSingle();
-  if (error || !data) return null;
+  if (error || !data || getSession()?.id !== user.id) return null;
 
   savedProfile = {
     name: data.display_name ?? user!.name,

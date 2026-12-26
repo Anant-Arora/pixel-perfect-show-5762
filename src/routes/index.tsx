@@ -11,12 +11,12 @@ export const Route = createFileRoute("/")({
       { title: "Welcome to Cashronicle Insight" },
       {
         name: "description",
-        content: "Explore a calm, demo-only way to understand your spending patterns.",
+        content: "Explore a way to understand your spending patterns.",
       },
       { property: "og:title", content: "Welcome to Cashronicle Insight" },
       {
         property: "og:description",
-        content: "Explore a calm, demo-only way to understand your spending patterns.",
+        content: "Explore a way to understand your spending patterns.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/")({
 
 function WelcomePage() {
   const navigate = useNavigate();
-  const { user, startDemo } = useCashronicleAuth();
+  const { user, startDemo, isDemo } = useCashronicleAuth();
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     if (user) void navigate({ to: "/app" });
@@ -47,7 +47,7 @@ function WelcomePage() {
     );
 
   return (
-    <AuthLayout note="This is a prototype that uses demo data. It is not a bank, a financial advisor, or a production system.">
+    <AuthLayout note="This prototype stores account data. Use synthetic statements only.">
       <AuthHeader
         eyebrow="A calmer view of your money"
         title="Understand your spending better."
@@ -59,19 +59,21 @@ function WelcomePage() {
             Get started <ArrowRight size={16} />
           </Link>
         </PillButton>
-        <PillButton
-          className="cr-full"
-          variant="secondary"
-          type="button"
-          onClick={() => {
-            startDemo();
-            void navigate({ to: "/app" });
-          }}
-        >
-          View demo <Sparkles size={16} />
-        </PillButton>
+        {isDemo && (
+          <PillButton
+            className="cr-full"
+            variant="secondary"
+            type="button"
+            onClick={() => {
+              startDemo();
+              void navigate({ to: "/app" });
+            }}
+          >
+            View demo <Sparkles size={16} />
+          </PillButton>
+        )}
         <div className="cr-form-links" style={{ justifyContent: "center" }}>
-          Already have a demo account?{" "}
+          Already have an account?{" "}
           <Link className="cr-link" to="/login">
             Log in
           </Link>

@@ -47,18 +47,12 @@ export function QuickActions() {
         </i>
         Upload
       </Link>
-      <button
-        type="button"
-        className="hm-action"
-        onClick={() =>
-          document.getElementById("hm-buy")?.scrollIntoView({ behavior: "smooth", block: "center" })
-        }
-      >
+      <Link to="/nudge" className="hm-action">
         <i>
           <ShoppingBag size={22} />
         </i>
         Should I buy?
-      </button>
+      </Link>
       <Link to="/ask" className="hm-action">
         <i>
           <MessageCircle size={22} />

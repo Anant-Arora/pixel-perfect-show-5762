@@ -38,10 +38,13 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  console.error(error);
+  console.error("Application rendering failed");
   const router = useRouter();
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    if (import.meta.env.DEV)
+      reportLovableError(new Error("Rendering failed"), {
+        boundary: "tanstack_root_error_component",
+      });
   }, [error]);
 
   return (

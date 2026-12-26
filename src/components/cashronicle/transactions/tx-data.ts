@@ -1,3 +1,4 @@
+import { demoMode } from "@/lib/supabase";
 import { supabase } from "@/lib/supabase";
 
 export interface Txn {
@@ -94,7 +95,8 @@ function toTxn(row: unknown, index: number): Txn | null {
 // A later version can swap this one function for a backend endpoint.
 export async function fetchTransactions(): Promise<TxnResult> {
   const { data: sessionData } = await supabase.auth.getSession();
-  if (!sessionData.session) return { items: demoItems(), demo: true };
+  if (!sessionData.session && !demoMode) throw new Error("Session expired.");
+  if (demoMode) return { items: demoItems(), demo: true };
 
   const { data, error } = await supabase
     .from("transactions")

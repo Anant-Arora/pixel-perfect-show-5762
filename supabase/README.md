@@ -1,0 +1,24 @@
+# P02 schema deployment
+
+The versioned migration targets Supabase PostgreSQL. It assumes UUID owners, UUID uploads and nudges, auth.uid(), auth.jwt(), auth.sessions with not_after, auth.mfa_factors and standard Supabase roles. Check those interfaces before applying. The historical backend/sql/phase_b.sql is reference material and must not be reapplied over P02.
+
+1. Take a restorable schema, grants, policies and data snapshot. Rehearse restoration on a separate instance. Inventory custom grants, views, functions, storage buckets, indexes, extra tables and existing Auth triggers. Compare existing table columns with the migration. CREATE TABLE IF NOT EXISTS does not repair divergent definitions.
+2. In a staging clone, validate owner UUIDs, parent links and nullability. Resolve mismatches explicitly. The migration replaces policies on its listed tables, restricts grants and adds validated foreign keys. It does not delete existing rows. Check legacy column-level grants and custom roles separately. Never run test fixtures against a hosted project.
+3. Apply once using the Supabase migration runner or psql with ON_ERROR_STOP=1 and the versioned SQL file under migrations. Apply before enabling new clients. Confirm provider grants and compare row counts. Test with two staging identities and no real statements, including loss of session, TOTP, profile upserts, withdrawal and export. Verify deletion only on disposable accounts.
+4. Set retention externally, for example a daily scheduled select public.expire_chat(30) after approval of that period. Do not expose this function to clients.
+
+## Local policy suite
+
+Use a fresh empty standalone PostgreSQL database as its administrator. Run from repository root. The fixture defines synthetic roles and Auth tables and is incompatible with a real Supabase installation.
+
+```sh
+for file in supabase/tests/provider.sql supabase/migrations/*.sql supabase/tests/isolation.sql; do
+  psql -X -v ON_ERROR_STOP=1 -d cashronicle_disposable -f "$file" || exit 1
+done
+```
+
+The suite performs genuine database operations under restricted roles with simulated provider claims. Use an ephemeral cluster because roles are cluster-wide. CI uses a PostgreSQL 16 service.
+
+## Recovery
+
+An error before commit rolls back the migration transaction. After commit, disable application writes, retain the affected instance, restore the verified pre-change snapshot into an isolated target and reconcile subsequent authorised writes and erasures. Validate policies and account isolation before cutover. Prefer a forward repair if a snapshot rollback would revive deleted data or remove consent history. Never disable RLS or restore the legacy demo gate to resume service.
