@@ -221,3 +221,27 @@ def test_no_anonymous_ledger():
     with TestClient(app) as c:
         for path in ("", "/" + str(uuid4()) + "/transactions"):
             assert c.get("/v1/accounts" + path).status_code == 401
+
+
+def test_dashboard_groups_reconcile():
+    from app.ledger.facts import breakdown
+
+    base = dict(
+        direction="debit",
+        merchant="Transit",
+        category="Transport",
+        minor=123,
+        transaction_type="expense",
+        txn_date="2026-01-01",
+    )
+    groups = breakdown(
+        [
+            base,
+            dict(base, txn_date="2026-02-02"),
+            dict(base, transaction_type="internal"),
+            dict(base, direction="credit"),
+        ]
+    )
+    assert groups["merchant_details"]["Transit"]["count"] == 2
+    assert groups["merchant_details"]["Transit"]["categories"]["Transport"] == 246
+    assert groups["category_months"]["Transport"] == {"2026-01": 123, "2026-02": 123}
