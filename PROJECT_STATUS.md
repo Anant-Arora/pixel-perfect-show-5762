@@ -1,5 +1,11 @@
 # Cashronicle status
 
+## P04 · Responsive financial workspace · 26 December 2026
+
+[PR #4](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/4) · Synthetic verification only. No hosted database or production deployment.
+
+P04 web implementation verified locally. 27 frontend and 86 backend tests passed, plus PostgreSQL isolation. Web line coverage reached 17.20%. Apply the dashboard migration before staging. The assistant and reflection remain separate from dashboard filters. See DEVELOPMENT_HANDOFF.md for scope and open validation.
+
 ## P03 · 26 December 2026
 
 [PR #3](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/3) implements the canonical ledger. Local synthetic checks passed. See [handoff](DEVELOPMENT_HANDOFF.md) for results and limits. P04 dashboard integration is next after merge. No hosted migration or live release.
