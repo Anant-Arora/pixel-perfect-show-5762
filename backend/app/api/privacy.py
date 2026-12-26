@@ -59,7 +59,8 @@ def decide(choice: Choice, identity: Identity = Depends(authenticate)):
 
 
 RESOURCES = ("profiles", "profile_answers", "uploads", "transactions", "processed_statement_summaries",
-             "chat_messages", "nudges", "nudge_feedback", "consent_records", "spending_profiles")
+             "chat_messages", "nudges", "nudge_feedback", "consent_records", "spending_profiles",
+             "ledger_accounts", "ledger_imports", "ledger_corrections", "ledger_keys", "ledger_aliases")
 
 
 @router.get("/export")

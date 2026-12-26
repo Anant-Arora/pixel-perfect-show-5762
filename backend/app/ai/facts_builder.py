@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Any
 
 from app.schemas.facts import (
@@ -62,14 +63,16 @@ def build_nudge_facts(
     typical_amount = merchant_total.get("average_spend")
 
     monthly_budget = profile.get("monthly_budget")
-    total_spending = float(
-        summary.get("overview", {}).get("total_spending", 0)
-    )
+    total_spending = Decimal(str(summary.get("overview", {}).get("total_spending", 0)))
 
-    budget_available = monthly_budget is not None
+    period = summary.get("analysis_period", {})
+    budget_available = (monthly_budget is not None and period.get("months_available") == 1
+                        and summary.get("data_quality", {}).get("whole_month") is True
+                        and summary.get("currency") == profile.get("currency")
+                        and str(period.get("from", ""))[:7] == str(period.get("to", ""))[:7])
 
     budget_remaining = (
-        round(float(monthly_budget) - total_spending, 2)
+        Decimal(str(monthly_budget)) - total_spending
         if budget_available
         else None
     )

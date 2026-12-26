@@ -1,5 +1,28 @@
 # Development handoff
 
+## P03 · 26 December 2026
+
+1. P03 · Financial transaction intelligence and canonical ledger.
+2. Financial Digital Twin conversation carrying out the Master Control backend assignment.
+3. Establish exact, private and repeatable statement-to-ledger publication.
+4. Staged preview, per-row decisions, concurrent retry protection, correction events, paired transfers and dated account calculations.
+5. Added backend/app/ledger, backend/app/api/ledger.py, backend/tests/test_ledger.py, supabase/migrations/202612260002_ledger.sql, supabase/tests/ledger.py, API guide and ADR 0003.
+6. Updated upload, privacy, context and nudge adapters, legacy loader, body limits, router, export regression, CI and project records.
+7. Additive P03 migration after P02. Five new owner tables, account-linked uploads and postings, restricted RPC and indexes. No hosted changes.
+8. Authenticated /v1 accounts, transactions, transfers, imports, classifications and reports. Existing /upload response retained.
+9. No new application dependency. Integration tests use psycopg 3.3.11 and PostgREST 13.0.7.
+10. Full local check passed with 13 Vitest and 85 pytest tests. Web lines 6.75%, backend statements 75%. Lint, types, production build and seeds 7, 42, 91 passed. Disposable PostgreSQL 19 passed P02 isolation and P03 integration with simulated Auth. Concurrent local check and integration run measured preview/publication at 0.550/0.354 s for 1,000 rows and 5.528/1.968 s for 10,000. 10,001 rejected. Timings are single runs.
+11. Owner access, consent withdrawal, export, erasure, concurrent retry and injected rollback exercised on synthetic data.
+12. ADR 0003 documents minor units, local periods, transfer exclusion and serialized publication.
+13. No hosted Auth or live UI verification. Unassigned legacy records need reconciliation. Bounded synchronous ingestion, linear history reads and heuristic recurrence. Paired transfers have no unlink API.
+14. Rehearse migration and recovery on staging, test hosted limits and confirm review workflows before real data.
+15. Requires P02 Auth, consent and PostgREST. P04 should use revision-scoped reads and display coverage.
+16. feature/p03-financial-ledger-ingestion · [PR #3](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/3).
+17. README, migration guide, API reference, ADR, status, changelog and handoff updated. Master roadmap and matrix tracked separately.
+18. P04 · Trustworthy dashboard after merge verification.
+
+## Earlier records
+
 1. P02 · Authentication, security and financial data privacy.
 2. Cybersecurity, Authentication and Data Privacy.
 3. Unify identity and enforce financial data isolation.

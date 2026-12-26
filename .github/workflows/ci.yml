@@ -66,3 +66,19 @@ jobs:
           for file in supabase/tests/provider.sql supabase/migrations/*.sql supabase/tests/isolation.sql; do
             psql -X -v ON_ERROR_STOP=1 -h localhost -U postgres -f "$file"
           done
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - name: Test ledger API, rollback, concurrent publication and isolated exports
+        env:
+          PGHOST: 127.0.0.1
+          PGUSER: postgres
+          PGDATABASE: postgres
+          PGPASSWORD: disposable_ci_only
+          PYTHONPATH: backend
+        run: |
+          python -m pip install -r backend/requirements-dev.txt 'psycopg[binary]==3.3.11'
+          curl -fsSL --retry 3 https://github.com/PostgREST/postgrest/releases/download/v13.0.7/postgrest-v13.0.7-linux-static-x86-64.tar.xz -o "$RUNNER_TEMP/postgrest.tar.xz"
+          echo "4153f81ccc40e7b735edc89cd84b49da25ba27eb37d57c7f6a82c9005a0b762b  $RUNNER_TEMP/postgrest.tar.xz" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/postgrest.tar.xz" -C "$RUNNER_TEMP" postgrest
+          POSTGREST="$RUNNER_TEMP/postgrest" python supabase/tests/ledger.py

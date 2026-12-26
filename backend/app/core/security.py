@@ -56,7 +56,7 @@ class Guard:
 
         if not self.admit((scope.get("client") or ("unknown",))[0]):
             return await deny(429)
-        limit = FILE_LIMIT+65536 if scope["path"] == "/upload" else 32768
+        limit = FILE_LIMIT+65536 if (scope["path"] == "/upload" or scope["path"].endswith("/imports/preview")) else 32768
         length = Headers(scope=scope).get("content-length", "0")
         if not length.isdecimal() or len(length)>12 or int(length)>limit:
             return await deny(413)

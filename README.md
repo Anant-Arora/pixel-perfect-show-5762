@@ -8,6 +8,12 @@ Measure unusual debit amounts against earlier activity and compare transparent s
 
 </div>
 
+## P03 · Canonical financial ledger
+
+[API and worked example](docs/ledger-api.md) · [Migration and recovery](supabase/README.md) · [Calculation definitions](docs/adr/0003-ledger.md) · [Verification](DEVELOPMENT_HANDOFF.md)
+
+Use synthetic data until hosted staging checks pass. Preview CSV rows before confirmation, review ambiguous purchases and retrieve financial facts by account, currency, period and revision. The research benchmark below remains separate from authoritative accounting.
+
 [Feature integration](backend/app/preprocessing/feature_builder.py) · [Research runner](backend/experiment.py) · [Results](backend/benchmark.json)
 
 ## Two separate paths

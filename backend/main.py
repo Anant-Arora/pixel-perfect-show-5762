@@ -3,7 +3,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import privacy, routes_ai, routes_nudge, routes_upload, routes_user
+from app.api import ledger, privacy, routes_ai, routes_nudge, routes_upload, routes_user
 from app.core.config import Limits, get_settings
 from app.core.security import Guard
 
@@ -27,5 +27,5 @@ def root():
     return {"status": "running", "app": "Cashronicle"}
 
 
-for routes in (routes_nudge, routes_ai, routes_upload, routes_user, privacy):
+for routes in (routes_nudge, routes_ai, routes_upload, routes_user, privacy, ledger):
     app.include_router(routes.router)

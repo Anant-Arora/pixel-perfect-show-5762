@@ -22,3 +22,9 @@ The suite performs genuine database operations under restricted roles with simul
 ## Recovery
 
 An error before commit rolls back the migration transaction. After commit, disable application writes, retain the affected instance, restore the verified pre-change snapshot into an isolated target and reconcile subsequent authorised writes and erasures. Validate policies and account isolation before cutover. Prefer a forward repair if a snapshot rollback would revive deleted data or remove consent history. Never disable RLS or restore the legacy demo gate to resume service.
+
+## P03 · Ledger upgrade
+
+Rehearse 202612260002_ledger.sql once after 202612260001_identity.sql. Inventory existing transaction columns and any global dedupe uniqueness constraint that might block legitimate equal purchases. Compare legacy identifiers, counts, sums and role grants before and after. The new account links are nullable for existing uploads and postings. No historical rows are reclassified automatically. Verify restricted RPC access, owner isolation, consent withdrawal, delete cascades and export. Reload PostgREST schema before deploying the API. Never run the legacy phase_b.sql.
+
+The isolation CI job also runs supabase/tests/ledger.py against a disposable local database and checksum-pinned PostgREST. It installs a temporary failing trigger and deletes synthetic identities. Never run this test on a shared or hosted database. Use the ephemeral CI setup. Keep writes disabled during recovery and follow the restoration procedure above.

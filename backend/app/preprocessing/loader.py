@@ -52,7 +52,7 @@ def load_and_validate_csv(
             header=0,
             engine="python",
             skip_blank_lines=True,
-            on_bad_lines="skip"
+            on_bad_lines="error"
         )
     except (csv.Error, pd.errors.ParserError, pd.errors.EmptyDataError):
         return pd.DataFrame(), {
@@ -69,7 +69,7 @@ def load_and_validate_csv(
     original_rows = len(dataframe)
 
     if original_rows > max_rows:
-        dataframe = dataframe.head(max_rows).copy()
+        return pd.DataFrame(), {"valid": False, "errors": [f"Row limit {max_rows} exceeded."]}
 
     return dataframe, {
         "valid": True,
