@@ -66,7 +66,11 @@ def build_nudge_facts(
         summary.get("overview", {}).get("total_spending", 0)
     )
 
-    budget_available = monthly_budget is not None
+    period = summary.get("analysis_period", {})
+    budget_available = (monthly_budget is not None and period.get("months_available") == 1
+                        and summary.get("data_quality", {}).get("coverage") == "complete"
+                        and summary.get("currency") == profile.get("currency")
+                        and str(period.get("from", ""))[:7] == str(period.get("to", ""))[:7])
 
     budget_remaining = (
         round(float(monthly_budget) - total_spending, 2)

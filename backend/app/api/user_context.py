@@ -21,7 +21,11 @@ def get_latest_summary(supabase, user_id: str) -> dict[str, Any]:
             detail="No processed statement summary found. Upload a statement first.",
         )
 
-    return rows[0]["summary"]
+    summary=rows[0]["summary"]
+    if "account_id" in summary:
+        from app.ledger.service import legacy_summary
+        return legacy_summary(supabase,summary)
+    return summary
 
 
 def get_profile_row(supabase, user_id: str) -> dict[str, Any] | None:

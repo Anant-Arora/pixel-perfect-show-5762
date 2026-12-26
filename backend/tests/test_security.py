@@ -88,9 +88,10 @@ def test_ai_permission(signed,grant):
 
 def test_export_and_delete(signed):
     client,db=signed
-    db.execute.side_effect=[SimpleNamespace(data=[{"id":A}])]+[SimpleNamespace(data=[]) for _ in range(10)]
+    db.execute.side_effect=[SimpleNamespace(data=[{"id":A}])]+[SimpleNamespace(data=[]) for _ in range(15)]
     result=client.get("/privacy/export").json()
-    assert result["profiles"]==[{"id":A}] and len(result)==10
+    assert result["profiles"]==[{"id":A}] and len(result)==15
+    assert {'ledger_accounts','ledger_aliases','ledger_keys','ledger_imports','ledger_corrections'} <= result.keys()
     assert all(c.args[1]==A for c in db.eq.call_args_list)
     with patch("app.api.privacy.get_supabase_public_client") as auth,patch("app.api.privacy.get_supabase_service_client") as service:
         proof=auth.return_value.auth.sign_in_with_password.return_value
