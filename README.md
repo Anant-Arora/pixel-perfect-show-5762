@@ -77,3 +77,11 @@ On Windows PowerShell activate with `.venv\Scripts\Activate.ps1`. Setup installs
 For local integration copy .env.example to .env.local and backend/.env.example to backend/.env. Replace placeholders with local service settings. Never expose service-role or AI keys via VITE variables. Tests inject offline settings and need no account. Use synthetic statements only.
 
 Pull requests and main pushes run read-only verification and publish coverage summaries. No release or deployment is triggered by this workflow. Frontend coverage includes src TS/TSX files. Python coverage measures backend/app. A passing build alone does not verify live provider connections or production readiness.
+
+## P02 · Identity and financial privacy
+
+Start with [security configuration](SECURITY.md) and [migration and recovery](supabase/README.md). Use only synthetic data. Copy the web template to .env.local and the backend template to backend/.env. Configure the same Supabase project, public browser key, server-only privileged key and API origin. Enable email verification and allow the documented redirects. Use HTTPS for production.
+
+Run npm run setup and npm run check. Start npm run backend and npm run dev in separate terminals. Register, verify the email, then use Settings → Privacy to select permissions. For a fixture-only development session set VITE_DEV_DEMO=true in .env.local and restart the development server. Production ignores that flag.
+
+[Status](PROJECT_STATUS.md) · [Development handoff](DEVELOPMENT_HANDOFF.md) · [Identity decision](docs/adr/0002-identity.md) · [Changelog](CHANGELOG.md)
