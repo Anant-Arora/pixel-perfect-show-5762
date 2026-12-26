@@ -13,7 +13,13 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "setup": "npm ci && python -m pip install -r backend/requirements-dev.txt",
+    "backend": "cd backend && python -m uvicorn main:app --reload",
+    "test:backend": "python -m pytest -q --cov=backend/app --cov-report=term --cov-report=xml",
+    "test:all": "npm run coverage && npm run test:backend",
+    "benchmark": "python backend/verify_benchmark.py",
+    "check": "npm ls --depth=0 && python -m pip check && npm run lint && npm run typecheck && npm run test:all && npm run build && npm run benchmark"
   },
   "overrides": {
     "rolldown": "1.2.1"
