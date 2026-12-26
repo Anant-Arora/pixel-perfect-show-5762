@@ -1,9 +1,10 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { requireSession } from "@/components/cashronicle/require-session";
+import { verifyRoute } from "@/components/cashronicle/require-session";
 
 export const Route = createFileRoute("/app")({
-  beforeLoad: () => {
-    requireSession();
+  ssr: false,
+  beforeLoad: async () => {
+    await verifyRoute();
     throw redirect({ to: "/home" });
   },
   head: () => ({

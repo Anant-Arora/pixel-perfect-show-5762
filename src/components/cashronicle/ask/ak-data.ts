@@ -351,7 +351,7 @@ export async function fetchHistory(): Promise<Conversation[]> {
 
   const { data, error } = await supabase
     .from("chat_messages")
-    .select("id, role, content, structured, created_at")
+    .select("id, role, content, structured:structured_data, created_at")
     .order("created_at", { ascending: false })
     .limit(300);
   if (error) throw new Error("History unavailable");

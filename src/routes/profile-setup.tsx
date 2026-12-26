@@ -1,3 +1,5 @@
+import { verifyRoute } from "@/components/cashronicle/require-session";
+import { ProtectedApp } from "@/components/cashronicle/protected-app";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Check, IndianRupee, PiggyBank, Repeat2, Sparkles, Target, Wallet } from "lucide-react";
 import { useState } from "react";
@@ -12,18 +14,24 @@ export const Route = createFileRoute("/profile-setup")({
       { title: "Set up your Cashronicle profile" },
       {
         name: "description",
-        content: "Choose the preferences for your Cashronicle Insight demo profile.",
+        content: "Choose the preferences for your Cashronicle Insight profile.",
       },
       { property: "og:title", content: "Set up your Cashronicle profile" },
       {
         property: "og:description",
-        content: "Choose the preferences for your Cashronicle Insight demo profile.",
+        content: "Choose the preferences for your Cashronicle Insight profile.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: ProfileSetupPage,
+  ssr: false,
+  beforeLoad: verifyRoute,
+  component: () => (
+    <ProtectedApp>
+      <ProfileSetupPage />
+    </ProtectedApp>
+  ),
 });
 
 const goals = [
@@ -59,7 +67,7 @@ function ProfileSetupPage() {
       <AuthHeader
         eyebrow="A few details, if you like"
         title="Make this view your own."
-        description="These preferences stay in your demo session."
+        description="Use synthetic values only. You can change these preferences in Settings."
       />
       <form
         className="cr-form"
@@ -132,18 +140,7 @@ function ProfileSetupPage() {
           {loading ? "Saving…" : "Continue"}
         </PillButton>
         <div className="cr-form-links" style={{ justifyContent: "center" }}>
-          <Link
-            to="/app"
-            className="cr-link"
-            onClick={() => {
-              void saveDemoProfile({
-                name: name || user?.name || "Aarav",
-                currency,
-                monthlyBudget: budget,
-                mainGoal: goal,
-              });
-            }}
-          >
+          <Link to="/app" className="cr-link">
             Skip for now
           </Link>
         </div>

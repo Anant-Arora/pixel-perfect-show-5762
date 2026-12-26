@@ -1,3 +1,5 @@
+import { getSession } from "@/lib/cashronicle/session";
+import { invalidate } from "@/services/authentication";
 import { supabase } from "@/lib/supabase";
 import type {
   ChatAnswerResponse,
@@ -9,12 +11,15 @@ import type {
 } from "@/lib/api-types";
 
 const API_URL = import.meta.env["VITE_API_URL"];
+if (API_URL && import.meta.env.PROD && new URL(API_URL).protocol !== "https:")
+  throw new Error("HTTPS API required");
 
 if (!API_URL) {
   throw new Error("VITE_API_URL is missing. Add it to .env.local.");
 }
 
 export async function getAccessToken(): Promise<string> {
+  const owner = getSession()?.id;
   const { data, error } = await supabase.auth.getSession();
 
   if (error) {
@@ -23,7 +28,7 @@ export async function getAccessToken(): Promise<string> {
 
   const token = data.session?.access_token;
 
-  if (!token) {
+  if (!token || !owner || owner !== data.session?.user.id || owner !== getSession()?.id) {
     throw new Error("You are not signed in.");
   }
 
@@ -75,6 +80,7 @@ async function parseResponse(response: Response): Promise<unknown> {
 }
 
 export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const owner = getSession()?.id;
   const token = await getAccessToken();
 
   const headers = new Headers(options.headers ?? {});
@@ -87,11 +93,15 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
 
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
+    redirect: "error",
+    cache: "no-store",
     headers,
   });
 
   const responseData = await parseResponse(response);
 
+  if (owner !== getSession()?.id) throw new Error("Account changed.");
+  if (response.status === 401) invalidate();
   if (!response.ok) {
     throw new Error(formatApiError(responseData, response.status));
   }
@@ -100,12 +110,15 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
 }
 
 export async function apiUploadCsv(file: File): Promise<UploadResponse> {
+  const owner = getSession()?.id;
   const token = await getAccessToken();
   const formData = new FormData();
-  formData.append("file", file, file.name);
+  formData.append("file", file, "statement.csv");
 
   const response = await fetch(`${API_URL}/upload`, {
     method: "POST",
+    redirect: "error",
+    cache: "no-store",
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -114,6 +127,8 @@ export async function apiUploadCsv(file: File): Promise<UploadResponse> {
 
   const responseData = await parseResponse(response);
 
+  if (owner !== getSession()?.id) throw new Error("Account changed.");
+  if (response.status === 401) invalidate();
   if (!response.ok) {
     throw new Error(formatApiError(responseData, response.status));
   }

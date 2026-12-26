@@ -1,3 +1,4 @@
+import { demoMode } from "@/lib/supabase";
 import "./home.css";
 import { homeData } from "@/mock/home-data";
 import { statementInfo } from "@/mock/home-side-data";
@@ -18,6 +19,20 @@ function today() {
 }
 
 export function HomeScreen({ name }: { name?: string }) {
+  if (!demoMode)
+    return (
+      <div className="hm-root">
+        <header className="hm-greet">
+          <span className="hm-date">{today()}</span>
+          <h1>
+            {greeting()}, {name}
+          </h1>
+          <p>Manage permissions in Settings before importing a synthetic statement.</p>
+        </header>
+        <QuickActions />
+        <AskBar />
+      </div>
+    );
   return (
     <div className="hm-root">
       <div className="hm-glow" aria-hidden />
