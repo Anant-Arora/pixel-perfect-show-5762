@@ -11,7 +11,11 @@ export function AskBar() {
   function submit(event: React.FormEvent) {
     event.preventDefault();
     // The chat page will read this question once the Ask page is built.
-    try { sessionStorage.setItem("cr-pending-question", text.trim()); } catch { /* ignore */ }
+    try {
+      sessionStorage.setItem("cr-pending-question", text.trim());
+    } catch {
+      /* ignore */
+    }
     void navigate({ to: "/ask" });
   }
 
@@ -19,7 +23,9 @@ export function AskBar() {
     <section className="hm-card hm-ask">
       <div className="hm-row">
         {CHIPS.map((chip) => (
-          <button key={chip} type="button" className="hm-pill" onClick={() => setText(chip)}>{chip}</button>
+          <button key={chip} type="button" className="hm-pill" onClick={() => setText(chip)}>
+            {chip}
+          </button>
         ))}
       </div>
       <form className="hm-askform" onSubmit={submit}>
@@ -30,7 +36,9 @@ export function AskBar() {
           placeholder="Ask Cashronicle anything…"
           aria-label="Ask Cashronicle"
         />
-        <button type="submit" className="hm-pill hm-pill-lime" aria-label="Send question"><Send size={16} /></button>
+        <button type="submit" className="hm-pill hm-pill-lime" aria-label="Send question">
+          <Send size={16} />
+        </button>
       </form>
     </section>
   );

@@ -1,16 +1,35 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { Check, Copy, Database, Eye, Info, Lightbulb, MessageSquare, Plus, ThumbsDown, ThumbsUp, X } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Database,
+  Eye,
+  Info,
+  Lightbulb,
+  MessageSquare,
+  Plus,
+  ThumbsDown,
+  ThumbsUp,
+  X,
+} from "lucide-react";
 import type { Answer, Conversation, Fb } from "./ak-data";
 
 const reduced = () =>
-  typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  typeof window !== "undefined" &&
+  !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export function Orb({ small = false, thinking = false }: { small?: boolean; thinking?: boolean }) {
-  return <span className={small ? "ak-orb ak-orb-sm" : "ak-orb"} data-state={thinking ? "thinking" : "idle"} aria-hidden />;
+  return (
+    <span
+      className={small ? "ak-orb ak-orb-sm" : "ak-orb"}
+      data-state={thinking ? "thinking" : "idle"}
+      aria-hidden
+    />
+  );
 }
 
-export const revealMs = (text: string) => Math.round(text.split(/(\s+)/).length * 7.5 + 150);
+const revealMs = (text: string) => Math.round(text.split(/(\s+)/).length * 7.5 + 150);
 
 // A cosmetic reveal. The full answer has already arrived; screen readers get the whole text at once.
 export function Reveal({ text, animate }: { text: string; animate: boolean }) {
@@ -47,10 +66,20 @@ export function Reveal({ text, animate }: { text: string; animate: boolean }) {
   );
 }
 
-function Card(props: { icon: ReactNode; title: string; tone: string; note?: string; style: CSSProperties; children: ReactNode }) {
+function Card(props: {
+  icon: ReactNode;
+  title: string;
+  tone: string;
+  note?: string;
+  style: CSSProperties;
+  children: ReactNode;
+}) {
   return (
     <section className={`ak-card ${props.tone} ak-pop`} style={props.style}>
-      <h4>{props.icon}{props.title}</h4>
+      <h4>
+        {props.icon}
+        {props.title}
+      </h4>
       {props.children}
       {props.note ? <small>{props.note}</small> : null}
     </section>
@@ -65,7 +94,11 @@ export function AnswerBody({ answer, animate }: { answer: Answer; animate: boole
   return (
     <>
       {answer.demo ? <span className="ak-demo-tag">Demo answer from sample data</span> : null}
-      {answer.answer ? <p className="ak-body"><Reveal text={answer.answer} animate={animate} /></p> : null}
+      {answer.answer ? (
+        <p className="ak-body">
+          <Reveal text={answer.answer} animate={animate} />
+        </p>
+      ) : null}
 
       {answer.clarification ? (
         <div className="ak-clarify ak-pop" style={style(i++)}>
@@ -75,19 +108,43 @@ export function AnswerBody({ answer, animate }: { answer: Answer; animate: boole
       ) : null}
 
       {answer.facts.length > 0 ? (
-        <Card icon={<Database size={14} aria-hidden />} title="From your data" tone="ak-card-data" style={style(i++)}>
-          <ul>{answer.facts.map((f, n) => <li key={n}><Check size={14} aria-hidden /><span>{f}</span></li>)}</ul>
+        <Card
+          icon={<Database size={14} aria-hidden />}
+          title="From your data"
+          tone="ak-card-data"
+          style={style(i++)}
+        >
+          <ul>
+            {answer.facts.map((f, n) => (
+              <li key={n}>
+                <Check size={14} aria-hidden />
+                <span>{f}</span>
+              </li>
+            ))}
+          </ul>
         </Card>
       ) : null}
 
       {answer.reading ? (
-        <Card icon={<Eye size={14} aria-hidden />} title="Our reading" tone="ak-card-read" note="An interpretation of the facts. It may not fit your situation." style={style(i++)}>
+        <Card
+          icon={<Eye size={14} aria-hidden />}
+          title="Our reading"
+          tone="ak-card-read"
+          note="An interpretation of the facts. It may not fit your situation."
+          style={style(i++)}
+        >
           <p>{answer.reading}</p>
         </Card>
       ) : null}
 
       {answer.perspective ? (
-        <Card icon={<Lightbulb size={14} aria-hidden />} title="General perspective" tone="ak-card-gen" note="General information, not specific to your data." style={style(i++)}>
+        <Card
+          icon={<Lightbulb size={14} aria-hidden />}
+          title="General perspective"
+          tone="ak-card-gen"
+          note="General information, not specific to your data."
+          style={style(i++)}
+        >
           <p>{answer.perspective}</p>
         </Card>
       ) : null}
@@ -102,7 +159,12 @@ export function AnswerBody({ answer, animate }: { answer: Answer; animate: boole
   );
 }
 
-export function Tools(props: { copied: boolean; fb: Fb | undefined; onCopy: () => void; onFb: (value: Fb) => void }) {
+export function Tools(props: {
+  copied: boolean;
+  fb: Fb | undefined;
+  onCopy: () => void;
+  onFb: (value: Fb) => void;
+}) {
   const { copied, fb, onCopy, onFb } = props;
   return (
     <div className="ak-tools">
@@ -110,10 +172,20 @@ export function Tools(props: { copied: boolean; fb: Fb | undefined; onCopy: () =
         {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
         {copied ? "Copied" : "Copy"}
       </button>
-      <button type="button" className="ak-tool" aria-pressed={fb === "helpful"} onClick={() => onFb("helpful")}>
+      <button
+        type="button"
+        className="ak-tool"
+        aria-pressed={fb === "helpful"}
+        onClick={() => onFb("helpful")}
+      >
         <ThumbsUp size={14} aria-hidden /> Helpful
       </button>
-      <button type="button" className="ak-tool" aria-pressed={fb === "not_relevant"} onClick={() => onFb("not_relevant")}>
+      <button
+        type="button"
+        className="ak-tool"
+        aria-pressed={fb === "not_relevant"}
+        onClick={() => onFb("not_relevant")}
+      >
         <ThumbsDown size={14} aria-hidden /> Not relevant
       </button>
       {fb ? <span className="ak-noted">Noted on this device</span> : null}
@@ -127,33 +199,24 @@ export function Typing({ text }: { text: string }) {
       <Orb small thinking />
       <div className="ak-col">
         <div className="ak-bubble ak-typing">
-          <span className="ak-dots" aria-hidden><i /><i /><i /></span>
-          <span key={text} className="ak-typing-text">{text}…</span>
+          <span className="ak-dots" aria-hidden>
+            <i />
+            <i />
+            <i />
+          </span>
+          <span key={text} className="ak-typing-text">
+            {text}…
+          </span>
         </div>
-        <p className="ak-fine-inline">Processing. These steps are illustrative, not live progress.</p>
+        <p className="ak-fine-inline">
+          Processing. These steps are illustrative, not live progress.
+        </p>
       </div>
     </div>
   );
 }
 
-function dayLabel(iso: string) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "Earlier";
-  const today = new Date();
-  const yesterday = new Date();
-  yesterday.setDate(today.getDate() - 1);
-  if (d.toDateString() === today.toDateString()) return "Today";
-  if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
-  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-}
-
-export const timeLabel = (iso: string) =>
-  new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-
-export function whenLabel(iso: string) {
-  return `${dayLabel(iso)}, ${timeLabel(iso)}`;
-}
-
+import { dayLabel, timeLabel } from "./labels";
 export function HistoryPanel(props: {
   open: boolean;
   demo: boolean;
@@ -180,18 +243,31 @@ export function HistoryPanel(props: {
       <aside className="ak-history" data-open={open} aria-label="Chat history">
         <div className="ak-hist-head">
           <h3>History</h3>
-          <button type="button" className="ak-close" onClick={onClose} aria-label="Close history"><X size={16} /></button>
+          <button type="button" className="ak-close" onClick={onClose} aria-label="Close history">
+            <X size={16} />
+          </button>
         </div>
-        <button type="button" className="ak-newbtn" onClick={onNew}><Plus size={16} aria-hidden /> New chat</button>
+        <button type="button" className="ak-newbtn" onClick={onNew}>
+          <Plus size={16} aria-hidden /> New chat
+        </button>
 
         {demo ? (
-          <p className="ak-hist-note">Sign in with a real account and your conversations are saved here.</p>
+          <p className="ak-hist-note">
+            Sign in with a real account and your conversations are saved here.
+          </p>
         ) : status === "loading" ? (
-          <div className="ak-hist-skel" aria-label="Loading history"><i /><i /><i /></div>
+          <div className="ak-hist-skel" aria-label="Loading history">
+            <i />
+            <i />
+            <i />
+          </div>
         ) : status === "error" ? (
           <p className="ak-hist-note">History isn't available right now. Your chat still works.</p>
         ) : items.length === 0 ? (
-          <p className="ak-hist-note"><MessageSquare size={14} aria-hidden style={{ verticalAlign: "-2px" }} /> Your past conversations will appear here.</p>
+          <p className="ak-hist-note">
+            <MessageSquare size={14} aria-hidden style={{ verticalAlign: "-2px" }} /> Your past
+            conversations will appear here.
+          </p>
         ) : (
           groups.map((g) => (
             <div key={g.label}>
@@ -199,9 +275,17 @@ export function HistoryPanel(props: {
               <ul className="ak-hist-list">
                 {g.rows.map((c) => (
                   <li key={c.id}>
-                    <button type="button" className="ak-hist-item" aria-current={activeId === c.id} onClick={() => onPick(c)}>
+                    <button
+                      type="button"
+                      className="ak-hist-item"
+                      aria-current={activeId === c.id}
+                      onClick={() => onPick(c)}
+                    >
                       <b>{c.title}</b>
-                      <span>{timeLabel(c.at)} · {c.messages.length} {c.messages.length === 1 ? "message" : "messages"}</span>
+                      <span>
+                        {timeLabel(c.at)} · {c.messages.length}{" "}
+                        {c.messages.length === 1 ? "message" : "messages"}
+                      </span>
                     </button>
                   </li>
                 ))}

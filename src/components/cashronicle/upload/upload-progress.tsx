@@ -23,12 +23,20 @@ export function UploadProgress({ active, done }: { active: boolean; done: boolea
   const shown = Math.round(pct);
 
   return (
-    <div className="up-progress" role="progressbar" aria-valuenow={shown} aria-valuemin={0} aria-valuemax={100}>
+    <div
+      className="up-progress"
+      role="progressbar"
+      aria-valuenow={shown}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
       <div className="up-progress-head">
         <span>{done ? "Finished" : "Processing your statement…"}</span>
         <b>{shown}%</b>
       </div>
-      <div className="up-track"><i style={{ width: `${pct}%` }} /></div>
+      <div className="up-track">
+        <i style={{ width: `${pct}%` }} />
+      </div>
     </div>
   );
 }

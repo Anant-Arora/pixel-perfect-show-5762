@@ -104,7 +104,8 @@ export function TransactionsScreen() {
     }
   }
 
-  const filtersActive = query.trim() !== "" || category !== "All" || direction !== "all" || bucket !== null;
+  const filtersActive =
+    query.trim() !== "" || category !== "All" || direction !== "all" || bucket !== null;
 
   function clearFilters() {
     setQuery("");
@@ -151,17 +152,27 @@ export function TransactionsScreen() {
 
         {status === "loading" ? (
           <div className="tx-card" role="status" aria-label="Loading transactions">
-            <div className="tx-skel"><i /><i /><i /><i /><i /></div>
+            <div className="tx-skel">
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+            </div>
           </div>
         ) : null}
 
         {status === "error" ? (
           <div className="tx-card">
             <div className="tx-state" role="alert">
-              <span className="tx-state-ico"><RotateCcw size={24} aria-hidden /></span>
+              <span className="tx-state-ico">
+                <RotateCcw size={24} aria-hidden />
+              </span>
               <h3>We couldn't load your transactions</h3>
               <p>Something went wrong while loading. Your data is safe. Please try again.</p>
-              <button type="button" className="tx-btn" onClick={() => void load()}>Try again</button>
+              <button type="button" className="tx-btn" onClick={() => void load()}>
+                Try again
+              </button>
             </div>
           </div>
         ) : null}
@@ -169,10 +180,14 @@ export function TransactionsScreen() {
         {status === "ready" && items.length === 0 ? (
           <div className="tx-card">
             <div className="tx-state">
-              <span className="tx-state-ico"><Receipt size={24} aria-hidden /></span>
+              <span className="tx-state-ico">
+                <Receipt size={24} aria-hidden />
+              </span>
               <h3>No transactions yet</h3>
               <p>Upload a bank statement CSV and your cleaned transactions will appear here.</p>
-              <Link to="/upload" className="tx-btn"><FileUp size={16} aria-hidden /> Upload a statement</Link>
+              <Link to="/upload" className="tx-btn">
+                <FileUp size={16} aria-hidden /> Upload a statement
+              </Link>
             </div>
           </div>
         ) : null}
@@ -181,13 +196,16 @@ export function TransactionsScreen() {
           <>
             <div className="tx-summary">
               <div className="tx-stat tx-stat-spent tx-rise" style={{ "--i": 1 } as CSSProperties}>
-                <small>Spent</small><b>{inr(shownSpent)}</b>
+                <small>Spent</small>
+                <b>{inr(shownSpent)}</b>
               </div>
               <div className="tx-stat tx-stat-in tx-rise" style={{ "--i": 2 } as CSSProperties}>
-                <small>Received</small><b>{inr(shownReceived)}</b>
+                <small>Received</small>
+                <b>{inr(shownReceived)}</b>
               </div>
               <div className="tx-stat tx-stat-count tx-rise" style={{ "--i": 3 } as CSSProperties}>
-                <small>Transactions</small><b>{shownCount}</b>
+                <small>Transactions</small>
+                <b>{shownCount}</b>
               </div>
             </div>
 
@@ -200,48 +218,111 @@ export function TransactionsScreen() {
                   value={query}
                   placeholder="Search merchant or category"
                   aria-label="Search transactions"
-                  onChange={(e) => { setQuery(e.target.value); setVisible(PAGE); }}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setVisible(PAGE);
+                  }}
                 />
               </label>
               <div className="tx-seg" role="group" aria-label="Direction">
-                <button type="button" aria-pressed={direction === "all"} onClick={() => setDirection("all")}>All</button>
-                <button type="button" aria-pressed={direction === "debit"} onClick={() => setDirection("debit")}>Spending</button>
-                <button type="button" aria-pressed={direction === "credit"} onClick={() => setDirection("credit")}>Income</button>
+                <button
+                  type="button"
+                  aria-pressed={direction === "all"}
+                  onClick={() => setDirection("all")}
+                >
+                  All
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={direction === "debit"}
+                  onClick={() => setDirection("debit")}
+                >
+                  Spending
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={direction === "credit"}
+                  onClick={() => setDirection("credit")}
+                >
+                  Income
+                </button>
               </div>
-              <select className="tx-select" value={sort} aria-label="Sort by" onChange={(e) => setSort(e.target.value as Sort)}>
+              <select
+                className="tx-select"
+                value={sort}
+                aria-label="Sort by"
+                onChange={(e) => setSort(e.target.value as Sort)}
+              >
                 <option value="new">Newest first</option>
                 <option value="old">Oldest first</option>
                 <option value="high">Highest amount</option>
               </select>
             </div>
 
-            <div className="tx-chips tx-rise" style={{ "--i": 3 } as CSSProperties} role="group" aria-label="Category">
-              <button type="button" className="tx-chip" aria-pressed={category === "All"} onClick={() => setCategory("All")}>
+            <div
+              className="tx-chips tx-rise"
+              style={{ "--i": 3 } as CSSProperties}
+              role="group"
+              aria-label="Category"
+            >
+              <button
+                type="button"
+                className="tx-chip"
+                aria-pressed={category === "All"}
+                onClick={() => setCategory("All")}
+              >
                 All
               </button>
               {categories.map(([name, count]) => (
-                <button key={name} type="button" className="tx-chip" aria-pressed={category === name} onClick={() => setCategory(name)}>
-                  {name}<small>{count}</small>
+                <button
+                  key={name}
+                  type="button"
+                  className="tx-chip"
+                  aria-pressed={category === name}
+                  onClick={() => setCategory(name)}
+                >
+                  {name}
+                  <small>{count}</small>
                 </button>
               ))}
             </div>
 
-            <SpendChart items={base} mode={mode} onMode={changeMode} selected={bucket} onSelect={(key) => { setBucket(key); setVisible(PAGE); }} />
+            <SpendChart
+              items={base}
+              mode={mode}
+              onMode={changeMode}
+              selected={bucket}
+              onSelect={(key) => {
+                setBucket(key);
+                setVisible(PAGE);
+              }}
+            />
 
             <section className="tx-card tx-rise" style={{ "--i": 5 } as CSSProperties}>
               <div className="tx-card-head">
-                <h3>{list.length} {list.length === 1 ? "transaction" : "transactions"}</h3>
+                <h3>
+                  {list.length} {list.length === 1 ? "transaction" : "transactions"}
+                </h3>
                 {filtersActive ? (
-                  <button type="button" className="tx-clear" onClick={clearFilters}>Clear filters</button>
+                  <button type="button" className="tx-clear" onClick={clearFilters}>
+                    Clear filters
+                  </button>
                 ) : null}
               </div>
 
               {list.length === 0 ? (
                 <div className="tx-state" role="status">
-                  <span className="tx-state-ico"><Search size={24} aria-hidden /></span>
+                  <span className="tx-state-ico">
+                    <Search size={24} aria-hidden />
+                  </span>
                   <h3>No results</h3>
-                  <p>Nothing matches these filters. Try a different search, or clear the filters to see everything.</p>
-                  <button type="button" className="tx-btn" onClick={clearFilters}>Clear filters</button>
+                  <p>
+                    Nothing matches these filters. Try a different search, or clear the filters to
+                    see everything.
+                  </p>
+                  <button type="button" className="tx-btn" onClick={clearFilters}>
+                    Clear filters
+                  </button>
                 </div>
               ) : (
                 <>
@@ -254,18 +335,37 @@ export function TransactionsScreen() {
                           const income = t.direction === "credit";
                           return (
                             <li key={t.id}>
-                              <button type="button" className="tx-row" style={{ "--i": i } as CSSProperties} onClick={() => setOpen(t)}>
-                                <span className="tx-avatar" style={{ background: avatarColor(t.merchant) }}>{initial(t.merchant)}</span>
+                              <button
+                                type="button"
+                                className="tx-row"
+                                style={{ "--i": i } as CSSProperties}
+                                onClick={() => setOpen(t)}
+                              >
+                                <span
+                                  className="tx-avatar"
+                                  style={{ background: avatarColor(t.merchant) }}
+                                >
+                                  {initial(t.merchant)}
+                                </span>
                                 <span className="tx-main">
                                   <b>{t.merchant}</b>
                                   <span className="tx-meta">
                                     <span className="tx-cat">{t.category}</span>
-                                    {t.recurring ? <span className="tx-badge tx-badge-rec">Possible recurring</span> : null}
-                                    {t.unusual ? <span className="tx-badge tx-badge-rev">Review candidate</span> : null}
+                                    {t.recurring ? (
+                                      <span className="tx-badge tx-badge-rec">
+                                        Possible recurring
+                                      </span>
+                                    ) : null}
+                                    {t.unusual ? (
+                                      <span className="tx-badge tx-badge-rev">
+                                        Review candidate
+                                      </span>
+                                    ) : null}
                                   </span>
                                 </span>
                                 <span className={`tx-amount ${income ? "tx-amount-in" : ""}`}>
-                                  {income ? "+" : "-"}{inr(t.amount)}
+                                  {income ? "+" : "-"}
+                                  {inr(t.amount)}
                                 </span>
                               </button>
                             </li>
@@ -275,7 +375,11 @@ export function TransactionsScreen() {
                     </div>
                   ))}
                   {visible < list.length ? (
-                    <button type="button" className="tx-more" onClick={() => setVisible((v) => v + PAGE)}>
+                    <button
+                      type="button"
+                      className="tx-more"
+                      onClick={() => setVisible((v) => v + PAGE)}
+                    >
                       Show more
                     </button>
                   ) : null}
@@ -287,7 +391,12 @@ export function TransactionsScreen() {
       </div>
 
       {open ? (
-        <DetailPanel txn={open} onClose={close} onAsk={askAbout} onNudge={() => void navigate({ to: "/nudge" })} />
+        <DetailPanel
+          txn={open}
+          onClose={close}
+          onAsk={askAbout}
+          onNudge={() => void navigate({ to: "/nudge" })}
+        />
       ) : null}
     </div>
   );

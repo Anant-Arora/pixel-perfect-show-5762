@@ -1,8 +1,6 @@
 import { homeData, inr } from "@/mock/home-data";
 
-const COLORS = ["#E8E21A", "#27B59A", "#F5A524", "#8B95A1"];
-export const avatarColor = (i: number) => COLORS[i % COLORS.length] ?? "#27B59A";
-
+import { avatarColor } from "./avatar-color";
 export function TopSpendingCard() {
   const total = homeData.categories.reduce((sum, c) => sum + c.pct, 0);
   let offset = 0;
@@ -27,7 +25,10 @@ export function TopSpendingCard() {
             return segment;
           })}
         </svg>
-        <div className="hm-gauge-label"><b>{total}%</b><span>top 3 categories</span></div>
+        <div className="hm-gauge-label">
+          <b>{total}%</b>
+          <span>top 3 categories</span>
+        </div>
       </div>
       <ul className="hm-legend">
         {homeData.categories.map((c) => (
@@ -51,10 +52,14 @@ export function RecurringCard() {
       <ul className="hm-list">
         {homeData.recurring.map((r, i) => (
           <li key={r.name}>
-            <span className="hm-avatar" style={{ background: avatarColor(i) }}>{r.name.charAt(0)}</span>
+            <span className="hm-avatar" style={{ background: avatarColor(i) }}>
+              {r.name.charAt(0)}
+            </span>
             <span className="hm-list-text">
               <b>{r.name}</b>
-              <span>{inr(r.amount)} · {r.freq}</span>
+              <span>
+                {inr(r.amount)} · {r.freq}
+              </span>
             </span>
           </li>
         ))}

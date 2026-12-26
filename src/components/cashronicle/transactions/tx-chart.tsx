@@ -31,8 +31,12 @@ export function SpendChart(props: {
             </button>
           ) : null}
           <div className="tx-seg" role="group" aria-label="Chart grouping">
-            <button type="button" aria-pressed={mode === "day"} onClick={() => onMode("day")}>Days</button>
-            <button type="button" aria-pressed={mode === "week"} onClick={() => onMode("week")}>Weeks</button>
+            <button type="button" aria-pressed={mode === "day"} onClick={() => onMode("day")}>
+              Days
+            </button>
+            <button type="button" aria-pressed={mode === "week"} onClick={() => onMode("week")}>
+              Weeks
+            </button>
           </div>
         </div>
       </div>
@@ -56,7 +60,9 @@ export function SpendChart(props: {
                 <span className="tx-bar-track">
                   <span
                     className="tx-bar-fill"
-                    style={{ height: `${Math.max(4, (value / max) * 100)}%`, "--i": i } as CSSProperties}
+                    style={
+                      { height: `${Math.max(4, (value / max) * 100)}%`, "--i": i } as CSSProperties
+                    }
                   />
                 </span>
                 <span className="tx-bar-label">{bucketLabel(key, mode)}</span>
@@ -65,7 +71,9 @@ export function SpendChart(props: {
           })}
         </div>
       )}
-      <p className="tx-chart-note">Tap a bar to see only that {mode === "day" ? "day" : "week"}. Bars add up spending only.</p>
+      <p className="tx-chart-note">
+        Tap a bar to see only that {mode === "day" ? "day" : "week"}. Bars add up spending only.
+      </p>
     </section>
   );
 }

@@ -19,7 +19,11 @@ const GOALS = [
 
 // "Understand spending" -> "understand_spending"
 function goalToDb(label: string): string | null {
-  const slug = label.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  const slug = label
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_|_$/g, "");
   return GOALS.includes(slug) ? slug : null;
 }
 

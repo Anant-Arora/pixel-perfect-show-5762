@@ -84,22 +84,35 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 export function demoAnswer(question: string, s: Stats): Answer {
   const q = question.toLowerCase();
   const has = (re: RegExp) => re.test(q);
-  const base: Answer = { answer: "", facts: [], reading: "", perspective: "", clarification: "", safety: "", demo: true };
+  const base: Answer = {
+    answer: "",
+    facts: [],
+    reading: "",
+    perspective: "",
+    clarification: "",
+    safety: "",
+    demo: true,
+  };
   const top = s.topCategory;
   const merchant = s.merchants[0];
 
   if (has(/invest|mutual fund|stock|crypto|\btax\b|loan|\bemi\b|insurance|credit score/)) {
     return {
       ...base,
-      answer: "That goes beyond what I can responsibly advise on. I can only help with what your uploaded statement shows.",
+      answer:
+        "That goes beyond what I can responsibly advise on. I can only help with what your uploaded statement shows.",
       perspective:
         "In general, investing, tax, loans and insurance depend on personal circumstances such as goals, income and commitments. Many people find it useful to read official information and compare options before deciding.",
-      safety: "This is general information, not personal advice. For decisions about investments, tax, loans or insurance, please speak to a qualified professional.",
+      safety:
+        "This is general information, not personal advice. For decisions about investments, tax, loans or insurance, please speak to a qualified professional.",
     };
   }
 
   if (s.count === 0 || s.spent <= 0 || !top) {
-    return { ...base, answer: "There is no spending data loaded yet, so I can't answer that from your statement." };
+    return {
+      ...base,
+      answer: "There is no spending data loaded yet, so I can't answer that from your statement.",
+    };
   }
 
   const cat = s.categories.find((c) => c.name !== "Other" && q.includes(c.name.toLowerCase()));
@@ -108,7 +121,10 @@ export function demoAnswer(question: string, s: Stats): Answer {
       ...base,
       answer: `You spent ${inr(cat.total)} on ${cat.name}, across ${cat.count} ${plural(cat.count, "transaction", "transactions")}.`,
       facts: [`${cat.name} is ${cat.pct}% of your total spending of ${inr(s.spent)}.`],
-      reading: cat.name === top.name ? "This is your largest category." : `Your largest category is ${top.name}.`,
+      reading:
+        cat.name === top.name
+          ? "This is your largest category."
+          : `Your largest category is ${top.name}.`,
     };
   }
 
@@ -117,13 +133,20 @@ export function demoAnswer(question: string, s: Stats): Answer {
       ...base,
       answer: `About ${s.weekendShare}% of your spending happened on weekends.`,
       facts: [`Calculated from the dates of your ${s.count} transactions.`],
-      reading: s.weekendShare >= 40 ? "That is a fairly large share for two days of the week." : "Most of your spending falls on weekdays.",
+      reading:
+        s.weekendShare >= 40
+          ? "That is a fairly large share for two days of the week."
+          : "Most of your spending falls on weekdays.",
     };
   }
 
   if (has(/recurring|subscription|repeat/)) {
     if (s.recurring.length === 0) {
-      return { ...base, answer: "No payments look recurring in this data.", reading: "That can change as more months are added." };
+      return {
+        ...base,
+        answer: "No payments look recurring in this data.",
+        reading: "That can change as more months are added.",
+      };
     }
     return {
       ...base,
@@ -135,13 +158,19 @@ export function demoAnswer(question: string, s: Stats): Answer {
 
   if (has(/review|unusual|large|biggest purchase|stand out|expensive/)) {
     if (s.review.length === 0) {
-      return { ...base, answer: "Nothing stands out. No transaction is unusually large compared with the rest." };
+      return {
+        ...base,
+        answer: "Nothing stands out. No transaction is unusually large compared with the rest.",
+      };
     }
     return {
       ...base,
       answer: `${s.review.length} ${plural(s.review.length, "purchase", "purchases")} may be worth a quick look.`,
-      facts: s.review.slice(0, 3).map((r) => `${inr(r.amount)} at ${r.merchant} on ${r.date} (${r.category}).`),
-      reading: "These are larger than your usual spending in their category. They may be completely fine.",
+      facts: s.review
+        .slice(0, 3)
+        .map((r) => `${inr(r.amount)} at ${r.merchant} on ${r.date} (${r.category}).`),
+      reading:
+        "These are larger than your usual spending in their category. They may be completely fine.",
     };
   }
 
@@ -168,7 +197,12 @@ export function demoAnswer(question: string, s: Stats): Answer {
     return {
       ...base,
       answer: merchant ? `You spent the most at ${merchant.name}.` : "No merchants to show yet.",
-      facts: s.merchants.slice(0, 3).map((m) => `${m.name}: ${inr(m.total)} over ${m.visits} ${plural(m.visits, "visit", "visits")}.`),
+      facts: s.merchants
+        .slice(0, 3)
+        .map(
+          (m) =>
+            `${m.name}: ${inr(m.total)} over ${m.visits} ${plural(m.visits, "visit", "visits")}.`,
+        ),
       reading: "These are simple totals from your statement.",
     };
   }
@@ -179,7 +213,9 @@ export function demoAnswer(question: string, s: Stats): Answer {
       answer: "Here is what your statement shows that may help you think about it.",
       facts: [
         `${top.name} is your largest category at ${top.pct}% of spending.`,
-        s.recurring.length ? `${s.recurring.length} ${plural(s.recurring.length, "payment looks", "payments look")} recurring.` : "No recurring payments were flagged.",
+        s.recurring.length
+          ? `${s.recurring.length} ${plural(s.recurring.length, "payment looks", "payments look")} recurring.`
+          : "No recurring payments were flagged.",
       ],
       perspective:
         "Common ideas people try include reviewing subscriptions they no longer use, setting a monthly limit for the category they spend most on, and checking their spending once a week. None of these is specific to you, so choose what fits.",
@@ -191,7 +227,8 @@ export function demoAnswer(question: string, s: Stats): Answer {
       ...base,
       answer: `${top.name} is your largest category at ${top.pct}% of spending${merchant ? `, and you spent the most at ${merchant.name}` : ""}.`,
       facts: s.categories.slice(0, 3).map((c) => `${c.name}: ${inr(c.total)} (${c.pct}%)`),
-      reading: "These are totals from your statement. Whether any of it is more than you would like is your call.",
+      reading:
+        "These are totals from your statement. Whether any of it is more than you would like is your call.",
     };
   }
 
@@ -207,7 +244,9 @@ export function demoAnswer(question: string, s: Stats): Answer {
 }
 
 export function buildSuggestions(s: Stats, hasData: boolean): Suggestion[] {
-  const list: Suggestion[] = [{ title: "Biggest spending", question: "Where did I spend the most?" }];
+  const list: Suggestion[] = [
+    { title: "Biggest spending", question: "Where did I spend the most?" },
+  ];
   list.push(
     hasData && s.recurring.length
       ? { title: "Recurring payments", question: "Which payments look recurring?" }
@@ -217,7 +256,10 @@ export function buildSuggestions(s: Stats, hasData: boolean): Suggestion[] {
     hasData && s.review.length
       ? { title: "Worth a look", question: "What should I review?" }
       : hasData && s.topCategory
-        ? { title: `${s.topCategory.name} spending`, question: `How much did I spend on ${s.topCategory.name.toLowerCase()}?` }
+        ? {
+            title: `${s.topCategory.name} spending`,
+            question: `How much did I spend on ${s.topCategory.name.toLowerCase()}?`,
+          }
         : { title: "What to review", question: "What should I review?" },
   );
   list.push(
@@ -294,7 +336,10 @@ function toRow(raw: unknown): Row | null {
   const structured = raw["structured"];
   const base = isObj(structured) ? normalizeAnswer(structured) : undefined;
   const answer = base ? { ...base, answer: base.answer || content } : undefined;
-  const usable = answer && (answer.answer || answer.facts.length > 0 || answer.clarification) ? answer : undefined;
+  const usable =
+    answer && (answer.answer || answer.facts.length > 0 || answer.clarification)
+      ? answer
+      : undefined;
   const text = usable?.answer || content;
   if (!text && !usable) return null;
   return { id, at, msg: { id, role: "assistant", text, answer: usable } };

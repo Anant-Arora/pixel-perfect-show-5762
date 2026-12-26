@@ -28,11 +28,31 @@ export const NOTES_MAX = 300;
 
 // These ids match the allowed values of the profiles.main_goal column.
 export const GOALS = [
-  { id: "understand_spending", title: "Understand spending", text: "See clearly where your money goes." },
-  { id: "reduce_unnecessary_spending", title: "Reduce unnecessary spending", text: "Notice small habits you may want to trim." },
-  { id: "track_recurring_payments", title: "Track recurring payments", text: "Keep an eye on subscriptions and repeats." },
-  { id: "monitor_monthly_budget", title: "Monitor monthly budget", text: "Stay aware of how much is left this month." },
-  { id: "improve_saving_habits", title: "Improve saving habits", text: "Build a steady habit of setting money aside." },
+  {
+    id: "understand_spending",
+    title: "Understand spending",
+    text: "See clearly where your money goes.",
+  },
+  {
+    id: "reduce_unnecessary_spending",
+    title: "Reduce unnecessary spending",
+    text: "Notice small habits you may want to trim.",
+  },
+  {
+    id: "track_recurring_payments",
+    title: "Track recurring payments",
+    text: "Keep an eye on subscriptions and repeats.",
+  },
+  {
+    id: "monitor_monthly_budget",
+    title: "Monitor monthly budget",
+    text: "Stay aware of how much is left this month.",
+  },
+  {
+    id: "improve_saving_habits",
+    title: "Improve saving habits",
+    text: "Build a steady habit of setting money aside.",
+  },
 ] as const;
 
 export const REMINDERS = [
@@ -46,7 +66,16 @@ export const DETAILS = [
   { id: "detailed", title: "Detailed", text: "More explanation and context." },
 ] as const;
 
-export const WATCH = ["Food", "Groceries", "Shopping", "Transport", "Entertainment", "Bills", "Health", "Travel"];
+export const WATCH = [
+  "Food",
+  "Groceries",
+  "Shopping",
+  "Transport",
+  "Entertainment",
+  "Bills",
+  "Health",
+  "Travel",
+];
 
 export const DEFAULTS: Settings = {
   name: "",
@@ -87,7 +116,8 @@ export function validate(s: Settings): string | null {
   if (s.name.trim().length > 60) return "Please keep the display name under 60 characters.";
   if (s.budget.trim() !== "") {
     const n = parseBudget(s.budget);
-    if (n === null || n > 100000000) return "Enter the monthly budget as a number, or leave it empty.";
+    if (n === null || n > 100000000)
+      return "Enter the monthly budget as a number, or leave it empty.";
   }
   return null;
 }
@@ -118,7 +148,8 @@ function prefsOf(raw: unknown): Partial<Pick<Settings, "reminder" | "detail" | "
   const d = asDetail(raw["answer_detail"]);
   if (d) out.detail = d;
   const w = raw["categories_to_watch"];
-  if (Array.isArray(w)) out.watch = w.filter((x): x is string => typeof x === "string" && WATCH.includes(x));
+  if (Array.isArray(w))
+    out.watch = w.filter((x): x is string => typeof x === "string" && WATCH.includes(x));
   const n = raw["notes"];
   if (typeof n === "string") out.notes = n.slice(0, NOTES_MAX);
   return out;
@@ -149,7 +180,13 @@ function writeLocal(s: Settings) {
   try {
     localStorage.setItem(
       KEY,
-      JSON.stringify({ name: s.name, currency: s.currency, budget: s.budget, goal: s.goal, answers: answersOf(s) }),
+      JSON.stringify({
+        name: s.name,
+        currency: s.currency,
+        budget: s.budget,
+        goal: s.goal,
+        answers: answersOf(s),
+      }),
     );
   } catch {
     /* storage can be unavailable */
@@ -169,22 +206,33 @@ export async function loadSettings(): Promise<Loaded> {
   const session = sess.session;
 
   if (!session) {
-    return { settings: { ...DEFAULTS, ...local, name: local.name ?? "Aarav" }, email: "", since: "", demo: true };
+    return {
+      settings: { ...DEFAULTS, ...local, name: local.name ?? "Aarav" },
+      email: "",
+      since: "",
+      demo: true,
+    };
   }
 
   const uid = session.user.id;
   const [profileRes, answersRes] = await Promise.all([
-    supabase.from("profiles").select("display_name, currency, monthly_budget, main_goal").eq("id", uid).maybeSingle(),
+    supabase
+      .from("profiles")
+      .select("display_name, currency, monthly_budget, main_goal")
+      .eq("id", uid)
+      .maybeSingle(),
     supabase.from("profile_answers").select("answers").eq("user_id", uid).maybeSingle(),
   ]);
   if (profileRes.error) throw new Error("profile");
 
   const row: Obj = isObj(profileRes.data) ? profileRes.data : {};
   const meta: unknown = session.user.user_metadata;
-  const metaName = isObj(meta) && typeof meta["display_name"] === "string" ? (meta["display_name"] as string) : "";
+  const metaName =
+    isObj(meta) && typeof meta["display_name"] === "string" ? (meta["display_name"] as string) : "";
   const email = session.user.email ?? "";
 
-  const stored = answersRes.error || !isObj(answersRes.data) ? undefined : answersRes.data["answers"];
+  const stored =
+    answersRes.error || !isObj(answersRes.data) ? undefined : answersRes.data["answers"];
   const prefs = stored === undefined ? prefsOf({}) : prefsOf(stored);
   const localPrefs = prefsOf({
     reminder_style: local.reminder,
@@ -202,7 +250,11 @@ export async function loadSettings(): Promise<Loaded> {
     ...DEFAULTS,
     ...(stored === undefined ? localPrefs : {}),
     ...prefs,
-    name: (typeof displayName === "string" && displayName.trim()) || metaName || email.split("@")[0] || "",
+    name:
+      (typeof displayName === "string" && displayName.trim()) ||
+      metaName ||
+      email.split("@")[0] ||
+      "",
     currency: asCurrency(row["currency"]) ?? "INR",
     budget: Number.isFinite(budgetNum) ? String(budgetNum) : "",
     goal: isGoal(mainGoal) ? mainGoal : DEFAULTS.goal,
@@ -241,7 +293,8 @@ export async function saveSettings(s: Settings, demo: boolean): Promise<{ prefsS
 
 export async function changePassword(pw: string): Promise<void> {
   const { error } = await supabase.auth.updateUser({ password: pw });
-  if (error) throw new Error(error.message || "We couldn't change your password. Please try again.");
+  if (error)
+    throw new Error(error.message || "We couldn't change your password. Please try again.");
 }
 
 // ---- Export, clear and delete: the user's own rows only, through their own login ----
@@ -275,7 +328,8 @@ async function fetchAll(table: string, columns: string, order: string): Promise<
 
 // Stops spreadsheet programs from running text that starts with = + - or @
 function cell(v: unknown): string {
-  let t = v === null || v === undefined ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
+  let t =
+    v === null || v === undefined ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
   if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
   return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
 }
@@ -300,8 +354,15 @@ export async function buildExport(): Promise<ExportBundle> {
   } catch {
     nudges = [];
   }
-  const csv = [TX_COLS.join(","), ...transactions.map((t) => TX_COLS.map((c) => cell(t[c])).join(","))].join("\n");
-  const json = JSON.stringify({ exported_at: new Date().toISOString(), transactions, nudges }, null, 2);
+  const csv = [
+    TX_COLS.join(","),
+    ...transactions.map((t) => TX_COLS.map((c) => cell(t[c])).join(",")),
+  ].join("\n");
+  const json = JSON.stringify(
+    { exported_at: new Date().toISOString(), transactions, nudges },
+    null,
+    2,
+  );
   return { json, csv, transactions: transactions.length, nudges: nudges.length };
 }
 

@@ -1,4 +1,10 @@
-import { clearSession, delay, getSession as readSession, setSession, type DemoUser } from "@/lib/cashronicle/session";
+import {
+  clearSession,
+  delay,
+  getSession as readSession,
+  setSession,
+  type DemoUser,
+} from "@/lib/cashronicle/session";
 
 type AuthChangeCallback = (user: DemoUser | null) => void;
 const authListeners = new Set<AuthChangeCallback>();

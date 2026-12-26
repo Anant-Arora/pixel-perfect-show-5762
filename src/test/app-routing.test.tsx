@@ -15,3 +15,20 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 });
+
+import { requireSession } from "@/components/cashronicle/require-session";
+import { setSession } from "@/lib/cashronicle/session";
+
+it("redirects a signed-out visitor to login", () => {
+  expect(requireSession).toThrow(
+    expect.objectContaining({ options: expect.objectContaining({ to: "/login" }) }),
+  );
+});
+it("allows a synthetic signed-in session through the route guard", () => {
+  setSession({ id: "fixture", name: "Demo", email: "fixture@example.invalid" });
+  try {
+    expect(requireSession).not.toThrow();
+  } finally {
+    setSession(null);
+  }
+});
