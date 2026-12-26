@@ -8,7 +8,7 @@ create table public.ledger_accounts (
 );
 create table public.ledger_imports (
  id uuid primary key default gen_random_uuid(), user_id uuid not null, account_id uuid not null,
- source text not null check(source in ('manual','csv')), digest text not null,
+ file_hash text, source text not null check(source in ('manual','csv')), digest text not null,
  state text not null default 'preview' check(state in ('preview','published')),
  created_at timestamptz not null default now(), revision bigint not null,
  starts date not null, ends date not null check(ends>=starts), declared boolean not null,
@@ -36,6 +36,7 @@ create unique index ledger_source on public.transactions(upload_id,source_row) w
 create index ledger_fingerprint on public.transactions(account_id,dedupe_hash);
 create index ledger_dates on public.transactions(user_id,account_id,txn_date,id);
 create index ledger_merchants on public.transactions(account_id,merchant,txn_date);
+create unique index ledger_csv_once on public.ledger_imports(account_id,file_hash) where state='published';
 create index ledger_history on public.ledger_imports(user_id,account_id,created_at);
 create table public.ledger_corrections (
  id uuid primary key default gen_random_uuid(), user_id uuid not null, account_id uuid not null,
@@ -93,10 +94,32 @@ begin
  end if;
  select * into a from ledger_accounts where id=aid and user_id=subject for update;
  if not found then return '{"error":404}'; end if;
+ if operation='pair' then
+  -- Both legs are explicit, owner-bound, opposite, equal and in the same currency.
+  -- Reuse correction history. If the second update fails, roll back both.
+  select * into t from transactions where account_id=aid and id=(payload->>'id')::uuid;
+  if not found or not exists(
+    select from transactions peer join ledger_accounts b on peer.account_id=b.id
+    where b.user_id=subject and b.id<>aid and b.id=(payload->>'peer_account')::uuid
+      and peer.id=(payload->>'peer_id')::uuid and peer.direction<>t.direction
+      and b.currency=a.currency and b.scale=a.scale and peer.minor=t.minor
+      and b.revision=(payload->>'peer_revision')::bigint
+      and peer.classification->>'pair' is null and t.classification->>'pair' is null)
+    or a.revision<>(payload->>'revision')::bigint then return '{"error":409}'; end if;
+  replacement:=jsonb_build_object('kind','internal','category','Financial transfers','pair',gen_random_uuid());
+  outcome:=ledger_write(subject,'correct',replacement||jsonb_build_object(
+    'account_id',aid,'id',t.id,'revision',a.revision));
+  if outcome ? 'error' then return outcome; end if;
+  before_edit:=ledger_write(subject,'correct',replacement||jsonb_build_object(
+    'account_id',payload->>'peer_account','id',payload->>'peer_id','revision',payload->>'peer_revision'));
+  if before_edit ? 'error' then raise exception 'transfer conflict'; end if;
+  return outcome||jsonb_build_object('peer_revision',before_edit->'revision','pair',replacement->'pair');
+ end if;
  if operation='correct' then
   select * into t from transactions where user_id=subject and account_id=aid and id=(payload->>'id')::uuid;
   if not found then return '{"error":404}'; end if;
   if a.revision is distinct from (payload->>'revision')::bigint then return '{"error":409}'; end if;
+  if t.classification->>'pair' is not null then return '{"error":409}'; end if;
   before_edit := jsonb_build_object('merchant',t.merchant,'category',t.category,'subcategory',t.subcategory,
      'kind',t.transaction_type,'classification',t.classification);
   replacement := payload-'account_id'-'id'-'revision';
@@ -105,7 +128,7 @@ begin
     values(subject,aid,t.id,a.revision,before_edit,replacement);
   update transactions set merchant=coalesce(payload->>'merchant',merchant),category=payload->>'category',
     subcategory=payload->>'subcategory',transaction_type=payload->>'kind',revision=a.revision,
-    classification=jsonb_build_object('source','user','version',1,'alias',classification->>'alias')
+    classification=jsonb_build_object('source','user','version',1,'alias',classification->>'alias','pair',payload->>'pair')
     where id=t.id;
   if (payload->>'remember')::boolean and t.classification->>'alias' is not null then
    insert into ledger_aliases(user_id,account_id,alias_hash,merchant,category)
@@ -115,6 +138,13 @@ begin
   return jsonb_build_object('revision',a.revision);
  end if;
  if operation='stage' then
+  if (payload->>'revision')::bigint is distinct from a.revision then
+   -- Allow a concurrent retry to recover a committed receipt.
+   if not exists(select from ledger_imports where account_id=aid and state='published'
+        and digest=payload->>'digest') then return '{"error":409}'; end if;
+  end if;
+  if exists(select from ledger_imports where account_id=aid and state='published'
+       and file_hash=payload->>'file_hash' and digest<>payload->>'digest') then return '{"error":409}'; end if;
   select import_id into key_id from ledger_keys where account_id=aid and request_key=payload->>'key';
   select * into i from ledger_imports where account_id=aid and digest=payload->>'digest';
   if key_id is not null and key_id is distinct from i.id then return '{"error":409}'; end if;
@@ -131,8 +161,8 @@ begin
      when r->>'reference' is not null and (qty>0 or occurrence>1) then 'duplicate'
      when occurrence<=qty then 'review' else 'ready' end) order by n)
     into staged from incoming left join prior on dedupe_hash=r->>'fingerprint';
-   insert into ledger_imports(user_id,account_id,source,digest,revision,starts,ends,declared,overlap,rows)
-    values(subject,aid,payload->>'source',payload->>'digest',a.revision,(payload->>'starts')::date,
+   insert into ledger_imports(user_id,account_id,file_hash,source,digest,revision,starts,ends,declared,overlap,rows)
+    values(subject,aid,payload->>'file_hash',payload->>'source',payload->>'digest',a.revision,(payload->>'starts')::date,
      (payload->>'ends')::date,(payload->>'declared')::boolean,
      exists(select from ledger_imports where account_id=aid and state='published'
        and starts<=(payload->>'ends')::date and ends>=(payload->>'starts')::date),staged)
@@ -174,7 +204,8 @@ begin
    'rows_rejected',found_rows-accepted,'period_start',i.starts,'period_end',i.ends,
    'months_available',1+12*(extract(year from i.ends)-extract(year from i.starts))
      +extract(month from i.ends)-extract(month from i.starts),'processing_status','completed',
-   'account_id',aid,'revision',a.revision,'currency',a.currency);
+   'account_id',aid,'revision',a.revision,'currency',a.currency,
+   'balance_warnings',(select count(*) from jsonb_array_elements(staged) r where r ? 'warning'));
  -- Compatibility record is a pointer. Read current facts from the ledger, not this receipt.
  insert into processed_statement_summaries(user_id,upload_id,period_start,period_end,months_available,summary,data_quality)
  values(subject,i.id,i.starts,i.ends,(outcome->>'months_available')::int,outcome,

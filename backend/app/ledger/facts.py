@@ -46,7 +46,9 @@ def covered(start, end, imports):
             min(end, date.fromisoformat(i["ends"])),
         )
         for i in imports
-        if i["declared"] and not i["receipt"]["rows_rejected"]
+        if i["declared"]
+        and not i["receipt"]["rows_rejected"]
+        and not i["receipt"].get("balance_warnings")
     )
     seen = 0
     cursor = start.toordinal()

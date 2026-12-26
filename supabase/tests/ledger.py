@@ -126,6 +126,7 @@ def exercise(db):
             replies = list(pool.map(publish, [i] * 4))
         assert all(x == replies[0] for x in replies) and count() == 4
         assert preview(blob)["receipt"] == replies[0]
+        preview(blob, data={"options": '{"order":"MDY"}'}, status=409)
         overlap = preview(blob + b"2026-01-04,10,Salary,D\n")
         assert (
             overlap["overlap"]
@@ -166,12 +167,47 @@ def exercise(db):
             len(exported["ledger_corrections"]) == 1
             and len(exported["transactions"]) == 6
         )
+        # Transfer validation across a second and third owner-scoped account.
+        for currency in ("USD", "INR"):
+            peer = post(
+                "/v1/accounts",
+                json=dict(label="Other " + currency, currency=currency, zone="UTC"),
+            )
+            path = "/v1/accounts/" + peer["id"]
+            post(
+                path + "/transactions",
+                json=dict(manual, direction="credit", description="inbound"),
+            )
+            tx = get(path + "/transactions")["items"][0]
+            pair = dict(
+                account_id=a["id"],
+                id=get(base + "/transactions", params={"q": "Taxi"})["items"][0]["id"],
+                peer_account=peer["id"],
+                peer_id=tx["id"],
+                revision=4,
+                peer_revision=1,
+            )
+            if currency == "USD":
+                post("/v1/transfers", json=pair, status=409)
+                assert get(path + "/summary", params=params)["currency"] == "USD"
+            else:
+                result = post("/v1/transfers", json=pair)
+                assert result["revision"] == 5 and result["peer_revision"] == 2
+                assert get(path + "/summary", params=params)["totals"]["income"] == 0
+                assert get(base + "/summary", params=params)["totals"]["gross"] == 602
+        call(
+            "PUT",
+            base + "/transactions/" + pair["id"],
+            json=dict(edit, revision=5),
+            status=409,
+        )
         login(B)
         assert get("/v1/accounts") == []
         get(base + "/transactions", status=404)
         get(base + "/imports/" + i["id"], status=404)
         publish(i, status=404)
         assert not get("/privacy/export")["ledger_keys"]
+        post("/v1/transfers", json=pair, status=404)
         login(A)
         rest(A).rpc(
             "record_consent",

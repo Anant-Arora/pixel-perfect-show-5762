@@ -10,7 +10,15 @@ from app.api.deps import authenticate, Identity
 from app.api.privacy import require
 from app.api.routes_upload import bounded
 from app.ledger.ingest import CATEGORIES, MERCHANTS, SCALES, digest, posting
-from app.ledger.service import account, aliases, confirm, report, stage, write
+from app.ledger.service import (
+    account,
+    aliases,
+    confirm,
+    report,
+    stage,
+    write,
+    quality_report,
+)
 
 router = APIRouter(prefix="/v1", tags=["Financial ledger"])
 BASE = "/accounts/{account_id}"
@@ -43,7 +51,7 @@ class Account(Request):
 class Options(Request):
     starts: date | None = None
     ends: date | None = None
-    order: Literal["DMY", "MDY"] = "DMY"
+    order: Literal["DMY", "MDY"] | None = None
     decimal_comma: bool = False
     mapping: dict[str, str] = Field(default_factory=dict, max_length=12)
     key: Key | None = None
@@ -175,7 +183,7 @@ def quality(account_id: UUID, import_id: UUID, owner: Owner):
     )
     if not rows:
         raise HTTPException(404, "Import unavailable.")
-    return rows[0]
+    return quality_report(rows[0])
 
 
 @router.post(BASE + "/transactions")
@@ -196,6 +204,7 @@ def manual(account_id: UUID, body: Entry, owner: Owner):
             starts=data["date"],
             ends=data["date"],
             source="manual",
+            revision=a["revision"],
             declared=False,
             key=digest(body.key),
             digest=digest(str(account_id), data),
@@ -243,6 +252,8 @@ def transactions(
         .execute()
         .data
     )
+    if account(owner.db, account_id)["revision"] != a["revision"]:
+        raise HTTPException(409, "Ledger changed. Retry.")
     return dict(
         items=items, revision=a["revision"], currency=a["currency"], scale=a["scale"]
     )
@@ -287,3 +298,17 @@ def summary(
     budget_minor: int | None = Query(None, ge=0, le=10**15),
 ):
     return report(owner.db, account_id, starts, ends, budget_minor, True)
+
+
+class TransferPair(Request):
+    account_id: UUID
+    id: UUID
+    revision: int = Field(ge=0)
+    peer_account: UUID
+    peer_id: UUID
+    peer_revision: int = Field(ge=0)
+
+
+@router.post("/transfers")
+def pair(body: TransferPair, owner: Owner):
+    return write(owner, "pair", body.model_dump(mode="json"))

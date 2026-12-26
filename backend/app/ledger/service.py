@@ -1,4 +1,5 @@
 from datetime import date
+from collections import Counter
 from decimal import Decimal
 from hashlib import sha256
 
@@ -64,24 +65,46 @@ def aliases(db, aid):
     return {row["alias_hash"]: row for row in pages(db, "ledger_aliases", aid)}
 
 
-def stage(identity, a, blob, options, key=None, parser=parse):
+def quality_report(i):
+    rows = i["rows"]
+    selected = [r for r in rows if r["status"] in ("accepted", "ready")]
+    sums = {
+        d: sum(r["minor"] for r in selected if r["direction"] == d)
+        for d in ("credit", "debit")
+    }
+    i["quality"] = dict(
+        counts=Counter(r["status"] for r in rows),
+        errors=Counter(r["error"] for r in rows if "error" in r),
+        warnings=Counter(r["warning"] for r in rows if "warning" in r),
+        credit_minor=sums["credit"],
+        debit_minor=sums["debit"],
+        net_minor=sums["credit"] - sums["debit"],
+    )
+    return i
+
+
+def stage(identity, a, blob, options, key=None):
     try:
-        content = parser(blob, a, aliases(identity.db, a["id"]), options)
+        content = parse(blob, a, aliases(identity.db, a["id"]), options)
     except ValueError as exc:
         raise HTTPException(413 if str(exc) == "row_limit" else 400, str(exc)) from None
     if not content.get("rows"):
         raise HTTPException(400, "Invalid CSV.")
     checksum = digest(a["id"], sha256(blob).hexdigest(), options)
-    return write(
-        identity,
-        "stage",
-        dict(
-            content,
-            source="csv",
-            digest=checksum,
-            key=digest(key or checksum),
-            account_id=a["id"],
-        ),
+    return quality_report(
+        write(
+            identity,
+            "stage",
+            dict(
+                content,
+                source="csv",
+                revision=a["revision"],
+                digest=checksum,
+                file_hash=digest(a["id"], sha256(blob).hexdigest()),
+                key=digest(key or checksum),
+                account_id=a["id"],
+            ),
+        )
     )
 
 
@@ -151,7 +174,11 @@ def legacy_summary(db, receipt):
             net_cash_flow=amount(t["net"]),
             transaction_count=t["count"],
         ),
-        data_quality={"coverage": f["coverage"]},
+        data_quality={
+            "coverage": f["coverage"],
+            "whole_month": len(f["budgets"]) == 1
+            and next(iter(f["budgets"].values()))["complete"],
+        },
         monthly_totals=[
             dict(month=m, total_spending=amount(v["spent"]))
             for m, v in f["budgets"].items()

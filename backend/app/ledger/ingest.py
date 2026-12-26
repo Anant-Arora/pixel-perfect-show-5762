@@ -7,6 +7,7 @@ import re
 from datetime import date, datetime
 from decimal import Decimal
 from io import StringIO
+from zoneinfo import ZoneInfo
 
 from rapidfuzz import fuzz, process
 
@@ -245,7 +246,15 @@ def columns(row, mapping):
         return result
 
 
-def parse_day(raw, order):
+def parse_day(raw, order, zone="UTC"):
+    if re.match(r"^\d{4}-\d{2}-\d{2}T", raw):
+        try:
+            stamp = datetime.fromisoformat(raw)
+            if not stamp.tzinfo:
+                raise ValueError
+            return stamp.astimezone(ZoneInfo(zone)).date()
+        except (ValueError, OverflowError):
+            raise ValueError("timestamp") from None
     for fmt in (
         "%Y-%m-%d",
         "%Y/%m/%d",
@@ -266,7 +275,9 @@ def parse(blob, account, aliases, options):
         text = blob.decode("utf-8-sig")
         if "\x00" in text:
             raise ValueError("encoding")
-        lines = text.splitlines(keepends=True)
+        if text.count("\n") + text.count("\r") - text.count("\r\n") > 20016:
+            raise ValueError("row_limit")
+        lines = StringIO(text, newline="").readlines()
         mapping = options.get("mapping", {})
         for idx, line in enumerate(lines[:16]):
             for sep in (",", ";", "\t"):
@@ -280,13 +291,34 @@ def parse(blob, account, aliases, options):
             raise ValueError("header")
         period = re.search(r"(?i)period\s*:\s*(\S+)\s+to\s+(\S+)", "".join(lines[:idx]))
         start, end = options.get("starts"), options.get("ends")
-        order = options.get("order", "DMY")
+        order = options.get("order")
+        if not order:
+            # Infer month-first only from unambiguous evidence in the date column.
+            seen = set()
+            for cells in csv.reader(lines[idx + 1 : idx + 101], delimiter=sep):
+                if len(cells) > cols["date"]:
+                    match = re.fullmatch(
+                        r"(\d{1,2})[/-](\d{1,2})[/-]\d{4}", cells[cols["date"]].strip()
+                    )
+                    if match:
+                        x, y = map(int, match.groups())
+                        if 12 < x <= 31 and y <= 12:
+                            seen.add("DMY")
+                        if 12 < y <= 31 and x <= 12:
+                            seen.add("MDY")
+            if len(seen) > 1:
+                raise ValueError("date_order_conflict")
+            order = next(iter(seen), "DMY")
+        if bool(start) != bool(end):
+            raise ValueError("period")
+        if not period and re.search(r"(?i)period\s*:", "".join(lines[:idx])):
+            raise ValueError("period")
         if period:
             bounds = tuple(parse_day(s, order) for s in period.groups())
             if start and bounds != (start, end):
                 raise ValueError("period_conflict")
             start, end = bounds
-        if bool(start) != bool(end) or start and start > end:
+        if start and (start > end or (end - start).days > 3660):
             raise ValueError("period")
         reader = csv.reader(
             StringIO("".join(lines[idx + 1 :])), delimiter=sep, strict=True
@@ -300,7 +332,11 @@ def parse(blob, account, aliases, options):
                 if len(cells) != len(header) or any(len(s) > 2048 for s in cells):
                     raise ValueError("shape")
                 data = {k: cells[j].strip() for k, j in cols.items()}
-                day = parse_day(data["date"], order)
+                day = parse_day(data["date"], order, account.get("zone", "UTC"))
+                if day.year < 1900 or day.year > 9998:
+                    raise ValueError("date")
+                if "direction" in cols and not data["direction"]:
+                    raise ValueError("direction")
                 if start and not start <= day <= end:
                     raise ValueError("out_of_period")
                 data["date"] = day.isoformat()
@@ -318,6 +354,26 @@ def parse(blob, account, aliases, options):
         dates = [r["date"] for r in rows if "date" in r]
         if not rows or not dates and not start:
             raise ValueError("no_usable_period")
+        if (
+            dates
+            and (date.fromisoformat(max(dates)) - date.fromisoformat(min(dates))).days
+            > 3660
+        ):
+            raise ValueError("period")
+        previous = None
+        for row in rows:
+            if (
+                row.get("balance") is not None
+                and previous
+                and previous.get("balance") is not None
+            ):
+                delta = row["minor"] if row["direction"] == "credit" else -row["minor"]
+                if (
+                    row["date"] >= previous["date"]
+                    and row["balance"] != previous["balance"] + delta
+                ):
+                    row["warning"] = "balance_mismatch"
+            previous = row
         return dict(
             rows=rows,
             starts=str(start or min(dates)),
