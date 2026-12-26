@@ -53,17 +53,19 @@ const DEMO_ROWS: DemoRow[] = [
 ];
 
 function demoItems(): Txn[] {
-  return DEMO_ROWS.map(([date, merchant, category, amount, direction, type, recurring, unusual], i) => ({
-    id: `demo-${i}`,
-    date,
-    merchant,
-    category,
-    amount,
-    direction,
-    type,
-    recurring,
-    unusual,
-  }));
+  return DEMO_ROWS.map(
+    ([date, merchant, category, amount, direction, type, recurring, unusual], i) => ({
+      id: `demo-${i}`,
+      date,
+      merchant,
+      category,
+      amount,
+      direction,
+      type,
+      recurring,
+      unusual,
+    }),
+  );
 }
 
 function text(value: unknown, fallback: string): string {
@@ -96,14 +98,14 @@ export async function fetchTransactions(): Promise<TxnResult> {
 
   const { data, error } = await supabase
     .from("transactions")
-    .select("id, txn_date, amount, direction, merchant, category, transaction_type, possible_recurring, possible_unusual")
+    .select(
+      "id, txn_date, amount, direction, merchant, category, transaction_type, possible_recurring, possible_unusual",
+    )
     .order("txn_date", { ascending: false })
     .limit(1000);
 
   if (error) throw new Error("We couldn't load your transactions. Please try again.");
 
-  const items = (data ?? [])
-    .map((row, i) => toTxn(row, i))
-    .filter((t): t is Txn => t !== null);
+  const items = (data ?? []).map((row, i) => toTxn(row, i)).filter((t): t is Txn => t !== null);
   return { items, demo: false };
 }

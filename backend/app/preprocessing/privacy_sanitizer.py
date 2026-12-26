@@ -96,3 +96,24 @@ def validate_gemini_payload(payload: dict[str, Any]) -> dict[str, Any]:
         "sensitive_fields_excluded": True,
         "errors": []
     }
+
+def safe_summary_labels(summary: dict[str, Any]) -> dict[str, Any]:
+    """Unknown merchant labels can be free text extracted from narration."""
+    from app.preprocessing.merchant_normalizer import load_merchant_dict
+
+    allowed = set(load_merchant_dict()) | {"Personal transfer"}
+
+    def clean(value: Any) -> Any:
+        if isinstance(value, list):
+            return [clean(item) for item in value]
+        if isinstance(value, dict):
+            result = {}
+            for key, item in value.items():
+                if str(key).strip().lower() == "merchant":
+                    result[key] = item if isinstance(item, str) and item in allowed else "Unknown"
+                else:
+                    result[key] = clean(item)
+            return result
+        return value
+
+    return clean(summary)

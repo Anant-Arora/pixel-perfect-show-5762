@@ -50,6 +50,30 @@ python experiment.py
 - The scale is the largest of 1.4826 times median absolute deviation, 10% of the median, and 0.01. Values above 3.5 scale units trigger the robust flag.
 - A 128-tree Isolation Forest uses standardized deviation and amount-to-median ratio. Two-feature Shapley contributions compare both feature orders against the fixed reference (0, 1). The runner verifies that contributions plus the reference equal the anomaly score. Correlated features limit causal interpretation.
 
-## Application
+## Development
 
-The existing web app and Python API retain their own dependencies and service configuration. For the frontend use `npm ci` followed by `npm run dev`. Keep real bank statements and credentials out of this public repository.
+Use Node 24.24.0 with npm 11.21.3 and Python 3.12.16. Run from the repository root. Use npm and package-lock.json for the TanStack Start web client. Keep the Lovable Vite preset. Do not generate a second lockfile.
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+npm run setup
+npm run check
+```
+
+On Windows PowerShell activate with `.venv\Scripts\Activate.ps1`. Setup installs locked web and Python development packages. For an API-only environment install `python -m pip install -r backend/requirements.txt`. The development lock includes runtime, testing and research dependencies. Regenerate the runtime lock first, then the development lock using the uv commands in their headers (uv 0.13.15).
+
+| Command | Purpose |
+|---|---|
+| npm run dev | Web development server |
+| npm run backend | FastAPI on port 8000 from the activated environment |
+| npm run lint | ESLint including formatting, no warnings allowed |
+| npm run typecheck | Strict TypeScript validation |
+| npm run test:all | Offline Vitest and pytest with coverage |
+| npm run benchmark | Compare all three synthetic runs with benchmark.json |
+| npm run build | Production web build |
+| npm run check | Dependency checks and all verification steps |
+
+For local integration copy .env.example to .env.local and backend/.env.example to backend/.env. Replace placeholders with local service settings. Never expose service-role or AI keys via VITE variables. Tests inject offline settings and need no account. Use synthetic statements only.
+
+Pull requests and main pushes run read-only verification and publish coverage summaries. No release or deployment is triggered by this workflow. Frontend coverage includes src TS/TSX files. Python coverage measures backend/app. A passing build alone does not verify live provider connections or production readiness.

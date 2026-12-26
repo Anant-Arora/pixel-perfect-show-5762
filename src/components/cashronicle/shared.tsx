@@ -18,7 +18,12 @@ type PillVariant = "primary" | "secondary" | "ghost";
 type PillButtonProps = Omit<ButtonProps, "variant"> & { variant?: PillVariant };
 
 export function PillButton({ className = "", variant = "primary", ...props }: PillButtonProps) {
-  const style = variant === "primary" ? "cr-button-primary" : variant === "secondary" ? "cr-button-secondary" : "cr-button-ghost";
+  const style =
+    variant === "primary"
+      ? "cr-button-primary"
+      : variant === "secondary"
+        ? "cr-button-secondary"
+        : "cr-button-ghost";
   return <Button className={`cr-button ${style} ${className}`} {...props} />;
 }
 
@@ -42,18 +47,45 @@ export function Chip({ children }: { children: ReactNode }) {
 }
 
 export function StatusBadge({ children }: { children: ReactNode }) {
-  return <Chip><span className="cr-demo-dot" aria-hidden="true" />{children}</Chip>;
+  return (
+    <Chip>
+      <span className="cr-demo-dot" aria-hidden="true" />
+      {children}
+    </Chip>
+  );
 }
 
 export function PillInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`cr-input ${props.className ?? ""}`} />;
 }
 
-export function ListRow({ icon, label, action }: { icon: ReactNode; label: string; action?: ReactNode }) {
-  return <div className="cr-skeleton-row"><span className="cr-avatar">{icon}</span><span className="cr-user-name">{label}</span>{action ?? <ChevronRight size={17} />}</div>;
+export function ListRow({
+  icon,
+  label,
+  action,
+}: {
+  icon: ReactNode;
+  label: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="cr-skeleton-row">
+      <span className="cr-avatar">{icon}</span>
+      <span className="cr-user-name">{label}</span>
+      {action ?? <ChevronRight size={17} />}
+    </div>
+  );
 }
 
-export function EmptyState({ title = "Coming soon", description = "This page is coming soon in the prototype.", icon }: { title?: string; description?: string; icon: ReactNode }) {
+export function EmptyState({
+  title = "Coming soon",
+  description = "This page is coming soon in the prototype.",
+  icon,
+}: {
+  title?: string;
+  description?: string;
+  icon: ReactNode;
+}) {
   return (
     <section className="cr-empty-state">
       <span className="cr-empty-icon">{icon}</span>
@@ -66,10 +98,14 @@ export function EmptyState({ title = "Coming soon", description = "This page is 
 export function ErrorState({ onRetry }: { onRetry: () => void }) {
   return (
     <section className="cr-empty-state">
-      <span className="cr-empty-icon"><AlertCircle size={22} /></span>
+      <span className="cr-empty-icon">
+        <AlertCircle size={22} />
+      </span>
       <h2 className="cr-empty-title">This service is temporarily unavailable</h2>
       <p className="cr-empty-copy">Your demo information is still here. You can try again.</p>
-      <PillButton type="button" onClick={onRetry}>Retry <ArrowRight size={16} /></PillButton>
+      <PillButton type="button" onClick={onRetry}>
+        Retry <ArrowRight size={16} />
+      </PillButton>
     </section>
   );
 }
@@ -78,7 +114,10 @@ export function Skeleton() {
   return (
     <div className="cr-skeleton-row" aria-label="Loading demo information">
       <span className="cr-skeleton-icon" />
-      <span className="cr-skeleton-copy"><span className="cr-skeleton-line" /><span className="cr-skeleton-line" /></span>
+      <span className="cr-skeleton-copy">
+        <span className="cr-skeleton-line" />
+        <span className="cr-skeleton-line" />
+      </span>
     </div>
   );
 }

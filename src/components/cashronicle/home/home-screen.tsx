@@ -20,10 +20,12 @@ function today() {
 export function HomeScreen({ name }: { name?: string }) {
   return (
     <div className="hm-root">
-    <div className="hm-glow" aria-hidden />
+      <div className="hm-glow" aria-hidden />
       <header className="hm-greet">
         <span className="hm-date">{today()}</span>
-        <h1>{greeting()}, {name || homeData.user}</h1>
+        <h1>
+          {greeting()}, {name || homeData.user}
+        </h1>
         <p>{homeData.categories[0]?.name ?? "Spending"} is your top category this month.</p>
         <div className="hm-meta">
           <span>{statementInfo.source}</span>

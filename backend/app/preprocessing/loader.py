@@ -1,3 +1,4 @@
+import csv
 from io import StringIO
 from typing import Any
 
@@ -44,14 +45,20 @@ def load_and_validate_csv(
     # line 1: Account No
     # line 2: Period
     # line 3: real CSV header
-    dataframe = pd.read_csv(
-        StringIO(text),
-        skiprows=3,
-        header=0,
-        engine="python",
-        skip_blank_lines=True,
-        on_bad_lines="skip"
-    )
+    try:
+        dataframe = pd.read_csv(
+            StringIO(text),
+            skiprows=3,
+            header=0,
+            engine="python",
+            skip_blank_lines=True,
+            on_bad_lines="skip"
+        )
+    except (csv.Error, pd.errors.ParserError, pd.errors.EmptyDataError):
+        return pd.DataFrame(), {
+            "valid": False,
+            "errors": ["Invalid CSV structure. Check the header and quoted fields."]
+        }
 
     if dataframe.empty:
         return pd.DataFrame(), {

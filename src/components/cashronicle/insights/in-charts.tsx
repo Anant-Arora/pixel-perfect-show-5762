@@ -2,7 +2,13 @@ import { useState } from "react";
 import type { CSSProperties } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Txn } from "@/components/cashronicle/transactions/tx-data";
-import { bucketKey, bucketLabel, bucketTitle, inr, type Bucket } from "@/components/cashronicle/transactions/tx-utils";
+import {
+  bucketKey,
+  bucketLabel,
+  bucketTitle,
+  inr,
+  type Bucket,
+} from "@/components/cashronicle/transactions/tx-utils";
 import { PALETTE, type Stats } from "./in-data";
 
 export function DonutCard({ stats }: { stats: Stats }) {
@@ -13,13 +19,20 @@ export function DonutCard({ stats }: { stats: Stats }) {
 
   return (
     <section className="in-card in-donut-card in-rise" style={{ "--i": 2 } as CSSProperties}>
-      <div className="in-card-head"><h3>Spending by category</h3></div>
+      <div className="in-card-head">
+        <h3>Spending by category</h3>
+      </div>
       {cats.length === 0 ? (
         <p className="in-empty">No spending to show yet.</p>
       ) : (
         <div className="in-donut-body">
           <div className="in-donut-wrap">
-            <svg className="in-donut" viewBox="0 0 100 100" role="img" aria-label="Spending split by category">
+            <svg
+              className="in-donut"
+              viewBox="0 0 100 100"
+              role="img"
+              aria-label="Spending split by category"
+            >
               <circle cx="50" cy="50" r="38" fill="none" stroke="#232A33" strokeWidth="12" />
               {cats.map((c, i) => {
                 const len = Math.max(0, c.pct - 0.8);
@@ -83,7 +96,9 @@ export function MerchantsCard({ stats }: { stats: Stats }) {
   const max = Math.max(1, ...stats.merchants.map((m) => m.total));
   return (
     <section className="in-card in-merchants in-rise" style={{ "--i": 2 } as CSSProperties}>
-      <div className="in-card-head"><h3>Top merchants</h3></div>
+      <div className="in-card-head">
+        <h3>Top merchants</h3>
+      </div>
       {stats.merchants.length === 0 ? (
         <p className="in-empty">No merchants to show yet.</p>
       ) : (
@@ -92,10 +107,17 @@ export function MerchantsCard({ stats }: { stats: Stats }) {
             <li key={m.name} className="in-m-row">
               <div className="in-m-top">
                 <b>{m.name}</b>
-                <span>{inr(m.total)} · {m.visits} {m.visits === 1 ? "visit" : "visits"}</span>
+                <span>
+                  {inr(m.total)} · {m.visits} {m.visits === 1 ? "visit" : "visits"}
+                </span>
               </div>
               <div className="in-m-track">
-                <span className="in-m-fill" style={{ width: `${Math.max(3, (m.total / max) * 100)}%`, "--i": i } as CSSProperties} />
+                <span
+                  className="in-m-fill"
+                  style={
+                    { width: `${Math.max(3, (m.total / max) * 100)}%`, "--i": i } as CSSProperties
+                  }
+                />
               </div>
             </li>
           ))}
@@ -130,8 +152,12 @@ export function TimeCard({ items, stats }: { items: Txn[]; stats: Stats }) {
       <div className="in-card-head">
         <h3>Spending over time</h3>
         <div className="in-seg-ctl" role="group" aria-label="Chart grouping">
-          <button type="button" aria-pressed={mode === "day"} onClick={() => setMode("day")}>Days</button>
-          <button type="button" aria-pressed={mode === "week"} onClick={() => setMode("week")}>Weeks</button>
+          <button type="button" aria-pressed={mode === "day"} onClick={() => setMode("day")}>
+            Days
+          </button>
+          <button type="button" aria-pressed={mode === "week"} onClick={() => setMode("week")}>
+            Weeks
+          </button>
         </div>
       </div>
       {trend ? <span className="in-trend">{trend}</span> : null}
@@ -144,7 +170,12 @@ export function TimeCard({ items, stats }: { items: Txn[]; stats: Stats }) {
             return (
               <div key={key} className="in-bar" title={`${bucketTitle(key, mode)}: ${inr(value)}`}>
                 <span className="in-bar-track">
-                  <span className="in-bar-fill" style={{ height: `${Math.max(4, (value / max) * 100)}%`, "--i": i } as CSSProperties} />
+                  <span
+                    className="in-bar-fill"
+                    style={
+                      { height: `${Math.max(4, (value / max) * 100)}%`, "--i": i } as CSSProperties
+                    }
+                  />
                 </span>
                 <span className="in-bar-label">{bucketLabel(key, mode)}</span>
               </div>
@@ -170,7 +201,9 @@ export function CalendarCard({ items, stats }: { items: Txn[]; stats: Stats }) {
   if (!month) {
     return (
       <section className="in-card in-cal in-rise" style={{ "--i": 3 } as CSSProperties}>
-        <div className="in-card-head"><h3>Spending calendar</h3></div>
+        <div className="in-card-head">
+          <h3>Spending calendar</h3>
+        </div>
         <p className="in-empty">No spending to show yet.</p>
       </section>
     );
@@ -189,33 +222,65 @@ export function CalendarCard({ items, stats }: { items: Txn[]; stats: Stats }) {
   }
   const max = Math.max(1, ...daily);
   const total = daily.reduce((a, b) => a + b, 0);
-  const label = new Date(year, monthNum - 1, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
-  const cells: (number | null)[] = [...Array<null>(first).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
+  const label = new Date(year, monthNum - 1, 1).toLocaleDateString("en-IN", {
+    month: "long",
+    year: "numeric",
+  });
+  const cells: (number | null)[] = [
+    ...Array<null>(first).fill(null),
+    ...Array.from({ length: days }, (_, i) => i + 1),
+  ];
 
   return (
     <section className="in-card in-cal in-rise" style={{ "--i": 3 } as CSSProperties}>
       <div className="in-card-head">
         <h3>Spending calendar</h3>
         <div className="in-cal-nav">
-          <button type="button" aria-label="Previous month" disabled={current <= 0} onClick={() => setIdx(current - 1)}>
+          <button
+            type="button"
+            aria-label="Previous month"
+            disabled={current <= 0}
+            onClick={() => setIdx(current - 1)}
+          >
             <ChevronLeft size={16} />
           </button>
           <span>{label}</span>
-          <button type="button" aria-label="Next month" disabled={current >= months.length - 1} onClick={() => setIdx(current + 1)}>
+          <button
+            type="button"
+            aria-label="Next month"
+            disabled={current >= months.length - 1}
+            onClick={() => setIdx(current + 1)}
+          >
             <ChevronRight size={16} />
           </button>
         </div>
       </div>
       <div className="in-cal-grid" role="img" aria-label={`Daily spending in ${label}`}>
-        {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i} className="in-cal-h">{d}</span>)}
+        {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
+          <span key={i} className="in-cal-h">
+            {d}
+          </span>
+        ))}
         {cells.map((day, i) => {
           if (day === null) return <span key={`e${i}`} />;
           const v = daily[day - 1] ?? 0;
           const style =
             v > 0
-              ? { background: `rgba(232,226,26,${(0.14 + 0.76 * (v / max)).toFixed(2)})`, color: v / max > 0.45 ? "#11150A" : "#F2F5F7" }
+              ? {
+                  background: `rgba(232,226,26,${(0.14 + 0.76 * (v / max)).toFixed(2)})`,
+                  color: v / max > 0.45 ? "#11150A" : "#F2F5F7",
+                }
               : undefined;
-          return <span key={day} className="in-cal-d" style={style} title={`${label}, day ${day}: ${inr(v)}`}>{day}</span>;
+          return (
+            <span
+              key={day}
+              className="in-cal-d"
+              style={style}
+              title={`${label}, day ${day}: ${inr(v)}`}
+            >
+              {day}
+            </span>
+          );
         })}
       </div>
       <p className="in-fine">Darker days mean higher spending · month total {inr(total)}</p>

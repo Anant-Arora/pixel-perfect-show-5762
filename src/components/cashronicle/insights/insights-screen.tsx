@@ -24,7 +24,10 @@ async function runInsights(): Promise<unknown> {
   return getInsights();
 }
 
-function mergeView(ai: InsightsView | null, local: InsightsView): { view: InsightsView; badge: string } {
+function mergeView(
+  ai: InsightsView | null,
+  local: InsightsView,
+): { view: InsightsView; badge: string } {
   const readable = ai !== null && (ai.summary !== "" || ai.observations.length > 0);
   if (!ai || !readable) return { view: local, badge: "Rule-based" };
   return {
@@ -36,7 +39,12 @@ function mergeView(ai: InsightsView | null, local: InsightsView): { view: Insigh
       limitations: ai.limitations.length ? ai.limitations : local.limitations,
       source: ai.source,
     },
-    badge: ai.source === "gemini" ? "AI-written" : ai.source === "fallback" ? "Rule-based" : "From your summary",
+    badge:
+      ai.source === "gemini"
+        ? "AI-written"
+        : ai.source === "fallback"
+          ? "Rule-based"
+          : "From your summary",
   };
 }
 
@@ -128,8 +136,10 @@ export function InsightsScreen() {
         <div className="in-wrap" role="status" aria-label="Loading insights">
           <div className="in-main" style={{ gridTemplateAreas: "none" }}>
             <div className="in-block" style={{ gridColumn: "1 / -1" }} />
-            <div className="in-block" /><div className="in-block" />
-            <div className="in-block" /><div className="in-block" />
+            <div className="in-block" />
+            <div className="in-block" />
+            <div className="in-block" />
+            <div className="in-block" />
           </div>
         </div>
       ) : null}
@@ -138,10 +148,14 @@ export function InsightsScreen() {
         <div className="in-wrap">
           <div className="in-card">
             <div className="in-state" role="alert">
-              <span className="in-state-ico"><RotateCcw size={24} aria-hidden /></span>
+              <span className="in-state-ico">
+                <RotateCcw size={24} aria-hidden />
+              </span>
               <h3>We couldn't load your insights</h3>
               <p>Something went wrong while loading. Your data is safe. Please try again.</p>
-              <button type="button" className="in-btn" onClick={() => void load()}>Try again</button>
+              <button type="button" className="in-btn" onClick={() => void load()}>
+                Try again
+              </button>
             </div>
           </div>
         </div>
@@ -151,10 +165,14 @@ export function InsightsScreen() {
         <div className="in-wrap">
           <div className="in-card">
             <div className="in-state">
-              <span className="in-state-ico"><FileUp size={24} aria-hidden /></span>
+              <span className="in-state-ico">
+                <FileUp size={24} aria-hidden />
+              </span>
               <h3>No insights yet</h3>
               <p>Upload a bank statement CSV and your charts and observations will appear here.</p>
-              <Link to="/upload" className="in-btn"><FileUp size={16} aria-hidden /> Upload a statement</Link>
+              <Link to="/upload" className="in-btn">
+                <FileUp size={16} aria-hidden /> Upload a statement
+              </Link>
             </div>
           </div>
         </div>
@@ -163,7 +181,14 @@ export function InsightsScreen() {
       {status === "ready" && items.length > 0 ? (
         <div className="in-wrap">
           <div className="in-main">
-            <SummaryCard view={view} badge={badge} loading={aiLoading} error={aiError} updated={updated} onRefresh={() => void load()} />
+            <SummaryCard
+              view={view}
+              badge={badge}
+              loading={aiLoading}
+              error={aiError}
+              updated={updated}
+              onRefresh={() => void load()}
+            />
             <StatsRow stats={stats} />
             <DonutCard stats={stats} />
             <MerchantsCard stats={stats} />

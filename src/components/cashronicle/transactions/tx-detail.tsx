@@ -33,34 +33,50 @@ export function DetailPanel(props: {
         </div>
 
         <div className="tx-hero">
-          <span className="tx-avatar" style={{ background: avatarColor(txn.merchant) }}>{initial(txn.merchant)}</span>
+          <span className="tx-avatar" style={{ background: avatarColor(txn.merchant) }}>
+            {initial(txn.merchant)}
+          </span>
           <div>
             <h3>{txn.merchant}</h3>
             <p className={`tx-hero-amount ${income ? "tx-amount-in" : ""}`}>
-              {income ? "+" : "-"}{inr(txn.amount)}
+              {income ? "+" : "-"}
+              {inr(txn.amount)}
             </p>
           </div>
         </div>
 
         <dl className="tx-facts">
-          <div><dt>Date</dt><dd>{longDate(txn.date)}</dd></div>
-          <div><dt>Category</dt><dd>{txn.category}</dd></div>
-          <div><dt>Type</dt><dd>{txn.type}</dd></div>
-          <div><dt>Direction</dt><dd>{income ? "Money received" : "Money spent"}</dd></div>
+          <div>
+            <dt>Date</dt>
+            <dd>{longDate(txn.date)}</dd>
+          </div>
+          <div>
+            <dt>Category</dt>
+            <dd>{txn.category}</dd>
+          </div>
+          <div>
+            <dt>Type</dt>
+            <dd>{txn.type}</dd>
+          </div>
+          <div>
+            <dt>Direction</dt>
+            <dd>{income ? "Money received" : "Money spent"}</dd>
+          </div>
         </dl>
 
         {txn.recurring || txn.unusual ? (
           <div className="tx-explain">
             {txn.recurring ? (
               <p className="tx-ex-rec">
-                <b>Possible recurring payment.</b> A similar amount from this merchant appeared on a regular schedule.
-                The system can't tell whether you want to keep it, so that choice is yours.
+                <b>Possible recurring payment.</b> A similar amount from this merchant appeared on a
+                regular schedule. The system can't tell whether you want to keep it, so that choice
+                is yours.
               </p>
             ) : null}
             {txn.unusual ? (
               <p className="tx-ex-rev">
-                <b>Review candidate.</b> This amount is larger than your typical spending in this category.
-                Nothing suggests a problem. It is simply worth a look.
+                <b>Review candidate.</b> This amount is larger than your typical spending in this
+                category. Nothing suggests a problem. It is simply worth a look.
               </p>
             ) : null}
           </div>

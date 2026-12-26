@@ -27,11 +27,7 @@ export default function ApiProfileTest() {
         }
       } catch (caughtError) {
         if (isActive) {
-          setError(
-            caughtError instanceof Error
-              ? caughtError.message
-              : "Unexpected error."
-          );
+          setError(caughtError instanceof Error ? caughtError.message : "Unexpected error.");
         }
       } finally {
         if (isActive) {

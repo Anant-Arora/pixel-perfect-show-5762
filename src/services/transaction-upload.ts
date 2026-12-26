@@ -66,7 +66,12 @@ function parseCsv(text: string): string[][] {
 }
 
 function cleanHeader(value: string) {
-  return value.replace(/^\uFEFF/, "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return value
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 }
 
 function columnIndex(headers: string[], aliases: string[]) {
@@ -99,7 +104,12 @@ function parseDate(value: string): string | undefined {
     day = Number(iso[3]);
   }
   const date = new Date(Date.UTC(year, month - 1, day));
-  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return undefined;
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  )
+    return undefined;
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
@@ -116,15 +126,24 @@ function classify(merchant: string) {
 }
 
 function safeMerchant(description: string) {
-  const pieces = description.split(/[/*]/).map((piece) => piece.trim()).filter(Boolean);
-  return (pieces.length > 1 ? pieces[1] : pieces[0] ?? "Transaction").replace(/\s+/g, " ").slice(0, 48);
+  const pieces = description
+    .split(/[/*]/)
+    .map((piece) => piece.trim())
+    .filter(Boolean);
+  return (pieces[1] ?? pieces[0] ?? "Transaction").replace(/\s+/g, " ").slice(0, 48);
 }
 
 function buildResult(fileName: string, rows: string[][]): UploadResult {
   const headerIndex = rows.findIndex((row) => {
     const headers = row.map(cleanHeader);
-    return headers.some((header) => header === "date" || header.includes("date")) &&
-      headers.some((header) => ["description", "narration", "particulars", "details", "remarks"].some((alias) => header.includes(alias)));
+    return (
+      headers.some((header) => header === "date" || header.includes("date")) &&
+      headers.some((header) =>
+        ["description", "narration", "particulars", "details", "remarks"].some((alias) =>
+          header.includes(alias),
+        ),
+      )
+    );
   });
   const accepted: ParsedRow[] = [];
   const rejected: { row_number: number; reason: string }[] = [];
@@ -138,20 +157,45 @@ function buildResult(fileName: string, rows: string[][]): UploadResult {
     reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
   };
 
-  if (headerIndex < 0) {
+  const headerRow = rows[headerIndex];
+  if (!headerRow) {
     found = 1;
     reject(1, "Transaction columns could not be identified.");
   } else {
-    const headers = rows[headerIndex].map(cleanHeader);
+    const headers = headerRow.map(cleanHeader);
     const dateColumn = columnIndex(headers, ["date", "txn date", "transaction date", "value date"]);
-    const descriptionColumn = columnIndex(headers, ["description", "narration", "particulars", "details", "remarks"]);
-    const debitColumn = columnIndex(headers, ["debit", "dr", "withdrawal", "withdrawal amt", "amount dr"]);
-    const creditColumn = columnIndex(headers, ["credit", "cr", "deposit", "deposit amt", "amount cr"]);
-    const amountColumn = columnIndex(headers, ["amount", "amt", "txn amount", "transaction amount"]);
+    const descriptionColumn = columnIndex(headers, [
+      "description",
+      "narration",
+      "particulars",
+      "details",
+      "remarks",
+    ]);
+    const debitColumn = columnIndex(headers, [
+      "debit",
+      "dr",
+      "withdrawal",
+      "withdrawal amt",
+      "amount dr",
+    ]);
+    const creditColumn = columnIndex(headers, [
+      "credit",
+      "cr",
+      "deposit",
+      "deposit amt",
+      "amount cr",
+    ]);
+    const amountColumn = columnIndex(headers, [
+      "amount",
+      "amt",
+      "txn amount",
+      "transaction amount",
+    ]);
     const fingerprints = new Set<string>();
 
     for (let index = headerIndex + 1; index < rows.length; index += 1) {
       const row = rows[index];
+      if (!row) continue;
       const dateRaw = row[dateColumn]?.trim() ?? "";
       if (/^total\b/i.test(dateRaw) || !row.some((value) => value.trim())) continue;
       found += 1;
@@ -161,7 +205,8 @@ function buildResult(fileName: string, rows: string[][]): UploadResult {
       const debit = parseAmount(row[debitColumn]);
       const credit = parseAmount(row[creditColumn]);
       const flatAmount = parseAmount(row[amountColumn]);
-      const direction: AcceptedTransaction["direction"] = credit !== undefined && debit === undefined ? "credit" : "debit";
+      const direction: AcceptedTransaction["direction"] =
+        credit !== undefined && debit === undefined ? "credit" : "debit";
       const amount = direction === "credit" ? credit : debit;
       const resolvedAmount = amount ?? flatAmount;
 
@@ -186,7 +231,15 @@ function buildResult(fileName: string, rows: string[][]): UploadResult {
       fingerprints.add(fingerprint);
       if (amount !== undefined) amountsFilled += 1;
       const merchant = safeMerchant(description);
-      accepted.push({ row_number: rowNumber, fingerprint, txn_date: date, merchant, category: classify(merchant), amount: resolvedAmount, direction });
+      accepted.push({
+        row_number: rowNumber,
+        fingerprint,
+        txn_date: date,
+        merchant,
+        category: classify(merchant),
+        amount: resolvedAmount,
+        direction,
+      });
     }
     if (found === 0) reject(headerIndex + 1, "No transaction rows were found below the header.");
   }
@@ -212,7 +265,8 @@ function buildResult(fileName: string, rows: string[][]): UploadResult {
     if (transaction.amount >= 50_000) unusualCount += 1;
   }
   const dates = accepted.map((transaction) => transaction.txn_date).sort();
-  const topCategory = [...categoryCounts.entries()].sort((left, right) => right[1] - left[1])[0]?.[0] ?? "—";
+  const topCategory =
+    [...categoryCounts.entries()].sort((left, right) => right[1] - left[1])[0]?.[0] ?? "—";
   const recurringCount = [...merchantCounts.values()].filter((count) => count >= 3).length;
 
   return {
@@ -228,9 +282,19 @@ function buildResult(fileName: string, rows: string[][]): UploadResult {
     total_credit: Number(totalCredit.toFixed(2)),
     rejection_reasons: [
       ...[...reasons.entries()].map(([reason, count]) => ({ reason, count })),
-      ...(duplicatesRemoved ? [{ reason: "Exact duplicate removed.", count: duplicatesRemoved }] : []),
+      ...(duplicatesRemoved
+        ? [{ reason: "Exact duplicate removed.", count: duplicatesRemoved }]
+        : []),
     ],
-    accepted_preview: accepted.slice(0, 10).map(({ txn_date, merchant, category, amount, direction }) => ({ txn_date, merchant, category, amount, direction })),
+    accepted_preview: accepted
+      .slice(0, 10)
+      .map(({ txn_date, merchant, category, amount, direction }) => ({
+        txn_date,
+        merchant,
+        category,
+        amount,
+        direction,
+      })),
     rejected_preview: rejected,
     context: {
       transaction_count: accepted.length,
@@ -241,7 +305,10 @@ function buildResult(fileName: string, rows: string[][]): UploadResult {
   };
 }
 
-export async function uploadTransactions(file: File, onProgress: (progress: number) => void): Promise<UploadResult> {
+export async function uploadTransactions(
+  file: File,
+  onProgress: (progress: number) => void,
+): Promise<UploadResult> {
   // The real version will send the file to the backend upload endpoint with the user's login token and return this same shape.
   for (const progress of [7, 19, 34, 49, 66, 81, 93, 100]) {
     await pause(85);

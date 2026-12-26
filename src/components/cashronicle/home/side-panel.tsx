@@ -1,6 +1,6 @@
 import { inr } from "@/mock/home-data";
 import { calendarMonth, dailySpend, goal, upcoming } from "@/mock/home-side-data";
-import { avatarColor } from "./insight-cards";
+import { avatarColor } from "./avatar-color";
 
 export function UpcomingCard() {
   return (
@@ -9,7 +9,9 @@ export function UpcomingCard() {
       <ul className="hm-list">
         {upcoming.map((u, i) => (
           <li key={u.name}>
-            <span className="hm-avatar" style={{ background: avatarColor(i) }}>{u.name.charAt(0)}</span>
+            <span className="hm-avatar" style={{ background: avatarColor(i) }}>
+              {u.name.charAt(0)}
+            </span>
             <span className="hm-list-text">
               <b>{u.name}</b>
               <span>in {u.inDays} days</span>
@@ -18,7 +20,9 @@ export function UpcomingCard() {
           </li>
         ))}
       </ul>
-      <p className="hm-muted" style={{ marginTop: 12 }}>Possible recurring payments, based on your data.</p>
+      <p className="hm-muted" style={{ marginTop: 12 }}>
+        Possible recurring payments, based on your data.
+      </p>
     </section>
   );
 }
@@ -41,7 +45,9 @@ export function CalendarCard() {
       </div>
       <div className="hm-cal" role="img" aria-label={`Daily spending in ${label}`}>
         {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
-          <span key={i} className="hm-cal-h">{d}</span>
+          <span key={i} className="hm-cal-h">
+            {d}
+          </span>
         ))}
         {cells.map((day, i) => {
           if (day === null) return <span key={`e${i}`} />;
@@ -54,7 +60,12 @@ export function CalendarCard() {
                 }
               : undefined;
           return (
-            <span key={day} className="hm-cal-d" style={style} title={`${label}, day ${day}: ${inr(v)}`}>
+            <span
+              key={day}
+              className="hm-cal-d"
+              style={style}
+              title={`${label}, day ${day}: ${inr(v)}`}
+            >
               {day}
             </span>
           );
@@ -73,7 +84,9 @@ export function GoalCard() {
     <section className="hm-card">
       <h2 className="hm-title">Savings goal</h2>
       <p style={{ margin: "0 0 10px", fontSize: 14 }}>{goal.name}</p>
-      <div className="hm-bar"><i style={{ width: `${pct}%` }} /></div>
+      <div className="hm-bar">
+        <i style={{ width: `${pct}%` }} />
+      </div>
       <p className="hm-muted" style={{ marginTop: 10 }}>
         {inr(goal.saved)} of {inr(goal.target)} · {pct}%
       </p>

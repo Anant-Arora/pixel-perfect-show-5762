@@ -1,7 +1,6 @@
 export type Bucket = "day" | "week";
 
-export const inr = (n: number) =>
-  "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+export const inr = (n: number) => "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -18,11 +17,21 @@ export function dayHeading(iso: string): string {
   yesterday.setDate(today.getDate() - 1);
   if (iso === toIso(today)) return "Today";
   if (iso === toIso(yesterday)) return "Yesterday";
-  return parseDate(iso).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  return parseDate(iso).toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 export function longDate(iso: string): string {
-  return parseDate(iso).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  return parseDate(iso).toLocaleDateString("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 }
 
 export function bucketKey(iso: string, mode: Bucket): string {
@@ -34,7 +43,9 @@ export function bucketKey(iso: string, mode: Bucket): string {
 
 export function bucketLabel(key: string, mode: Bucket): string {
   const d = parseDate(key);
-  return mode === "day" ? String(d.getDate()) : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return mode === "day"
+    ? String(d.getDate())
+    : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
 
 export function bucketTitle(key: string, mode: Bucket): string {

@@ -4,6 +4,7 @@ from app.ai.fallback import build_fallback_spending_analysis
 from app.ai.generate import generate_structured_response
 from app.ai.prompts import ANALYSIS_SYSTEM_PROMPT, build_analysis_prompt
 from app.ai.safety import validate_ai_payload
+from app.preprocessing.privacy_sanitizer import safe_summary_labels
 from app.schemas.ai import SpendingAnalysis
 
 
@@ -15,7 +16,7 @@ def create_spending_analysis(
     """Create cautious, summary-based spending observations."""
 
     context = {
-        "financial_summary": financial_summary,
+        "financial_summary": safe_summary_labels(financial_summary),
         "profile_context": profile_context or {},
         "feedback_stats": {
             "summary": feedback_summary or []

@@ -13,13 +13,26 @@ const ABOUT = {
   note: "I built this to explore how a gentle, privacy-minded nudge can help people think about spending without feeling judged. Thank you for trying it. The choices always stay yours.",
 };
 
-export function ProfileHeader(props: { name: string; email: string; since: string; demo: boolean }) {
+export function ProfileHeader(props: {
+  name: string;
+  email: string;
+  since: string;
+  demo: boolean;
+}) {
   const { name, email, since, demo } = props;
   const initials =
-    name.trim().split(/\s+/).map((p) => p.charAt(0)).join("").slice(0, 2).toUpperCase() || "?";
+    name
+      .trim()
+      .split(/\s+/)
+      .map((p) => p.charAt(0))
+      .join("")
+      .slice(0, 2)
+      .toUpperCase() || "?";
   return (
     <div className="st-profile">
-      <span className="st-avatar" aria-hidden>{initials}</span>
+      <span className="st-avatar" aria-hidden>
+        {initials}
+      </span>
       <div>
         <h3>{name.trim() || "Your profile"}</h3>
         <p>{demo ? "Demo profile · no account email" : email}</p>
@@ -45,7 +58,9 @@ export function GoalCards({ value, onChange }: { value: string; onChange: (id: s
             className="st-goal"
             onClick={() => onChange(g.id)}
           >
-            <span className="st-goal-ico"><Icon size={18} aria-hidden /></span>
+            <span className="st-goal-ico">
+              <Icon size={18} aria-hidden />
+            </span>
             <b>{g.title}</b>
             <span>{g.text}</span>
           </button>
@@ -85,7 +100,11 @@ export function BudgetRing({ pct }: { pct: number }) {
   const over = pct > 100;
   return (
     <div className="st-ring">
-      <svg viewBox="0 0 100 100" role="img" aria-label={`${pct} percent of the monthly budget used`}>
+      <svg
+        viewBox="0 0 100 100"
+        role="img"
+        aria-label={`${pct} percent of the monthly budget used`}
+      >
         <circle cx="50" cy="50" r="42" fill="none" stroke="#232A33" strokeWidth="10" />
         <circle
           className="st-ring-fill"
@@ -134,7 +153,13 @@ export function ConfirmDialog(props: {
 
   return (
     <>
-      <div className="st-overlay" onClick={() => { if (!busy) onCancel(); }} aria-hidden />
+      <div
+        className="st-overlay"
+        onClick={() => {
+          if (!busy) onCancel();
+        }}
+        aria-hidden
+      />
       <div className="st-dialog" role="dialog" aria-modal="true" aria-label={title}>
         <h3>{title}</h3>
         <p>{body}</p>
@@ -149,12 +174,18 @@ export function ConfirmDialog(props: {
             onChange={(event) => setTyped(event.target.value)}
           />
         </div>
-        {error ? <p className="st-msg st-msg-err" role="alert">{error}</p> : null}
+        {error ? (
+          <p className="st-msg st-msg-err" role="alert">
+            {error}
+          </p>
+        ) : null}
         <div className="st-actions">
           <button type="button" className="st-ghost st-amber" disabled={!ready} onClick={onConfirm}>
             {busy ? "Deleting…" : action}
           </button>
-          <button type="button" className="st-ghost" disabled={busy} onClick={onCancel}>Cancel</button>
+          <button type="button" className="st-ghost" disabled={busy} onClick={onCancel}>
+            Cancel
+          </button>
         </div>
       </div>
     </>
@@ -164,16 +195,25 @@ export function ConfirmDialog(props: {
 export function AboutCard() {
   return (
     <section className="st-card st-about st-rise" style={{ "--i": 0 } as CSSProperties}>
-      <h3><Heart size={16} color="#E8E21A" aria-hidden /> About {ABOUT.app}</h3>
+      <h3>
+        <Heart size={16} color="#E8E21A" aria-hidden /> About {ABOUT.app}
+      </h3>
       <p className="st-sub">{ABOUT.version}</p>
       <p style={{ margin: 0, fontSize: 14, lineHeight: 1.65, color: "#C9D2DA" }}>{ABOUT.blurb}</p>
       <h4>The developers</h4>
       {ABOUT.developers.map((d) => (
         <div key={d.name} className="st-dev">
-          <span className="st-avatar" style={{ width: 40, height: 40, fontSize: 15, boxShadow: "none" }} aria-hidden>
+          <span
+            className="st-avatar"
+            style={{ width: 40, height: 40, fontSize: 15, boxShadow: "none" }}
+            aria-hidden
+          >
             {d.name.charAt(0).toUpperCase()}
           </span>
-          <div><b>{d.name}</b><span>{d.role}</span></div>
+          <div>
+            <b>{d.name}</b>
+            <span>{d.role}</span>
+          </div>
         </div>
       ))}
       <h4>A personal note</h4>

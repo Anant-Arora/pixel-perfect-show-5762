@@ -30,10 +30,25 @@ function CsvIcon() {
           <stop offset="1" stopColor="#27B59A" />
         </linearGradient>
       </defs>
-      <path d="M12 4h26l16 16v44a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4Z" fill="#0F141A" stroke="url(#up-csv-g)" strokeWidth="3" />
+      <path
+        d="M12 4h26l16 16v44a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4Z"
+        fill="#0F141A"
+        stroke="url(#up-csv-g)"
+        strokeWidth="3"
+      />
       <path d="M38 4v16h16" stroke="url(#up-csv-g)" strokeWidth="3" />
       <rect x="4" y="34" width="46" height="22" rx="5" fill="url(#up-csv-g)" />
-      <text x="27" y="50" textAnchor="middle" fontSize="14" fontWeight="800" fill="#0B1410" fontFamily="system-ui, sans-serif">CSV</text>
+      <text
+        x="27"
+        y="50"
+        textAnchor="middle"
+        fontSize="14"
+        fontWeight="800"
+        fill="#0B1410"
+        fontFamily="system-ui, sans-serif"
+      >
+        CSV
+      </text>
     </svg>
   );
 }
@@ -69,7 +84,9 @@ export function UploadApiPage() {
     }
     if (picked.size > MAX_MB * 1024 * 1024) {
       setFile(null);
-      setError(`That file is larger than ${MAX_MB} MB. Please export a shorter date range and try again.`);
+      setError(
+        `That file is larger than ${MAX_MB} MB. Please export a shorter date range and try again.`,
+      );
       return;
     }
     setError(null);
@@ -117,9 +134,7 @@ export function UploadApiPage() {
       setRecent((previous) => [{ name: uploadedName, when }, ...previous].slice(0, 5));
     } catch (uploadError) {
       setError(
-        uploadError instanceof Error
-          ? uploadError.message
-          : "Upload failed. Please try again.",
+        uploadError instanceof Error ? uploadError.message : "Upload failed. Please try again.",
       );
     } finally {
       setUploading(false);
@@ -142,12 +157,17 @@ export function UploadApiPage() {
               onDragLeave={onDragLeave}
               onDrop={onDrop}
             >
-              <span className="up-chip up-chip-a" style={{ "--d": "0s" } as CSSProperties}><TrendingUp size={18} /></span>
-              <span className="up-chip up-chip-b" style={{ "--d": "1.4s" } as CSSProperties}><BarChart3 size={18} /></span>
+              <span className="up-chip up-chip-a" style={{ "--d": "0s" } as CSSProperties}>
+                <TrendingUp size={18} />
+              </span>
+              <span className="up-chip up-chip-b" style={{ "--d": "1.4s" } as CSSProperties}>
+                <BarChart3 size={18} />
+              </span>
 
               <h2>Upload statement</h2>
               <p className="up-sub">
-                Upload a bank-statement CSV. Processing runs on the server; raw file contents are not shown here.
+                Upload a bank-statement CSV. Processing runs on the server; raw file contents are
+                not shown here.
               </p>
               <span className="up-label">CSV file</span>
 
@@ -193,7 +213,12 @@ export function UploadApiPage() {
                   <p className="up-file-name">{file ? file.name : "Choose a statement to begin"}</p>
                   <p>{file ? formatSize(file.size) : `.csv only, up to ${MAX_MB} MB`}</p>
                   {file ? (
-                    <button type="button" className="up-link" onClick={openPicker} disabled={uploading}>
+                    <button
+                      type="button"
+                      className="up-link"
+                      onClick={openPicker}
+                      disabled={uploading}
+                    >
                       Change file
                     </button>
                   ) : null}
@@ -203,18 +228,30 @@ export function UploadApiPage() {
               <form className="up-action" onSubmit={(event) => void onUpload(event)}>
                 <UploadProgress active={uploading} done={done} />
                 {!uploading && !done ? (
-                  <p className="up-hint">{file ? "Ready when you are." : "Choose a file to enable the upload."}</p>
+                  <p className="up-hint">
+                    {file ? "Ready when you are." : "Choose a file to enable the upload."}
+                  </p>
                 ) : null}
-                <button type="submit" className="up-btn" disabled={uploading || !file} aria-busy={uploading}>
+                <button
+                  type="submit"
+                  className="up-btn"
+                  disabled={uploading || !file}
+                  aria-busy={uploading}
+                >
                   {uploading ? (
                     <>
-                      <LoaderCircle size={16} className="inline animate-spin" aria-hidden /> Processing…
+                      <LoaderCircle size={16} className="inline animate-spin" aria-hidden />{" "}
+                      Processing…
                     </>
                   ) : (
                     "Upload & process"
                   )}
                 </button>
-                {error ? <p className="up-error" role="alert">{error}</p> : null}
+                {error ? (
+                  <p className="up-error" role="alert">
+                    {error}
+                  </p>
+                ) : null}
               </form>
             </section>
 
@@ -240,8 +277,8 @@ export function UploadApiPage() {
                 <dd>{result.rows_rejected}</dd>
                 <dt>Period</dt>
                 <dd>
-                  {result.period_start ?? "—"} → {result.period_end ?? "—"} ({result.months_available}{" "}
-                  month{result.months_available === 1 ? "" : "s"})
+                  {result.period_start ?? "—"} → {result.period_end ?? "—"} (
+                  {result.months_available} month{result.months_available === 1 ? "" : "s"})
                 </dd>
                 <dt>Upload ID</dt>
                 <dd>{result.upload_id}</dd>

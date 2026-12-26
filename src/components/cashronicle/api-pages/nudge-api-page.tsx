@@ -4,19 +4,10 @@ import { LoaderCircle } from "lucide-react";
 import { createNudge } from "@/lib/api";
 import "@/components/cashronicle/nudge/nudge.css";
 import { useAnimatedNumber } from "@/components/cashronicle/nudge/use-animated-number";
-import {
-  CheckPanel,
-  LoadingPanel,
-  ResultPanel,
-  normalizeNudge,
-  type NudgeView,
-} from "@/components/cashronicle/nudge/nudge-panels";
+import { CheckPanel, LoadingPanel, ResultPanel } from "@/components/cashronicle/nudge/nudge-panels";
+import { normalizeNudge, type NudgeView } from "@/components/cashronicle/nudge/normalize";
 
-const STATUS = [
-  "Reading your summary",
-  "Checking this merchant",
-  "Writing your nudge",
-];
+const STATUS = ["Reading your summary", "Checking this merchant", "Writing your nudge"];
 
 function parseAmount(text: string): number {
   const n = parseFloat(text.replace(/,/g, ""));
@@ -46,18 +37,11 @@ export function NudgeApiPage() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<NudgeView | null>(null);
   const [step, setStep] = useState(0);
-  const [
-    ripple,
-    setRipple,
-  ] = useState<{ x: number; y: number; k: number } | null>(null);
+  const [ripple, setRipple] = useState<{ x: number; y: number; k: number } | null>(null);
 
   const amountValue = parseAmount(amount);
   const shownAmount = useAnimatedNumber(amountValue);
-  const ready =
-    merchant.trim().length > 0 &&
-    item.trim().length > 0 &&
-    amountValue > 0 &&
-    !loading;
+  const ready = merchant.trim().length > 0 && item.trim().length > 0 && amountValue > 0 && !loading;
 
   useEffect(() => {
     if (!loading) {
@@ -65,10 +49,7 @@ export function NudgeApiPage() {
       return;
     }
 
-    const id = window.setInterval(
-      () => setStep((s) => (s + 1) % STATUS.length),
-      1600,
-    );
+    const id = window.setInterval(() => setStep((s) => (s + 1) % STATUS.length), 1600);
 
     return () => window.clearInterval(id);
   }, [loading]);
@@ -135,8 +116,7 @@ export function NudgeApiPage() {
             <h2>Purchase Nudge</h2>
 
             <p className="nd-sub">
-              Optional guidance before a purchase, based on your uploaded
-              summary (not a guarantee).
+              Optional guidance before a purchase, based on your uploaded summary (not a guarantee).
             </p>
 
             <div className="nd-field">
@@ -215,11 +195,7 @@ export function NudgeApiPage() {
 
               {loading ? (
                 <>
-                  <LoaderCircle
-                    size={16}
-                    className="inline animate-spin"
-                    aria-hidden
-                  />
+                  <LoaderCircle size={16} className="inline animate-spin" aria-hidden />
                   Checking…
                 </>
               ) : (
@@ -234,19 +210,11 @@ export function NudgeApiPage() {
             aria-live="polite"
           >
             {loading ? (
-              <LoadingPanel
-                key="loading"
-                text={STATUS[step] ?? STATUS[0]!}
-              />
+              <LoadingPanel key="loading" text={STATUS[step] ?? STATUS[0]!} />
             ) : result ? (
               <ResultPanel key="result" result={result} onReset={reset} />
             ) : (
-              <CheckPanel
-                key="check"
-                merchant={merchant}
-                item={item}
-                amount={shownAmount}
-              />
+              <CheckPanel key="check" merchant={merchant} item={item} amount={shownAmount} />
             )}
           </section>
         </div>

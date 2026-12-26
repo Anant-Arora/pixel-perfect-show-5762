@@ -1,7 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUp, Eye, History, PieChart, Plus, Repeat, RotateCcw, ShieldCheck, ShoppingBag, Sparkles, TrendingUp } from "lucide-react";
+import {
+  ArrowUp,
+  Eye,
+  History,
+  PieChart,
+  Plus,
+  Repeat,
+  RotateCcw,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  TrendingUp,
+} from "lucide-react";
 import "./ask.css";
 import { askQuestion } from "@/lib/api";
 import { fetchTransactions, type Txn } from "@/components/cashronicle/transactions/tx-data";
@@ -18,7 +30,8 @@ import {
   type Conversation,
   type Fb,
 } from "./ak-data";
-import { AnswerBody, HistoryPanel, Orb, Tools, Typing, whenLabel } from "./ak-parts";
+import { AnswerBody, HistoryPanel, Orb, Tools, Typing } from "./ak-parts";
+import { whenLabel } from "./labels";
 
 const MAX = 600;
 const STATUS = ["Reading your summary", "Thinking it through", "Writing your answer"];
@@ -30,7 +43,12 @@ function greeting() {
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 }
 
-function Composer(props: { value: string; onChange: (v: string) => void; onSend: () => void; busy: boolean }) {
+function Composer(props: {
+  value: string;
+  onChange: (v: string) => void;
+  onSend: () => void;
+  busy: boolean;
+}) {
   const { value, onChange, onSend, busy } = props;
   const ref = useRef<HTMLTextAreaElement>(null);
 
@@ -55,7 +73,13 @@ function Composer(props: { value: string; onChange: (v: string) => void; onSend:
   const left = MAX - value.length;
   return (
     <div className="ak-dock">
-      <form className="ak-composer" onSubmit={(event) => { event.preventDefault(); onSend(); }}>
+      <form
+        className="ak-composer"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSend();
+        }}
+      >
         <textarea
           ref={ref}
           className="ak-input"
@@ -67,7 +91,12 @@ function Composer(props: { value: string; onChange: (v: string) => void; onSend:
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={onKey}
         />
-        <button type="submit" className="ak-send" disabled={busy || !value.trim()} aria-label="Send question">
+        <button
+          type="submit"
+          className="ak-send"
+          disabled={busy || !value.trim()}
+          aria-label="Send question"
+        >
           <ArrowUp size={18} />
         </button>
       </form>
@@ -75,7 +104,8 @@ function Composer(props: { value: string; onChange: (v: string) => void; onSend:
         Enter to send · Shift+Enter for a new line{left <= 100 ? ` · ${left} left` : ""}
       </p>
       <p className="ak-hint">
-        Answers use your saved summary and are cautious and educational, not personal advice. Recent questions may be used as context.
+        Answers use your saved summary and are cautious and educational, not personal advice. Recent
+        questions may be used as context.
       </p>
     </div>
   );
@@ -278,7 +308,9 @@ export function AskScreen({ name }: { name: string }) {
   const dates = items.map((t) => t.date).sort();
   const range = dates.length ? `${dates[0]} to ${dates[dates.length - 1]}` : "";
 
-  const composer = <Composer value={input} onChange={setInput} onSend={() => void send(input)} busy={sending} />;
+  const composer = (
+    <Composer value={input} onChange={setInput} onSend={() => void send(input)} busy={sending} />
+  );
 
   return (
     <div className="ak-root">
@@ -290,7 +322,10 @@ export function AskScreen({ name }: { name: string }) {
           status={hStatus}
           items={history}
           activeId={viewing ? viewing.id : null}
-          onPick={(c) => { setViewing(c); setDrawer(false); }}
+          onPick={(c) => {
+            setViewing(c);
+            setDrawer(false);
+          }}
           onClose={() => setDrawer(false)}
           onNew={newChat}
         />
@@ -298,7 +333,11 @@ export function AskScreen({ name }: { name: string }) {
         <section className="ak-chat" aria-label="Ask Cashronicle">
           <div ref={topRef} />
           <div className="ak-bar">
-            <button type="button" className="ak-bar-btn ak-hist-btn" onClick={() => setDrawer(true)}>
+            <button
+              type="button"
+              className="ak-bar-btn ak-hist-btn"
+              onClick={() => setDrawer(true)}
+            >
               <History size={16} aria-hidden /> History
             </button>
             <span />
@@ -312,20 +351,35 @@ export function AskScreen({ name }: { name: string }) {
           {viewing ? (
             <div className="ak-banner">
               <span>Viewing a past conversation · {whenLabel(viewing.at)}</span>
-              <button type="button" className="ak-tool" onClick={() => setViewing(null)}>Back to current chat</button>
+              <button type="button" className="ak-tool" onClick={() => setViewing(null)}>
+                Back to current chat
+              </button>
             </div>
           ) : null}
 
           {!chatting && !sending ? (
             <div className="ak-hero">
               <Orb />
-              <h2 className="ak-greet">{greeting()}{name ? `, ${name}` : ""}</h2>
+              <h2 className="ak-greet">
+                {greeting()}
+                {name ? `, ${name}` : ""}
+              </h2>
               <p className="ak-sub">What would you like to know about your spending?</p>
               <div className="ak-chips">
-                {status === "ready" && demo ? <span className="ak-chip">Demo answers from sample data</span> : null}
-                {status === "ready" && !demo && hasData ? <span className="ak-chip">Answering from your statement · {range}</span> : null}
-                {status === "ready" && !demo && !hasData ? <Link to="/upload" className="ak-chip">Upload a statement for data-based answers</Link> : null}
-                <span className="ak-chip"><ShieldCheck size={13} aria-hidden /> Only summaries are shared with AI</span>
+                {status === "ready" && demo ? (
+                  <span className="ak-chip">Demo answers from sample data</span>
+                ) : null}
+                {status === "ready" && !demo && hasData ? (
+                  <span className="ak-chip">Answering from your statement · {range}</span>
+                ) : null}
+                {status === "ready" && !demo && !hasData ? (
+                  <Link to="/upload" className="ak-chip">
+                    Upload a statement for data-based answers
+                  </Link>
+                ) : null}
+                <span className="ak-chip">
+                  <ShieldCheck size={13} aria-hidden /> Only summaries are shared with AI
+                </span>
               </div>
               {composer}
               <div className="ak-cards">
@@ -340,7 +394,9 @@ export function AskScreen({ name }: { name: string }) {
                       disabled={sending}
                       onClick={() => void send(s.question)}
                     >
-                      <span className="ak-sug-ico"><Icon size={18} aria-hidden /></span>
+                      <span className="ak-sug-ico">
+                        <Icon size={18} aria-hidden />
+                      </span>
                       <b>{s.title}</b>
                       <span>{s.question}</span>
                     </button>
@@ -353,7 +409,9 @@ export function AskScreen({ name }: { name: string }) {
               <div className="ak-feed" role="log" aria-live="polite" aria-label="Conversation">
                 {feed.map((m, idx) =>
                   m.role === "user" ? (
-                    <div key={m.id} className="ak-msg ak-msg-user"><div className="ak-bubble ak-bubble-user">{m.text}</div></div>
+                    <div key={m.id} className="ak-msg ak-msg-user">
+                      <div className="ak-bubble ak-bubble-user">{m.text}</div>
+                    </div>
                   ) : (
                     <div key={m.id} className="ak-msg ak-msg-ai">
                       <Orb small />
@@ -361,7 +419,12 @@ export function AskScreen({ name }: { name: string }) {
                         {m.error ? (
                           <div className="ak-bubble ak-err" role="alert">
                             <p>{m.text}</p>
-                            <button type="button" className="ak-btn" onClick={() => retry(m)} disabled={sending}>
+                            <button
+                              type="button"
+                              className="ak-btn"
+                              onClick={() => retry(m)}
+                              disabled={sending}
+                            >
                               <RotateCcw size={14} aria-hidden /> Try again
                             </button>
                           </div>
@@ -376,14 +439,25 @@ export function AskScreen({ name }: { name: string }) {
                             />
                           </div>
                         ) : (
-                          <div className="ak-bubble"><p className="ak-body">{m.text}</p></div>
+                          <div className="ak-bubble">
+                            <p className="ak-body">{m.text}</p>
+                          </div>
                         )}
                         {!viewing && !sending && !m.error && m.answer && idx === feed.length - 1 ? (
                           <div className="ak-follow">
                             {followUps(asked).map((f) => (
-                              <button key={f} type="button" className="ak-chip" onClick={() => void send(f)}>{f}</button>
+                              <button
+                                key={f}
+                                type="button"
+                                className="ak-chip"
+                                onClick={() => void send(f)}
+                              >
+                                {f}
+                              </button>
                             ))}
-                            <Link to="/nudge" className="ak-chip"><ShoppingBag size={14} aria-hidden /> Check a purchase</Link>
+                            <Link to="/nudge" className="ak-chip">
+                              <ShoppingBag size={14} aria-hidden /> Check a purchase
+                            </Link>
                           </div>
                         ) : null}
                       </div>

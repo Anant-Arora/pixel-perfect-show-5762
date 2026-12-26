@@ -10,7 +10,6 @@ import { useCashronicleAuth } from "@/lib/cashronicle/auth-context";
 import { ReceiptText } from "lucide-react";
 import { EmptyState } from "@/components/cashronicle/shared";
 
-
 export function HomePage() {
   const { user } = useCashronicleAuth();
 
@@ -23,7 +22,6 @@ export function HomePage() {
   );
 }
 
-
 export function UploadPage() {
   return (
     <AppShell title="Upload">
@@ -31,7 +29,6 @@ export function UploadPage() {
     </AppShell>
   );
 }
-
 
 export function TransactionsPage() {
   return (
@@ -43,7 +40,6 @@ export function TransactionsPage() {
   );
 }
 
-
 export function InsightsPage() {
   return (
     <AppShell title="Insights">
@@ -51,7 +47,6 @@ export function InsightsPage() {
     </AppShell>
   );
 }
-
 
 export function AskPage() {
   return (
@@ -61,7 +56,6 @@ export function AskPage() {
   );
 }
 
-
 export function SettingsPage() {
   return (
     <AppShell title="Settings">
@@ -69,7 +63,6 @@ export function SettingsPage() {
     </AppShell>
   );
 }
-
 
 export function NudgePage() {
   return (

@@ -9,13 +9,15 @@ export async function checkPurchase(merchant: string, amount: number): Promise<P
   if (/myntra/i.test(merchant)) {
     return {
       verdict: "think_twice",
-      message: "Based on the uploaded data, you have bought from this merchant 3 times in 12 months. You may want to review before buying again.",
+      message:
+        "Based on the uploaded data, you have bought from this merchant 3 times in 12 months. You may want to review before buying again.",
     };
   }
   if (amount > 10000) {
     return {
       verdict: "think_twice",
-      message: "This is larger than your typical purchase. Take a moment to review it. The choice is yours.",
+      message:
+        "This is larger than your typical purchase. Take a moment to review it. The choice is yours.",
     };
   }
   return {

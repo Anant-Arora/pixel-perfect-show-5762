@@ -17,11 +17,35 @@ export interface InsightsView {
   source: string | null;
 }
 
-export interface CategoryStat { name: string; total: number; pct: number; count: number }
-export interface MerchantStat { name: string; total: number; visits: number }
-export interface RecurringItem { merchant: string; amount: number; frequency: string; last: string; count: number }
-export interface ReviewItem { merchant: string; amount: number; date: string; category: string; typical: number }
-export interface Persona { label: string; basis: string }
+export interface CategoryStat {
+  name: string;
+  total: number;
+  pct: number;
+  count: number;
+}
+export interface MerchantStat {
+  name: string;
+  total: number;
+  visits: number;
+}
+export interface RecurringItem {
+  merchant: string;
+  amount: number;
+  frequency: string;
+  last: string;
+  count: number;
+}
+export interface ReviewItem {
+  merchant: string;
+  amount: number;
+  date: string;
+  category: string;
+  typical: number;
+}
+export interface Persona {
+  label: string;
+  basis: string;
+}
 
 export interface Stats {
   spent: number;
@@ -68,18 +92,36 @@ function makePersona(s: Omit<Stats, "persona">): Persona | null {
   const top = s.topCategory;
   if (!top || s.spent <= 0) return null;
   if (s.weekendShare >= 45 && top.name === "Food")
-    return { label: "Weekend foodie", basis: `${s.weekendShare}% of your spending falls on weekends, and Food is your top category.` };
+    return {
+      label: "Weekend foodie",
+      basis: `${s.weekendShare}% of your spending falls on weekends, and Food is your top category.`,
+    };
   if (s.weekendShare >= 45)
-    return { label: "Weekend spender", basis: `${s.weekendShare}% of your spending falls on weekends.` };
+    return {
+      label: "Weekend spender",
+      basis: `${s.weekendShare}% of your spending falls on weekends.`,
+    };
   if (top.name === "Shopping" && top.pct >= 40)
     return { label: "Shopping-first", basis: `Shopping makes up ${top.pct}% of your spending.` };
   if (s.recurring.length >= 3)
-    return { label: "Subscription collector", basis: `${s.recurring.length} of your payments look recurring.` };
+    return {
+      label: "Subscription collector",
+      basis: `${s.recurring.length} of your payments look recurring.`,
+    };
   if (top.name === "Food")
-    return { label: "Everyday foodie", basis: `Food is your top category, at ${top.pct}% of spending.` };
+    return {
+      label: "Everyday foodie",
+      basis: `Food is your top category, at ${top.pct}% of spending.`,
+    };
   if (top.pct < 30)
-    return { label: "Well-spread spender", basis: `No single category is above 30% (top: ${top.name} at ${top.pct}%).` };
-  return { label: `${top.name}-focused`, basis: `${top.name} makes up ${top.pct}% of your spending.` };
+    return {
+      label: "Well-spread spender",
+      basis: `No single category is above 30% (top: ${top.name} at ${top.pct}%).`,
+    };
+  return {
+    label: `${top.name}-focused`,
+    basis: `${top.name} makes up ${top.pct}% of your spending.`,
+  };
 }
 
 export function computeStats(items: Txn[]): Stats {
@@ -124,7 +166,11 @@ export function computeStats(items: Txn[]): Stats {
   }
   const categories: CategoryStat[] = top
     .sort((a, b) => b.total - a.total)
-    .map((c) => ({ ...c, total: round2(c.total), pct: spent > 0 ? round1((c.total / spent) * 100) : 0 }));
+    .map((c) => ({
+      ...c,
+      total: round2(c.total),
+      pct: spent > 0 ? round1((c.total / spent) * 100) : 0,
+    }));
 
   const merchants: MerchantStat[] = [...merMap.entries()]
     .sort((a, b) => b[1].total - a[1].total)
@@ -135,7 +181,8 @@ export function computeStats(items: Txn[]): Stats {
   const monthTotals = months.map((month) => ({ month, total: round2(monthMap.get(month) ?? 0) }));
 
   const recMap = new Map<string, Txn[]>();
-  for (const t of debits) if (t.recurring) recMap.set(t.merchant, [...(recMap.get(t.merchant) ?? []), t]);
+  for (const t of debits)
+    if (t.recurring) recMap.set(t.merchant, [...(recMap.get(t.merchant) ?? []), t]);
   const recurring: RecurringItem[] = [...recMap.entries()]
     .map(([merchant, rows]) => {
       const dates = rows.map((r) => r.date).sort();
@@ -185,10 +232,18 @@ const BASE_LIMITS = [
 // Rule-based text written from the computed numbers. Used for the demo profile and as a fallback.
 export function buildLocalInsights(s: Stats): InsightsView {
   const limitations = [...BASE_LIMITS];
-  if (s.months.length < 2) limitations.push("Only one month of data was found, so month-to-month trends are not shown.");
+  if (s.months.length < 2)
+    limitations.push("Only one month of data was found, so month-to-month trends are not shown.");
 
   if (s.count === 0 || s.spent <= 0) {
-    return { summary: "There is no spending data to summarise yet.", observations: [], suggestions: [], facts: [], limitations, source: "rule-based" };
+    return {
+      summary: "There is no spending data to summarise yet.",
+      observations: [],
+      suggestions: [],
+      facts: [],
+      limitations,
+      source: "rule-based",
+    };
   }
 
   const top = s.topCategory;
@@ -223,14 +278,21 @@ export function buildLocalInsights(s: Stats): InsightsView {
     });
   }
   if (s.months.length < 2)
-    observations.push({ text: "This is a one-month snapshot, so no trends are shown.", fact: "Upload another month to compare." });
+    observations.push({
+      text: "This is a one-month snapshot, so no trends are shown.",
+      fact: "Upload another month to compare.",
+    });
 
   const suggestions: InsightText[] = [];
   if (top)
-    suggestions.push({ text: `If you ever want to trim spending, ${top.name} is the largest place to look. The choice is yours.` });
+    suggestions.push({
+      text: `If you ever want to trim spending, ${top.name} is the largest place to look. The choice is yours.`,
+    });
   const firstRecurring = s.recurring[0];
   if (firstRecurring)
-    suggestions.push({ text: `You may want to check whether you still use ${firstRecurring.merchant}. Keeping it is perfectly fine.` });
+    suggestions.push({
+      text: `You may want to check whether you still use ${firstRecurring.merchant}. Keeping it is perfectly fine.`,
+    });
 
   const summary =
     `Across ${s.count} transactions you spent ${inr(s.spent)}` +
@@ -261,7 +323,16 @@ function toItems(value: unknown): InsightText[] {
     if (typeof item === "string") {
       if (item.trim()) out.push({ text: item.trim() });
     } else if (isObj(item)) {
-      const text = pick(item, ["text", "observation", "suggestion", "title", "message", "detail", "description", "fact"]);
+      const text = pick(item, [
+        "text",
+        "observation",
+        "suggestion",
+        "title",
+        "message",
+        "detail",
+        "description",
+        "fact",
+      ]);
       const fact = pick(item, ["fact", "evidence", "supporting_fact", "data_fact", "basis"]);
       if (text) out.push(fact && fact !== text ? { text, fact } : { text });
     }

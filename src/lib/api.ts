@@ -8,7 +8,7 @@ import type {
   UploadResponse,
 } from "@/lib/api-types";
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env["VITE_API_URL"];
 
 if (!API_URL) {
   throw new Error("VITE_API_URL is missing. Add it to .env.local.");
@@ -74,10 +74,7 @@ async function parseResponse(response: Response): Promise<unknown> {
   }
 }
 
-export async function apiRequest<T>(
-  path: string,
-  options: RequestInit = {},
-): Promise<T> {
+export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = await getAccessToken();
 
   const headers = new Headers(options.headers ?? {});

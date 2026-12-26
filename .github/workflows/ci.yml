@@ -1,0 +1,46 @@
+name: Engineering baseline
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - name: Check package manager and environment templates
+        run: |
+          test ! -f bun.lock
+          test -s .env.example && test -s backend/.env.example
+          npm install -g npm@11.21.3
+          test "npm@$(npm --version)" = "$(node -p 'require("./package.json").packageManager')"
+      - run: npm run setup
+      - run: npm ls --depth=0 && python -m pip check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:all
+      - run: npm run build
+      - run: npm run benchmark
+      - name: Store coverage summaries
+        uses: actions/upload-artifact@v6
+        with:
+          name: coverage
+          path: |
+            coverage/coverage-summary.json
+            coverage.xml
+          if-no-files-found: error
+          retention-days: 7

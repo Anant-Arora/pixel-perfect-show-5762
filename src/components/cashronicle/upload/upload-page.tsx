@@ -53,9 +53,7 @@ const sampleRows = [
 
 const demoCsv = [
   "Date,Description,Debit,Credit,Balance",
-  ...sampleRows.map((row) =>
-    row.map((value) => `"${value}"`).join(","),
-  ),
+  ...sampleRows.map((row) => row.map((value) => `"${value}"`).join(",")),
 ].join("\n");
 
 function downloadSample() {
@@ -98,10 +96,7 @@ function formatDate(value: string) {
 }
 
 function displayError(
-  type: Exclude<
-    SimulatedState,
-    "none" | "success" | "partial" | "rejected"
-  >,
+  type: Exclude<SimulatedState, "none" | "success" | "partial" | "rejected">,
 ): UploadError {
   switch (type) {
     case "unsupported":
@@ -141,8 +136,7 @@ function makeSimulatedResult(
     if (!txn_date || !description || (!debit && !credit)) return [];
     if (index === 6) return [];
 
-    const merchant =
-      description.split("/").at(-1)?.trim() || "Transaction";
+    const merchant = description.split("/").at(-1)?.trim() || "Transaction";
 
     const category = /market|grocery/i.test(merchant)
       ? "Groceries"
@@ -157,20 +151,14 @@ function makeSimulatedResult(
         txn_date,
         merchant,
         category,
-        amount: Number(
-          String(credit || debit).replace(/,/g, ""),
-        ),
+        amount: Number(String(credit || debit).replace(/,/g, "")),
         direction: credit ? ("credit" as const) : ("debit" as const),
       },
     ];
   });
 
   const accepted =
-    variant === "rejected"
-      ? []
-      : variant === "partial"
-        ? transactions.slice(0, 7)
-        : transactions;
+    variant === "rejected" ? [] : variant === "partial" ? transactions.slice(0, 7) : transactions;
 
   const rejectedPreview =
     variant === "partial"
@@ -249,9 +237,7 @@ function useCountUp(value: number) {
   const [count, setCount] = useState(value);
 
   useEffect(() => {
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (reduced || value === 0) {
       setCount(value);
@@ -291,10 +277,7 @@ function Stat({
   const count = useCountUp(numeric ? value : 0);
 
   return (
-    <div
-      className="up-stat"
-      style={{ "--up-delay": `${delay}ms` } as React.CSSProperties}
-    >
+    <div className="up-stat" style={{ "--up-delay": `${delay}ms` } as React.CSSProperties}>
       <span className="up-stat-label">{label}</span>
       <span className="up-stat-value" data-accent={accent}>
         {numeric ? count.toLocaleString("en-IN") : value}
@@ -308,9 +291,7 @@ export function UploadExperience() {
 
   const [dragging, setDragging] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [stage, setStage] = useState<
-    "choose" | "uploading" | "results" | "processing"
-  >("choose");
+  const [stage, setStage] = useState<"choose" | "uploading" | "results" | "processing">("choose");
 
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<UploadResult | null>(null);
@@ -402,10 +383,7 @@ export function UploadExperience() {
       }),
     );
     setResult(
-      makeSimulatedResult(
-        "cashronicle-sample.csv",
-        value as "success" | "partial" | "rejected",
-      ),
+      makeSimulatedResult("cashronicle-sample.csv", value as "success" | "partial" | "rejected"),
     );
   }
 
@@ -423,9 +401,7 @@ export function UploadExperience() {
       <header className="up-heading">
         <span className="up-eyebrow">UPLOAD</span>
         <h1 className="up-title">Bring in your statement</h1>
-        <p className="up-subtitle">
-          We keep only the cleaned fields we need. You stay in control.
-        </p>
+        <p className="up-subtitle">We keep only the cleaned fields we need. You stay in control.</p>
       </header>
 
       {stage === "choose" ? (
@@ -457,10 +433,7 @@ export function UploadExperience() {
             <p>Drop your CSV here or select it from your device.</p>
 
             <div className="up-drop-actions">
-              <PillButton
-                type="button"
-                onClick={() => inputRef.current?.click()}
-              >
+              <PillButton type="button" onClick={() => inputRef.current?.click()}>
                 <FileUp size={16} />
                 Choose file
               </PillButton>
@@ -476,9 +449,7 @@ export function UploadExperience() {
               type="file"
               accept=".csv,text/csv"
               aria-label="Choose CSV file"
-              onChange={(event) =>
-                chooseFile(event.target.files?.[0])
-              }
+              onChange={(event) => chooseFile(event.target.files?.[0])}
             />
           </div>
 
@@ -490,10 +461,7 @@ export function UploadExperience() {
           ) : null}
 
           <div className="up-lower-grid">
-            <section
-              className="up-card"
-              aria-labelledby="up-file-handling"
-            >
+            <section className="up-card" aria-labelledby="up-file-handling">
               <h2 className="up-section-title" id="up-file-handling">
                 What happens to your file
               </h2>
@@ -522,29 +490,21 @@ export function UploadExperience() {
               </div>
 
               <p className="up-service-note">
-                Review the extracted fields before confirming. You stay in
-                control.
+                Review the extracted fields before confirming. You stay in control.
               </p>
             </section>
 
-            <section
-              className="up-card"
-              aria-labelledby="up-sample-csv"
-            >
+            <section className="up-card" aria-labelledby="up-sample-csv">
               <h2 className="up-section-title" id="up-sample-csv">
                 Prefer a sample?
               </h2>
 
               <p className="up-sample-copy">
-                Download a fictional statement to see how the review looks. It
-                includes a repeated row and a row without an amount.
+                Download a fictional statement to see how the review looks. It includes a repeated
+                row and a row without an amount.
               </p>
 
-              <PillButton
-                type="button"
-                variant="secondary"
-                onClick={downloadSample}
-              >
+              <PillButton type="button" variant="secondary" onClick={downloadSample}>
                 <ArrowDownToLine size={16} />
                 Download sample CSV
               </PillButton>
@@ -562,9 +522,7 @@ export function UploadExperience() {
 
             <div style={{ minWidth: 0 }}>
               <div className="up-file-name">{file.name}</div>
-              <div className="up-file-meta">
-                {formatBytes(file.size)} · Preparing your review
-              </div>
+              <div className="up-file-meta">{formatBytes(file.size)} · Preparing your review</div>
             </div>
           </div>
 
@@ -593,10 +551,7 @@ export function UploadExperience() {
               aria-valuemax={100}
               aria-valuenow={progress}
             >
-              <div
-                className="up-progress-fill"
-                style={{ width: `${progress}%` }}
-              />
+              <div className="up-progress-fill" style={{ width: `${progress}%` }} />
             </div>
           </div>
         </section>
@@ -610,8 +565,7 @@ export function UploadExperience() {
         >
           {resultVariant === "partial" ? (
             <div className="up-result-banner" data-tone="amber">
-              Some rows could not be used. You can continue with the rows we
-              could read.
+              Some rows could not be used. You can continue with the rows we could read.
             </div>
           ) : null}
 
@@ -629,39 +583,16 @@ export function UploadExperience() {
 
           <div className="up-summary-grid">
             <Stat label="Rows found" value={result.rows_found} delay={0} />
-            <Stat
-              label="Rows used"
-              value={result.rows_accepted}
-              accent="teal"
-              delay={35}
-            />
-            <Stat
-              label="Rows skipped"
-              value={result.rows_rejected}
-              delay={70}
-            />
-            <Stat
-              label="Exact duplicates removed"
-              value={result.duplicates_removed}
-              delay={105}
-            />
-            <Stat
-              label="Possible duplicates"
-              value={result.possible_duplicates}
-              delay={140}
-            />
-            <Stat
-              label="Amounts filled in"
-              value={result.amounts_filled}
-              delay={175}
-            />
+            <Stat label="Rows used" value={result.rows_accepted} accent="teal" delay={35} />
+            <Stat label="Rows skipped" value={result.rows_rejected} delay={70} />
+            <Stat label="Exact duplicates removed" value={result.duplicates_removed} delay={105} />
+            <Stat label="Possible duplicates" value={result.possible_duplicates} delay={140} />
+            <Stat label="Amounts filled in" value={result.amounts_filled} delay={175} />
             <Stat
               label="Date range"
               value={
                 result.date_range.start
-                  ? `${formatDate(result.date_range.start)} – ${formatDate(
-                      result.date_range.end,
-                    )}`
+                  ? `${formatDate(result.date_range.start)} – ${formatDate(result.date_range.end)}`
                   : "—"
               }
               delay={210}
@@ -682,9 +613,7 @@ export function UploadExperience() {
 
           <div className="up-results-grid">
             <section className="up-card">
-              <h2 className="up-section-title">
-                Why some rows were skipped
-              </h2>
+              <h2 className="up-section-title">Why some rows were skipped</h2>
 
               {result.rejection_reasons.length ? (
                 <ul className="up-reasons">
@@ -696,16 +625,12 @@ export function UploadExperience() {
                   ))}
                 </ul>
               ) : (
-                <p className="up-empty-reasons">
-                  No rows were skipped from this file.
-                </p>
+                <p className="up-empty-reasons">No rows were skipped from this file.</p>
               )}
             </section>
 
             <section className="up-card">
-              <h2 className="up-section-title">
-                Accepted rows · first 10
-              </h2>
+              <h2 className="up-section-title">Accepted rows · first 10</h2>
 
               {result.accepted_preview.length ? (
                 <div
@@ -725,39 +650,24 @@ export function UploadExperience() {
                     </thead>
 
                     <tbody>
-                      {result.accepted_preview.map(
-                        (transaction, index) => (
-                          <tr
-                            key={`${transaction.txn_date}-${transaction.merchant}-${index}`}
-                          >
-                            <td>
-                              {formatDate(transaction.txn_date)}
-                            </td>
-                            <td>{transaction.merchant}</td>
-                            <td>{transaction.category}</td>
-                            <td>
-                              {formatMoney(transaction.amount)}
-                            </td>
-                            <td>
-                              <span
-                                className="up-direction"
-                                data-direction={transaction.direction}
-                              >
-                                {transaction.direction === "credit"
-                                  ? "Credit"
-                                  : "Debit"}
-                              </span>
-                            </td>
-                          </tr>
-                        ),
-                      )}
+                      {result.accepted_preview.map((transaction, index) => (
+                        <tr key={`${transaction.txn_date}-${transaction.merchant}-${index}`}>
+                          <td>{formatDate(transaction.txn_date)}</td>
+                          <td>{transaction.merchant}</td>
+                          <td>{transaction.category}</td>
+                          <td>{formatMoney(transaction.amount)}</td>
+                          <td>
+                            <span className="up-direction" data-direction={transaction.direction}>
+                              {transaction.direction === "credit" ? "Credit" : "Debit"}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
               ) : (
-                <p className="up-empty-reasons">
-                  No accepted rows to preview.
-                </p>
+                <p className="up-empty-reasons">No accepted rows to preview.</p>
               )}
             </section>
           </div>
@@ -768,13 +678,8 @@ export function UploadExperience() {
 
               <ul className="up-rejected-list">
                 {result.rejected_preview.map((item) => (
-                  <li
-                    className="up-rejected-row"
-                    key={`${item.row_number}-${item.reason}`}
-                  >
-                    <span className="up-row-number">
-                      Row {item.row_number}
-                    </span>
+                  <li className="up-rejected-row" key={`${item.row_number}-${item.reason}`}>
+                    <span className="up-row-number">Row {item.row_number}</span>
                     <span>{item.reason}</span>
                   </li>
                 ))}
@@ -784,29 +689,18 @@ export function UploadExperience() {
 
           <div className="up-result-actions">
             {resultVariant === "rejected" ? (
-              <PillButton
-                type="button"
-                variant="secondary"
-                onClick={downloadSample}
-              >
+              <PillButton type="button" variant="secondary" onClick={downloadSample}>
                 <ArrowDownToLine size={16} />
                 Download sample CSV
               </PillButton>
             ) : (
-              <PillButton
-                type="button"
-                onClick={() => setStage("processing")}
-              >
+              <PillButton type="button" onClick={() => setStage("processing")}>
                 <Check size={16} />
                 Confirm import
               </PillButton>
             )}
 
-            <PillButton
-              type="button"
-              variant="secondary"
-              onClick={reset}
-            >
+            <PillButton type="button" variant="secondary" onClick={reset}>
               <RotateCcw size={16} />
               Choose a different file
             </PillButton>
@@ -821,10 +715,7 @@ export function UploadExperience() {
           </span>
 
           <h2>Processing screen coming next</h2>
-          <p>
-            Your review is complete. This prototype does not import records
-            yet.
-          </p>
+          <p>Your review is complete. This prototype does not import records yet.</p>
 
           <PillButton type="button" onClick={reset}>
             <FileUp size={16} />
@@ -833,7 +724,7 @@ export function UploadExperience() {
         </section>
       ) : null}
 
-          <details className="up-tools">
+      <details className="up-tools">
         <summary>Prototype tools</summary>
 
         <div className="up-tools-panel">
@@ -843,9 +734,7 @@ export function UploadExperience() {
             id="up-simulation"
             className="up-select"
             value={simulation}
-            onChange={(event) =>
-              runSimulation(event.target.value as SimulatedState)
-            }
+            onChange={(event) => runSimulation(event.target.value as SimulatedState)}
           >
             <option value="none">Choose a state…</option>
             <option value="success">Successful import</option>
@@ -854,9 +743,7 @@ export function UploadExperience() {
             <option value="unsupported">Unsupported file type</option>
             <option value="empty">Empty file</option>
             <option value="large">File too large</option>
-            <option value="processing-failure">
-              Processing failure
-            </option>
+            <option value="processing-failure">Processing failure</option>
           </select>
         </div>
       </details>
