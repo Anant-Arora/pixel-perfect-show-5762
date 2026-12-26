@@ -1,7 +1,7 @@
 import json
 from typing import Any
 
-from app.preprocessing.privacy_sanitizer import validate_gemini_payload
+from app.preprocessing.privacy_sanitizer import safe_summary_labels, validate_gemini_payload
 
 
 GEMINI_PAYLOAD_FIELDS = [
@@ -57,6 +57,7 @@ def build_gemini_input(
         "data_quality": summary.get("data_quality", {})
     }
 
+    payload = safe_summary_labels(payload)
     privacy_report = validate_gemini_payload(payload)
 
     serialized_payload = json.dumps(
