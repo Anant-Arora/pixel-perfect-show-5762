@@ -44,3 +44,7 @@ backend/test_data/
 .venv/
 __pycache__/
 *.pyc
+coverage/
+.coverage*
+.pytest_cache/
+coverage.xml
