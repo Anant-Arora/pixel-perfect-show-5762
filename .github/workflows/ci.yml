@@ -36,7 +36,7 @@ jobs:
       - run: npm run build
       - run: npm run benchmark
       - name: Store coverage summaries
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: coverage
           path: |
