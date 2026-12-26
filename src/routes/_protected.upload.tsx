@@ -7,7 +7,7 @@ export const Route = createFileRoute("/_protected/upload")({
       { title: "Upload — Cashronicle Insight" },
       {
         name: "description",
-        content: "Upload page in the Cashronicle Insight demo.",
+        content: "Upload page in the Cashronicle.",
       },
       {
         property: "og:title",
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_protected/upload")({
       },
       {
         property: "og:description",
-        content: "Upload page in the Cashronicle Insight demo.",
+        content: "Upload page in the Cashronicle.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

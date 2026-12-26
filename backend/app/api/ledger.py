@@ -223,6 +223,9 @@ def transactions(
     ends: date | None = None,
     category: str | None = Query(None, max_length=64),
     direction: Literal["credit", "debit"] | None = None,
+    kind: Literal["income", "expense", "refund", "reversal", "transfer", "internal"]
+    | None = None,
+    merchant: str | None = Query(None, max_length=64),
     q: str | None = Query(None, pattern="^[a-zA-Z0-9 .-]{1,64}$"),
 ):
     a = account(owner.db, account_id)
@@ -243,6 +246,10 @@ def transactions(
         query = query.eq("direction", direction)
     if category:
         query = query.eq("category", category)
+    if kind:
+        query = query.eq("transaction_type", kind)
+    if merchant:
+        query = query.eq("merchant", merchant)
     if q:
         query = query.ilike("merchant", f"%{q}%")
     items = (
@@ -312,3 +319,42 @@ class TransferPair(Request):
 @router.post("/transfers")
 def pair(body: TransferPair, owner: Owner):
     return write(owner, "pair", body.model_dump(mode="json"))
+
+
+@router.get(BASE + "/transactions/{transaction_id}/history")
+def corrections(
+    account_id: UUID,
+    transaction_id: UUID,
+    owner: Owner,
+    limit: Limit = 50,
+    offset: Offset = 0,
+):
+    a = account(owner.db, account_id)
+    rows = (
+        owner.db.table("ledger_corrections")
+        .select("revision,previous,replacement")
+        .eq("account_id", str(account_id))
+        .eq("transaction_id", str(transaction_id))
+        .order("revision", desc=True)
+        .range(offset, offset + limit - 1)
+        .execute()
+        .data
+    )
+    if account(owner.db, account_id)["revision"] != a["revision"]:
+        raise HTTPException(409, "Ledger changed. Retry.")
+    return {
+        "revision": a["revision"],
+        "items": [
+            {
+                "revision": r["revision"],
+                **{
+                    side: {
+                        k: r[side].get(k)
+                        for k in ("merchant", "category", "kind", "subcategory")
+                    }
+                    for side in ("previous", "replacement")
+                },
+            }
+            for r in rows
+        ],
+    }

@@ -31,7 +31,7 @@ function NotFoundComponent() {
             Go home
           </Link>
         </div>
-        <p className="cr-auth-footnote">Prototype using demo data. Not financial advice.</p>
+        <p className="cr-auth-footnote">Use synthetic data during testing.</p>
       </div>
     </div>
   );
@@ -86,13 +86,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Cashronicle Insight" },
       {
         name: "description",
-        content: "A calm, demo-only way to explore personal spending patterns.",
+        content: "A calm, way to explore personal spending patterns.",
       },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "Cashronicle Insight" },
       {
         property: "og:description",
-        content: "A calm, demo-only way to explore personal spending patterns.",
+        content: "A calm, way to explore personal spending patterns.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -19,9 +19,7 @@ export function ProtectedApp({ children }: { children?: ReactNode }) {
           <span />
           <span />
         </div>
-        <footer className="cr-auth-footnote">
-          Prototype using demo data. Not financial advice.
-        </footer>
+        <footer className="cr-auth-footnote">Use synthetic data during testing.</footer>
       </div>
     );
   }

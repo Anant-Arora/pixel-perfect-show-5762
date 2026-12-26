@@ -73,7 +73,11 @@ async function parseResponse(response: Response): Promise<unknown> {
   }
 
   try {
-    return JSON.parse(responseText) as unknown;
+    return JSON.parse(responseText, (_, value) => {
+      if (typeof value === "number" && Number.isInteger(value) && !Number.isSafeInteger(value))
+        throw Error("Integer precision exceeded");
+      return value;
+    }) as unknown;
   } catch {
     throw new Error("The server returned an unexpected response. Please try again.");
   }
@@ -85,7 +89,11 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
 
   const headers = new Headers(options.headers ?? {});
 
-  if (!headers.has("Content-Type") && options.body !== undefined) {
+  if (
+    !headers.has("Content-Type") &&
+    options.body !== undefined &&
+    !(options.body instanceof FormData)
+  ) {
     headers.set("Content-Type", "application/json");
   }
 
