@@ -1,40 +1,31 @@
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from app.api import routes_ai, routes_nudge, routes_upload, routes_user
+from app.api import privacy, routes_ai, routes_nudge, routes_upload, routes_user
+from app.core.config import Limits, get_settings
+from app.core.security import Guard
 
-app = FastAPI(
-    title="Cash Logical API",
-    description="AI-powered personal finance reflection and planning support.",
-    version="0.1.0",
-)
+limits = Limits()
+if limits.app_env == "production":
+    get_settings()
+app = FastAPI(title="Cashronicle", docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(CORSMiddleware, allow_origins=limits.cors_origins.split(","),
+                   allow_methods=["GET", "PUT", "POST", "DELETE"],
+                   allow_headers=["Authorization", "Content-Type"])
+app.add_middleware(Guard, limits=limits)
 
-origins = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-]
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request, exc):
+    return JSONResponse({"detail": "Invalid request."}, 422)
 
 
 @app.get("/")
 def root():
-    return {
-        "app": "Cash Logical API",
-        "status": "running",
-        "docs": "/docs",
-    }
+    return {"status": "running", "app": "Cashronicle"}
 
 
-app.include_router(routes_nudge.router)
-app.include_router(routes_ai.router)
-app.include_router(routes_upload.router)
-app.include_router(routes_user.router)
+for routes in (routes_nudge, routes_ai, routes_upload, routes_user, privacy):
+    app.include_router(routes.router)

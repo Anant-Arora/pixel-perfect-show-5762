@@ -47,6 +47,9 @@ def validate_ai_payload(payload: dict[str, Any]) -> None:
 
     serialized = json.dumps(payload, ensure_ascii=False, default=str)
 
+    if re.search(r"(?i)\bbearer\s+|\b(?:password|otp|pin)\s*[:=]|(?:\d[ -]?){12,19}", serialized):
+        raise ValueError("Sensitive identifier.")
+
     if EMAIL_PATTERN.search(serialized):
         raise ValueError("AI payload contains an email-like value.")
 

@@ -1,7 +1,9 @@
+from app.ai.permission import authorised_dispatch
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.ai.nudge_service import create_purchase_nudge
-from app.api.deps import get_current_user_id
+from app.api.deps import get_current_user_id, user_db
+from app.api.privacy import require, allowed
 from app.api.user_context import (
     get_feedback_summary,
     get_latest_summary,
@@ -23,33 +25,39 @@ def _nudge_type(category: str | None) -> str:
 @router.post("")
 def create_nudge(
     request: NudgeRequest,
-    user_id: str = Depends(get_current_user_id),
+    db=Depends(user_db), user_id: str = Depends(get_current_user_id),
 ):
-    supabase = get_supabase_service_client()
+    supabase = db
 
+    require(db, "financial", "external_ai", "recommendations")
     summary = get_latest_summary(supabase, user_id)
     profile = get_profile_context(supabase, user_id)
-    feedback_summary = get_feedback_summary(supabase, user_id)
+    feedback_summary = get_feedback_summary(supabase, user_id) if allowed(db, "behavioural") else []
 
-    nudge, metadata = create_purchase_nudge(
-        summary=summary,
-        purchase={
-            "merchant": request.merchant,
-            "item": request.item,
-            "amount": request.amount,
-            "category": request.category,
-        },
-        profile=profile,
-        feedback_summary=feedback_summary,
-    )
+    scopes = ["financial", "external_ai", "recommendations"]
+    if feedback_summary:
+        scopes.append("behavioural")
+    with authorised_dispatch(lambda: require(db, *scopes)):
+        nudge, metadata = create_purchase_nudge(
+            summary=summary,
+            purchase={
+                "merchant": request.merchant,
+                "item": request.item,
+                "amount": request.amount,
+                "category": request.category,
+            },
+            profile=profile,
+            feedback_summary=feedback_summary,
+        )
 
     evidence_payload = [
         item.model_dump() if hasattr(item, "model_dump") else item
         for item in nudge.evidence
     ]
 
+    require(db, "financial", "external_ai", "recommendations")
     insert_response = (
-        supabase.table("nudges")
+        get_supabase_service_client().table("nudges")
         .insert(
             {
                 "user_id": user_id,
