@@ -1,0 +1,158 @@
+.tw {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.tw .fields {
+  margin: 0;
+  gap: 12px;
+}
+.tw small {
+  display: block;
+  font-size: 12px;
+  color: var(--soft);
+  line-height: 1.6;
+}
+.tw-banner,
+.tw-line,
+.tw-actions,
+.tw-tags {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tw-banner,
+.tw-line {
+  justify-content: space-between;
+}
+.tw-banner {
+  border-radius: 22px;
+  padding: clamp(22px, 3vw, 40px);
+  background:
+    radial-gradient(ellipse at 80% 150%, #138373, transparent 68%),
+    linear-gradient(110deg, #0a303c, #0b514e);
+  color: white;
+}
+.tw-banner small {
+  color: #b2eadb;
+  letter-spacing: 0.08em;
+}
+.tw-banner strong {
+  display: block;
+  font-size: clamp(29px, 3.6vw, 50px);
+  letter-spacing: -0.045em;
+  font-weight: 600;
+}
+.tw-banner span {
+  color: #d6eeea;
+  font-size: 13px;
+}
+.tw-sub,
+.tw-grid,
+.tw-daily,
+.tw-indicators {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tw-sub {
+  min-width: min(100%, 340px);
+}
+.tw-sub b,
+.tw-line strong {
+  font-size: 20px;
+}
+.tw .panel .tw-line {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 0;
+  gap: 8px;
+}
+.tw-line span {
+  flex: 1;
+  min-width: 95px;
+  text-transform: capitalize;
+}
+.tw-line time,
+.tw .panel b {
+  color: var(--deep);
+}
+.book .tw svg.tw-plot {
+  height: auto;
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+  margin-top: 14px;
+}
+.tw input.tw-range {
+  width: 100%;
+  accent-color: var(--teal);
+  padding: 0;
+}
+.tw-daily {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 18px 0;
+}
+.tw .tw-actions,
+.tw .panel h3,
+.tw .tw-edit .fields {
+  margin: 15px 0;
+}
+.tw .tw-empty {
+  padding: 32px 12px;
+  background: var(--bg);
+  border-radius: 14px;
+  text-align: center;
+}
+.tw-tags {
+  gap: 7px;
+}
+.tw-tags span {
+  border-radius: 9px;
+  background: var(--tint);
+  color: var(--deep);
+  font-size: 13px;
+  padding: 6px 10px;
+}
+.tw details {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.tw summary {
+  font-weight: 550;
+}
+.tw summary b {
+  float: right;
+  margin-left: 8px;
+}
+.tw .tw-indicators {
+  gap: 0 28px;
+}
+.tw .tw-edit {
+  border: 1px solid var(--teal);
+}
+@media (max-width: 850px) {
+  .tw-grid,
+  .tw-indicators {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tw .panel {
+    padding: 16px;
+  }
+  .tw .fields label {
+    flex-basis: 140px;
+  }
+  .tw .tw-daily {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tw .tw-sub b {
+    font-size: 16px;
+  }
+  .tw .tw-sub {
+    width: 100%;
+  }
+  .tw .fields input {
+    width: 100%;
+  }
+}

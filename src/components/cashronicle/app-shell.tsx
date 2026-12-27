@@ -42,12 +42,14 @@ const Reflection = lazy(() =>
 const Privacy = lazy(() =>
   import("./settings/privacy-controls").then((m) => ({ default: m.PrivacyControls })),
 );
+const Twin = lazy(() => import("./twin/view"));
 const nav = {
   Overview: LayoutGrid,
   Accounts: Landmark,
   Transactions: ArrowLeftRight,
   Import: FileUp,
   Spending: ChartNoAxesCombined,
+  "Financial twin": Layers,
   Merchants: Store,
   Recurring: CalendarClock,
   Budgets: Target,
@@ -99,7 +101,8 @@ export function AppShell({ initial }: { initial: string }) {
       {name}
     </button>
   ));
-  const hidden = p.hidden && ["Settings", "Assistant", "Reflection"].includes(view);
+  const hidden =
+    p.hidden && ["Settings", "Assistant", "Reflection", "Financial twin"].includes(view);
   return (
     <div
       className={"book " + (p.dark ? "night" : "")}
@@ -175,6 +178,8 @@ export function AppShell({ initial }: { initial: string }) {
             <Retry error={pref.error} retry={pref.refetch} />
           ) : hidden ? (
             <p>Amounts are hidden. Use Show amounts to access this tool.</p>
+          ) : view === "Financial twin" ? (
+            <Twin id={id} p={p} open={open} key={id} />
           ) : view === "Privacy" ? (
             <div className="legacy">
               <Privacy />
