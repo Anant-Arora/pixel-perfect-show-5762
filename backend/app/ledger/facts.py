@@ -139,6 +139,7 @@ def reconcile(account, history, imports, start, end, budget=None):
             and covered(anchor, end, imports) == (end - anchor).days + 1
         ),
         velocity_ratio=[period["expenditure"], days] if complete else None,
+        **breakdown(rows),
         categories=categories,
         merchants=merchants,
         budgets=months,
@@ -198,3 +199,24 @@ def recurring(rows, end):
             )
             break
     return result
+
+
+def breakdown(rows):
+    """Gross purchase groups for drill-down, using the same exclusions as reconcile."""
+    merchants = defaultdict(
+        lambda: {"count": 0, "categories": Counter(), "monthly": Counter()}
+    )
+    categories = defaultdict(Counter)
+    for r in rows:
+        if r["direction"] != "debit" or r["transaction_type"] in (
+            "internal",
+            "transfer",
+            "reversal",
+        ):
+            continue
+        merchant = merchants[r["merchant"]]
+        merchant["count"] += 1
+        merchant["categories"][r["category"]] += r["minor"]
+        merchant["monthly"][r["txn_date"][:7]] += r["minor"]
+        categories[r["category"]][r["txn_date"][:7]] += r["minor"]
+    return dict(merchant_details=dict(merchants), category_months=dict(categories))

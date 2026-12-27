@@ -6,9 +6,9 @@ export const Route = createFileRoute("/session-expired")({
   head: () => ({
     meta: [
       { title: "Session ended — Cashronicle Insight" },
-      { name: "description", content: "Your Cashronicle Insight demo session has ended." },
+      { name: "description", content: "Your Cashronicle session has ended." },
       { property: "og:title", content: "Session ended — Cashronicle Insight" },
-      { property: "og:description", content: "Your Cashronicle Insight demo session has ended." },
+      { property: "og:description", content: "Your Cashronicle session has ended." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -30,7 +30,7 @@ function SessionExpiredPage() {
           <Link to="/login">Log in again</Link>
         </PillButton>
       </section>
-      <footer className="cr-auth-footnote">Prototype using demo data. Not financial advice.</footer>
+      <footer className="cr-auth-footnote">Use synthetic data during testing.</footer>
     </main>
   );
 }

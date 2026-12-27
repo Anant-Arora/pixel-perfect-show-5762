@@ -1,12 +1,20 @@
 <div align="center">
 
-# Cashronicle · Explainable transaction analytics
+# Cashronicle · Financial intelligence workspace
 
-Measure unusual debit amounts against earlier activity and compare transparent statistics with an anomaly model.
+Review statement rows, reconcile spending and explore the transactions behind each account summary.
 
 ![Python](https://img.shields.io/badge/Python-123553?style=flat-square) ![Isolation Forest](https://img.shields.io/badge/Isolation%20Forest-087969?style=flat-square) ![Explainability](https://img.shields.io/badge/Explainability-594696?style=flat-square)
 
 </div>
+
+## P04 · Responsive dashboard
+
+[Screen inventory](SCREEN_INVENTORY.md) · [Design system](DESIGN_SYSTEM.md) · [Components](UI_COMPONENTS.md) · [Decision record](docs/adr/0004-dashboard.md)
+
+For synthetic staging, apply the identity, ledger and [dashboard](supabase/migrations/202612260003_dashboard.sql) migrations in order. Configure the public client and private API as described below. Sign in, grant financial processing in Privacy, then create an account. Preview a CSV, inspect questionable rows and confirm. Use the account and date selectors to compare activity with the summary. Only declare a statement range if it actually covers that period.
+
+Spending mix and merchants use gross purchases. Expenditure includes refund adjustments. Unknown balances remain unavailable. Recurring dates are timing estimates. Dashboard limits are account-specific. The existing assistant and reflection use latest statement context separately. This web build has no automatic bank sync, PDF import or native Android package.
 
 ## P03 · Canonical financial ledger
 
@@ -88,6 +96,6 @@ Pull requests and main pushes run read-only verification and publish coverage su
 
 Start with [security configuration](SECURITY.md) and [migration and recovery](supabase/README.md). Use only synthetic data. Copy the web template to .env.local and the backend template to backend/.env. Configure the same Supabase project, public browser key, server-only privileged key and API origin. Enable email verification and allow the documented redirects. Use HTTPS for production.
 
-Run npm run setup and npm run check. Start npm run backend and npm run dev in separate terminals. Register, verify the email, then use Settings → Privacy to select permissions. For a fixture-only development session set VITE_DEV_DEMO=true in .env.local and restart the development server. Production ignores that flag.
+Run npm run setup and npm run check. Start npm run backend and npm run dev in separate terminals. Register, verify the email, then use Settings → Privacy to select permissions. For a restricted offline development session without ledger access set VITE_DEV_DEMO=true in .env.local and restart the development server. Production ignores that flag.
 
 [Status](PROJECT_STATUS.md) · [Development handoff](DEVELOPMENT_HANDOFF.md) · [Identity decision](docs/adr/0002-identity.md) · [Changelog](CHANGELOG.md)

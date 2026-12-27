@@ -9,11 +9,9 @@ export function AuthLayout({ children, note }: { children: ReactNode; note?: str
         <Brand />
         <div className="cr-auth-center">{children}</div>
         {note ? <p className="cr-prototype-note">{note}</p> : null}
-        <footer className="cr-auth-footnote">
-          Prototype using demo data. Not financial advice.
-        </footer>
+        <footer className="cr-auth-footnote">Use synthetic data during testing.</footer>
       </section>
-      <aside className="cr-showcase" aria-label="Cashronicle demo preview">
+      <aside className="cr-showcase" aria-label="Cashronicle preview">
         <div className="cr-showcase-content">
           <div className="cr-glass-card">
             <div className="cr-glass-label">A quiet nudge, when you want one</div>

@@ -55,3 +55,9 @@ All paths below are relative to /v1/accounts/A unless absolute. List queries acc
 | GET /summary, /reconciliation, /velocity or /recurring | Shared report with dates starts and ends, optional budget_minor, revision, currency, import IDs and evidence. Maximum 3,660 days. |
 
 Legacy POST /upload accepts CSV through the same publication path with an implicit Statement account, profile currency or INR and Asia/Kolkata. Conflicting overlaps require the explicit review API. Existing unassigned P02 history remains available separately. Do not import it again without reconciliation.
+
+## P04 additions
+
+- Transaction lists accept exact merchant and kind filters alongside q. GET /v1/accounts/A/transactions/T/history returns revision and paged previous and replacement classifications, newest first. The API omits matching hashes from history.
+- Account reports also include merchant_details with purchase count, category totals and monthly gross totals plus category_months for monthly gross purchases by category. These groups use the same gross exclusions as P03.
+- Dashboard preferences are saved through the authenticated profile client. Apply the P04 migration first. See [ADR 0004](adr/0004-dashboard.md).

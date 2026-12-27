@@ -25,6 +25,7 @@ set local role authenticated;
 set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-000000000002","session_id":"00000000-0000-0000-0000-000000000002"}';
 select record_consent('financial',true,'2026-12-26');
 set local request.jwt.claims='{"sub":"00000000-0000-0000-0000-000000000001","session_id":"00000000-0000-0000-0000-000000000001"}';
+do $$ declare affected int; begin update profiles set dashboard='{"dark":true}'; get diagnostics affected = row_count; if affected<>1 then raise exception 'dashboard ownership failed'; end if; end $$;
 select record_consent('financial',false,'2026-12-26');
 do $$ declare t text; n int; begin
  foreach t in array array['profiles','profile_answers','uploads','transactions','nudges','nudge_feedback',
@@ -49,6 +50,7 @@ do $$ declare t text; n int; begin
  begin insert into consent_records(user_id,purpose,granted,policy_version) values(auth.uid(),'memory',true,'x');
  raise exception 'consent write'; exception when insufficient_privilege then null; end;
 end $$;
+do $$ declare affected int; begin update profiles set dashboard='{"dark":true}'; get diagnostics affected = row_count; if affected<>1 then raise exception 'dashboard ownership failed'; end if; end $$;
 select record_consent('memory',false,'2026-12-26');
 do $$ begin if exists(select from chat_messages) then raise exception 'memory withdrawal'; end if; end $$;
 reset role;

@@ -147,6 +147,21 @@ def exercise(db):
         assert (
             call("PUT", base + "/transactions/" + row["id"], json=edit)["revision"] == 3
         )
+        history = get(base + "/transactions/" + row["id"] + "/history")
+        assert (
+            history["revision"] == 3
+            and history["items"][0]["replacement"]["merchant"] == "Taxi"
+        )
+        assert "classification" not in history["items"][0]["previous"]
+        assert (
+            get(base + "/transactions", params={"merchant": "Taxi", "kind": "expense"})[
+                "items"
+            ][0]["id"]
+            == row["id"]
+        )
+        assert not get(
+            base + "/transactions", params={"merchant": "Taxi", "kind": "income"}
+        )["items"]
         call("PUT", base + "/transactions/" + row["id"], json=edit, status=409)
         manual = dict(
             date="2026-01-10",

@@ -218,7 +218,7 @@ export function AboutCard() {
       ))}
       <h4>A personal note</h4>
       <p className="st-note">{ABOUT.note}</p>
-      <p className="st-fine">Prototype using demo data. Not financial advice.</p>
+      <p className="st-fine">Use synthetic data during testing.</p>
     </section>
   );
 }
