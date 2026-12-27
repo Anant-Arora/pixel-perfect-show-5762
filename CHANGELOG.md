@@ -1,5 +1,11 @@
 # Changelog
 
+## P05 · Financial twin · 27 December 2026
+
+[PR #5](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/5) · Synthetic verification only. Apply the [P05 migration](supabase/migrations/202612270001_twin.sql) after P04 in isolated staging.
+
+Added an owner-scoped event journal, daily cash increments, wealth and obligation records, indicators, dated evidence and the Financial twin workspace. P04 statements are unchanged. No automatic market prices or forecast models.
+
 ## P04 · Responsive financial workspace · 26 December 2026
 
 [PR #4](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/4) · Synthetic verification only. No hosted database or production deployment.

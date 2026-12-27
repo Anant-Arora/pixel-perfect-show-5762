@@ -175,6 +175,18 @@ def indicators(days, flows, complete, rows, history, recurring_cost):
             "Mean absolute deviation / mean absolute daily " + attr.replace("_", " "),
             complete and days >= 30,
         )
+    # Fraction of fully observed weeks with nonnegative external cash flow.
+    weeks = days // 7
+    ratio(
+        "Cash flow stability",
+        sum(
+            sum(d.cash_flow for d in history[i : i + 7]) >= 0
+            for i in range(0, 7 * weeks, 7)
+        ),
+        weeks,
+        "Nonnegative seven-day blocks / full seven-day blocks from start",
+        complete and weeks >= 4,
+    )
     return result
 
 
@@ -233,6 +245,7 @@ def replay(raw, owner, currency, start, end):
     stale = []
     recurring_cost = 0
     active_ids = set(accounts)
+    account_names = {a["label"].strip().casefold() for a in accounts.values()}
     schedule = []
     for d in sorted(dates):
         for aid, day in first.items():
@@ -265,6 +278,11 @@ def replay(raw, owner, currency, start, end):
         confirmed = any(e.kind == "scope" for e in active)
         reserve = sum(e.data.minor for e in active if e.kind == "reserve")
         closing = exact(balances[k] for k in active_ids) if active_ids else None
+        collision = any(
+            e.data.label.strip().casefold() in account_names for e in assets
+        )
+        if collision:
+            issues.add("Holding matches a ledger label. Review possible overlap")
         cash = [e.data.minor for e in assets if e.data.class_name == "cash"]
         liquid = (
             exact([balances[k] for k in active_ids] + cash)
@@ -276,6 +294,8 @@ def replay(raw, owner, currency, start, end):
             if active_ids or assets or confirmed
             else None
         )
+        if collision:
+            total = liquid = None
         debt = exact(e.data.minor for e in debts) if debts or confirmed else None
         worth = difference(debt, total) if confirmed else None
         dues = [e for e in active if e.kind == "commitment" and due(e.data, d)]
@@ -373,6 +393,8 @@ def replay(raw, owner, currency, start, end):
                     )
                 )
     gaps = missing(accounts, imports, start, end)
+    if raw.get("review_count"):
+        issues.add("Duplicate or ambiguous import rows excluded")
     if not confirmed:
         issues.add("Asset and liability inventory unconfirmed")
     if not raw["revision"]:
@@ -381,6 +403,12 @@ def replay(raw, owner, currency, start, end):
         issues.add("Incomplete statement coverage")
     if stale:
         issues.add("Valuation older than 90 days")
+    anchor_gaps = []
+    for p in positions:
+        if p.kind == "account" and p.effective and p.effective < start:
+            anchor_gaps.extend(missing([p.entity], imports, p.effective, start - ONE))
+    if anchor_gaps:
+        issues.add("Balance history has gaps before this period")
     if n < 30:
         issues.add("Fewer than 30 days")
     if any(i["receipt"].get("balance_warnings") for i in imports):
@@ -396,10 +424,21 @@ def replay(raw, owner, currency, start, end):
     if any(r["category"] == "Uncategorized" for r in rows):
         issues.add("Unclassified activity")
     complete = bool(accounts) and not gaps
+    metrics = indicators(n, flow, complete, rows, history, recurring_cost)
+    if anchor_gaps or stale or "Balance reset differs from replay" in issues:
+        for key in (
+            "Liquidity coverage",
+            "Emergency months",
+            "Runway days",
+            "Net worth growth",
+        ):
+            metrics[key].reason = "Incomplete balance or valuation evidence"
     quality = dict(
         reasons=sorted(issues),
         complete=not issues,
         missing=gaps,
+        anchor_gaps=anchor_gaps,
+        duplicate_candidates=raw.get("review_count", 0),
         stale=stale,
         scope_confirmed=confirmed,
         excluded_rows=sum(i["receipt"]["rows_rejected"] for i in imports),
@@ -434,7 +473,7 @@ def replay(raw, owner, currency, start, end):
         history=history,
         changes=changes,
         quality=quality,
-        indicators=indicators(n, flow, complete, rows, history, recurring_cost),
+        indicators=metrics,
         period=flow,
         evidence=rows,
         imports=imports,

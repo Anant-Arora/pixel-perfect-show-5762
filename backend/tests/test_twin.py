@@ -226,3 +226,46 @@ def test_protected():
     with TestClient(app) as c:
         assert c.get("/v1/twin/state?currency=INR").status_code == 401
         assert c.post("/v1/twin/events", json={}).status_code == 401
+
+
+def test_identity_collision_suppresses_wealth():
+    raw = source()
+    asset = event(2, "asset", "cash", 100)
+    asset["data"]["label"] = "BANK"
+    raw["events"] = [scope(), asset]
+    out = calc(raw)
+    assert out.history[-1].net_worth is None and out.history[-1].liquidity is None
+
+
+def test_valuation_restatement_and_stability():
+    raw = source()
+    raw["events"] = [
+        scope(),
+        event(2, "asset", "investment", 10),
+        event(3, "asset", "investment", 50, END, str(UUID(int=12))),
+        event(4, "asset", "investment", 70, END, str(UUID(int=12))),
+    ]
+    raw["postings"] = [post(-300, "expense", day=START)]
+    out = calc(raw)
+    assert out.history[-2].net_worth == 9710 and out.history[-1].net_worth == 9770
+    stability = out.indicators["Cash flow stability"]
+    assert (stability.numerator, stability.denominator) == (3, 4)
+
+
+def test_unknown_asset_is_not_zero_and_no_implicit_debt_payment():
+    raw = source()
+    raw["events"] = [
+        scope(),
+        event(2, "asset", "other asset", None),
+        event(3, "debt", "credit card", 300),
+    ]
+    raw["postings"] = [post(-250, "expense", "Principal")]
+    s = calc(raw)
+    assert s.history[-1].debt == 300 and s.history[-1].net_worth is None
+
+
+def test_reserve_is_not_a_second_asset():
+    raw = source()
+    raw["events"] = [scope(), event(2, "reserve", "emergency fund", 1000)]
+    current = calc(raw).history[-1]
+    assert (current.net_worth, current.liquidity) == (10000, 9000)

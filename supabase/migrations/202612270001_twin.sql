@@ -90,6 +90,8 @@ begin
     is distinct from (payload->>'revision')::bigint then return '{"error":409}'; end if;
  if aid is not null and not exists(select from public.ledger_accounts where user_id=subject and id=aid
    and currency=body->>'currency') then return '{"error":404}'; end if;
+ if k<>'account' and exists(select from public.ledger_accounts where user_id=subject and id=item)
+ then return '{"error":409}'; end if;
  if k='account' and item is distinct from aid then return '{"error":422}'; end if;
  if exists(select from public.twin_events where user_id=subject and entity=item and
    (kind<>k or data->>'currency'<>body->>'currency' or account_id is distinct from aid or
@@ -111,8 +113,14 @@ grant execute on function public.twin_write(uuid,jsonb) to service_role;
 
 -- One MVCC statement for owner, revision, checkpoints and correction replay.
 create function public.twin_read(ccy text, first_day date, last_day date, known timestamptz default null)
-returns jsonb language sql stable security invoker set search_path='' as $$
-with cutoff as (select least(coalesce(known,statement_timestamp()),statement_timestamp()) as stamp),
+returns jsonb language plpgsql volatile security invoker set search_path='' as $$
+declare observed timestamptz;
+begin
+ -- Wait for an in-flight publication before assigning a reusable information watermark.
+ perform pg_advisory_xact_lock_shared(hashtext(auth.uid()::text));
+ observed:=clock_timestamp();
+ return (
+with cutoff as (select least(coalesce(known,observed),observed) as stamp),
  events as materialized (
   select * from public.twin_events where user_id=auth.uid() and recorded<=(select stamp from cutoff)
  ), versions as (
@@ -143,6 +151,9 @@ select case when not public.active_session() or (select granted and policy_versi
  'events',(select jsonb_agg(e order by effective,id) from events e where kind<>'ledger'
     and data->>'currency'=ccy and effective<=last_day),
  'imports',(select jsonb_agg(i order by id) from imports i),
+ 'review_count',(select count(*) from public.ledger_imports i
+   join imports f on i.id=f.id cross join lateral jsonb_array_elements(i.rows) r
+   where f.receipt->>'rows_rejected'<>'0' and r->>'status' in ('duplicate','skipped_review')),
  'postings',(select jsonb_agg(f order by txn_date,id) from facts f),
  'prefix',(select jsonb_agg(p order by day,account_id) from
   (select d.account_id,d.day,sum(d.delta) delta from public.twin_days d join imports i on i.id=d.import_id
@@ -151,8 +162,8 @@ select case when not public.active_session() or (select granted and policy_versi
    'revision',l.revision,'before',l.previous,'after',l.replacement) order by l.revision,l.id)
     from public.ledger_corrections l join accounts a on a.id=l.account_id
     join facts f on f.id=l.transaction_id where l.revision<=a.revision))
- end
-$$;
+ end);
+end $$;
 revoke all on function public.twin_read(text,date,date,timestamptz) from public,anon;
 grant execute on function public.twin_read(text,date,date,timestamptz) to authenticated;
 commit;

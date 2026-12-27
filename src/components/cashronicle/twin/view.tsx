@@ -181,10 +181,11 @@ function Evidence({ s, fmt }: { s: TwinState; fmt: Format }) {
       <details>
         <summary>Coverage & sources · {s.imports.length} imports</summary>
         <p>
-          {s.quality.excluded_rows} excluded source rows across referenced imports. Check import
-          history for rejected and overlapping records.
+          {s.quality.excluded_rows} excluded source rows across referenced imports, including{" "}
+          {s.quality.duplicate_candidates ?? 0} duplicate or review rows. Check import history for
+          rejected and overlapping records.
         </p>
-        {s.quality.missing.map(([a, b, c]) => (
+        {[...s.quality.missing, ...(s.quality.anchor_gaps ?? [])].map(([a, b, c]) => (
           <p key={a! + b}>
             {a?.slice(0, 8)} · missing {b} – {c}
           </p>
@@ -225,6 +226,9 @@ function Report({
     p,
   );
   const last = s.history.at(-1)!;
+  const retired = Array.from(new Map(s.events.map((e) => [e.entity, e])).values()).filter(
+    (e) => e.kind !== "scope" && e.data.archived,
+  );
   const confirm = s.events.filter((e) => e.kind === "scope").at(-1);
   const show = (item: Partial<Holding>) => {
     setEdit(item);
@@ -232,6 +236,12 @@ function Report({
   };
   return (
     <>
+      {!s.positions.length && !s.evidence.length && (
+        <p role="status">
+          No balances or transactions recorded for this selection. Zero recorded activity does not
+          establish complete history.
+        </p>
+      )}
       <div className="tw-banner">
         <div>
           <small>
@@ -240,7 +250,9 @@ function Report({
           <strong>{fmt(last.net_worth)}</strong>
           <span>
             {s.quality.scope_confirmed
-              ? "Registered assets less outstanding debt"
+              ? last.net_worth === null
+                ? "Check missing balances or valuations"
+                : "Registered assets less outstanding debt"
               : "Confirm the inventory to calculate net worth"}
           </span>
         </div>
@@ -282,6 +294,22 @@ function Report({
       <div className="tw-grid">
         <Timeline s={s} fmt={fmt} />
         <Card title="Wealth register" action={<Landmark size={19} />}>
+          {!locked &&
+            retired.map((e) => (
+              <button
+                key={e.entity}
+                onClick={() =>
+                  show({
+                    kind: e.kind,
+                    entity: e.entity,
+                    label: e.data.label,
+                    class_name: e.data.class_name,
+                  })
+                }
+              >
+                Restore {e.data.label}
+              </button>
+            ))}
           {!s.positions.length && <p>Start with an account or enter a dated holding.</p>}
           {s.positions.map((h) => (
             <div className="tw-line" key={h.entity}>

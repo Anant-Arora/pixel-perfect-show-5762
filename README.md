@@ -8,6 +8,12 @@ Review statement rows, reconcile spending and explore the transactions behind ea
 
 </div>
 
+## P05 · Financial twin
+
+[Replay decisions](docs/adr/0005-twin.md) · [Equations](docs/MATHEMATICAL_MODEL.md) · [API](docs/ledger-api.md) · [Migration](supabase/README.md)
+
+For synthetic testing apply all four migrations in order. Open Financial twin after granting financial consent. Choose a currency and date range, supply known opening balances, record holdings and liabilities, and confirm the inventory. Inspect daily liquidity or net worth with the date slider. Set the information cutoff to reconstruct an earlier view of the same dates. Current corrections remain available through Latest records. Dues are assumptions and never post to the ledger. Review the coverage panel before interpreting results.
+
 ## P04 · Responsive dashboard
 
 [Screen inventory](SCREEN_INVENTORY.md) · [Design system](DESIGN_SYSTEM.md) · [Components](UI_COMPONENTS.md) · [Decision record](docs/adr/0004-dashboard.md)

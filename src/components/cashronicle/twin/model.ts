@@ -78,6 +78,8 @@ export type TwinState = {
     minimum_liquidity: Amount;
     reasons: string[];
     missing: string[][];
+    anchor_gaps?: string[][];
+    duplicate_candidates?: number;
     excluded_rows: number;
   };
   indicators: Record<

@@ -1,5 +1,11 @@
 # Cashronicle status
 
+## P05 · Financial twin · 27 December 2026
+
+[PR #5](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/5) · Synthetic verification only. Apply the [P05 migration](supabase/migrations/202612270001_twin.sql) after P04 in isolated staging.
+
+The responsive wealth register, dated replay, separate recording cutoff and financial time machine passed local synthetic checks. See the [handoff](DEVELOPMENT_HANDOFF.md) for results and limitations. Hosted release gates remain open.
+
 ## P04 · Responsive financial workspace · 26 December 2026
 
 [PR #4](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/4) · Synthetic verification only. No hosted database or production deployment.

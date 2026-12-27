@@ -71,7 +71,7 @@ class Event(Change):
     id: int
     recorded: datetime
     user_id: UUID
-    revision: int = Field(default=0,exclude=True)
+    revision: int = Field(default=0, exclude=True)
     ledger_revision: int | None = None
 
 

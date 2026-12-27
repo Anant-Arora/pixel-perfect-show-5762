@@ -372,6 +372,29 @@ def exercise(db):
         started = time.perf_counter()
         assert twin(starts="2026-02-01", ends="2026-02-28")["period"]["gross"] == 121000
         print(f"Twin 11000: full {time.perf_counter() - started:.3f}s")
+        # A backdated posting must invalidate current closes but preserve the prior vintage.
+        old_tail = twin(starts="2026-02-04", ends="2026-02-04")
+        started = time.perf_counter()
+        post(
+            base + "/transactions",
+            json=dict(manual, key="backdated-test", date="2026-02-02", amount="1.21"),
+        )
+        inserted = time.perf_counter()
+        new_tail = twin(starts="2026-02-04", ends="2026-02-04")
+        print(
+            f"Twin 11001: backdated write {inserted - started:.3f}s updated close {time.perf_counter() - inserted:.3f}s"
+        )
+        assert new_tail["revision"] > old_tail["revision"]
+        assert (
+            next(p for p in new_tail["positions"] if p["entity"] == a["id"])["minor"]
+            == 9448 - 121000 - 121
+        )
+        assert (
+            twin(starts="2026-02-04", ends="2026-02-04", known=old_tail["known"])
+            == old_tail
+        )
+        assert twin(currency="USD")["period"]["income"] == 950
+        assert not twin(currency="JPY")["positions"]
         legacy = post(
             "/upload",
             files={
@@ -397,7 +420,7 @@ def exercise(db):
             assert not db.execute(
                 f"select from {table} where user_id=%s", (A,)
             ).fetchone()
-        print("P03 integration passed")
+        print("P03 and P05 integration passed")
 
 
 if __name__ == "__main__":
