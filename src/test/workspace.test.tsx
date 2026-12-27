@@ -350,3 +350,95 @@ it("distinguishes an incomplete recap and applies privacy to currency text", asy
   await waitFor(() => expect(screen.queryByText("₹1,000.00", { selector: "strong" })).toBeNull());
   expect(screen.getAllByText("••••").length).toBeGreaterThan(3);
 });
+
+function twinReply(path: string) {
+  const q = new URL(path, "https://fixture.invalid").searchParams;
+  const starts = q.get("starts"),
+    ends = q.get("ends");
+  const point = {
+    net_worth: 82123,
+    liquidity: 50000,
+    assets: 85000,
+    debt: 2877,
+    liquid: 60000,
+    reserved: 10000,
+    income: 0,
+    spending: 0,
+    opening: 60000,
+    closing: 60000,
+    postings: 0,
+    cash_flow: 0,
+    scheduled: 0,
+  };
+  return {
+    owner: "owner",
+    known: "2026-03-01T12:00:00Z",
+    version: "twin/1.0",
+    currency: "INR",
+    scale: 2,
+    starts,
+    ends,
+    revision: 2,
+    history: [
+      { ...point, day: starts },
+      { ...point, day: ends },
+    ],
+    evidence: [],
+    scheduled: [],
+    positions: [],
+    period: { savings: 0, external: 0 },
+    indicators: {},
+    imports: [],
+    events: [],
+    corrections: [],
+    candidates: [],
+    changes: {},
+    quality: { missing: [], reasons: [], scope_confirmed: true, minimum_liquidity: 50000 },
+  };
+}
+
+it("shows verified wealth and daily evidence and locks edits in as-known mode", async () => {
+  f.request.mockImplementation(async (path: string) => twinReply(path));
+  start("Financial twin");
+  expect(await screen.findByText("₹821.23")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("History series"), { target: { value: "net_worth" } });
+  expect(screen.getAllByText("₹821.23")).toHaveLength(2);
+  fireEvent.change(screen.getByLabelText(/As known/), { target: { value: "2025-12-01T09:00" } });
+  await screen.findByText(/As known .*UTC/);
+  expect(screen.queryByText("Add record")).toBeNull();
+  expect(f.request.mock.calls.at(-1)?.[0]).toContain("known=");
+});
+
+it("suppresses the twin before any financial query when amounts are private", async () => {
+  f.prefs.mockResolvedValue({ data: { dashboard: { ...defaults, hidden: true } } });
+  start("Financial twin");
+  await screen.findByText(/Amounts are hidden/);
+  expect(f.request).not.toHaveBeenCalled();
+});
+
+it("rejects a cross-owner financial state", async () => {
+  f.request.mockImplementation(async (path: string) => ({ ...twinReply(path), owner: "foreign" }));
+  start("Financial twin");
+  await screen.findByText(/did not reconcile/);
+  expect(screen.queryByText("₹821.23")).toBeNull();
+});
+
+it("rejects a balance that cannot be reconstructed", async () => {
+  f.request.mockImplementation(async (path: string) => {
+    const s = twinReply(path);
+    s.history[0]!.liquidity++;
+    return s;
+  });
+  start("Financial twin");
+  await screen.findByText(/did not reconcile/);
+});
+
+it("can recover from an unavailable twin", async () => {
+  f.request
+    .mockRejectedValueOnce(new Error("Offline"))
+    .mockImplementation(async (path: string) => twinReply(path));
+  start("Financial twin");
+  await screen.findByText("Offline");
+  fireEvent.click(screen.getByText("Retry"));
+  await screen.findByText("₹821.23");
+});

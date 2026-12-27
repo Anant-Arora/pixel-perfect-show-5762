@@ -61,3 +61,22 @@ Legacy POST /upload accepts CSV through the same publication path with an implic
 - Transaction lists accept exact merchant and kind filters alongside q. GET /v1/accounts/A/transactions/T/history returns revision and paged previous and replacement classifications, newest first. The API omits matching hashes from history.
 - Account reports also include merchant_details with purchase count, category totals and monthly gross totals plus category_months for monthly gross purchases by category. These groups use the same gross exclusions as P03.
 - Dashboard preferences are saved through the authenticated profile client. Apply the P04 migration first. See [ADR 0004](adr/0004-dashboard.md).
+
+## P05 · Twin API
+
+GET /v1/twin/state?currency=INR&starts=2026-01-01&ends=2026-01-31 returns a single owner and currency envelope. Both dates default to the ending day, which defaults to UTC today. Supply known as an ISO timestamp with timezone to select the historical information cutoff. Omit it for current corrections. For exact replay, reuse the returned known value. Use /history, /compare, /register, /quality, /indicators or /timeline under /v1/twin for the same contract.
+
+The response includes version, owner revision, ledger_revisions, known, positions, dated events, daily history, changes, selected period flows, indicators, quality, evidence, corrections, imports, candidate recurrences and confirmed schedules. A quality reason or null value must remain visible. Dates are account-local posting dates. Bound requests to 366 days and 50,000 selected postings per currency. The API returns 413 for a larger posting set. Split the period without double-counting boundary days.
+
+POST /v1/twin/events accepts one revision-checked event. Use the owner revision from a fresh state, a stable entity UUID per holding and a fresh request UUID per intended change. Repeat the identical request for retries. For a valuation correction use the same entity and effective date with a new request ID. A 409 requires reviewing the latest state and identity. Example for a first manual asset on a new empty owner:
+
+```json
+{"request_id":"00000000-0000-4000-8000-000000000001","entity":"00000000-0000-4000-8000-000000000002","revision":0,"effective":"2026-01-01","kind":"asset","data":{"currency":"INR","label":"Term deposit","class_name":"fixed deposit","minor":2500000}}
+```
+
+- Kinds asset and debt use dated levels, never signed changes. Unknown valuations use null. Send archived true inside data for removal from scope.
+- For account, use the ledger UUID for entity and account_id. Set class_name to current, savings or cash. The minor value is a local opening balance. Create accounts using P03.
+- For reserve, choose reserved funds or emergency fund. For commitment, specify a positive amount, due day, cadence and optional until. Choose essential, discretionary or debt service. Schedules are distinct from detected candidates.
+- For scope, use register complete after explicitly verifying all holdings and obligations. Reuse the entity for withdrawal. Distinct names and stable IDs are required. Different names for the same real-world asset still require owner review.
+
+See [ADR 0005](adr/0005-twin.md), [equations](MATHEMATICAL_MODEL.md) and the typed input catalogue in backend/app/twin/model.py. P06 and P07 should consume the versioned evidence and maintain their own outputs.

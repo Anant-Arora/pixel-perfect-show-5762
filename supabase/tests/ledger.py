@@ -97,6 +97,18 @@ def exercise(db):
         )
         base = "/v1/accounts/" + a["id"]
         blob = b"date,amount,merchant,ref\n2026-01-02,-1.01,Uber,A\n2026-01-02,-1.01,Uber,B\n2026-01-02,-1.01,Uber,A\n2026-01-03,-2,Shop,\n2026-01-03,-2,Shop,\n"
+
+        def twin(**overrides):
+            return get(
+                "/v1/twin/state",
+                params=dict(
+                    {"currency": "INR", "starts": "2026-01-01", "ends": "2026-01-31"},
+                    **overrides,
+                ),
+            )
+
+        before = twin()
+        assert before["history"][-1]["closing"] == 10000
         i = preview(blob)
         assert count() == 0 and [r["status"] for r in i["rows"]] == [
             "ready",
@@ -136,6 +148,9 @@ def exercise(db):
         params = dict(starts="2026-01-01", ends="2026-01-31")
         facts = get(base + "/summary", params=params)
         assert facts["closing"] == 10398 and facts["totals"]["gross"] == 602
+        prior = twin()
+        assert prior["history"][-1]["closing"] == facts["closing"]
+        assert twin(known=before["known"]) == before
         row = get(base + "/transactions", params={"q": "uber"})["items"][0]
         edit = dict(
             revision=2,
@@ -177,7 +192,71 @@ def exercise(db):
             get(base + "/transactions", params={"q": "Taxi"})["items"][0]["minor"]
             == 950
         )
+        assert twin(known=prior["known"]) == prior
+        assert twin()["corrections"]
+
+        def event(label, kind, cls, minor, revision, **other):
+            return dict(
+                entity=str(uuid4()),
+                request_id=str(uuid4()),
+                effective="2026-01-02",
+                revision=revision,
+                kind=kind,
+                data=dict(
+                    currency="INR", class_name=cls, label=label, minor=minor, **other
+                ),
+            )
+
+        write = "/v1/twin/events"
+        with patch(
+            "app.api.twin.get_supabase_service_client",
+            return_value=rest(A, "service_role"),
+        ):
+            initial = twin()
+            asset = event("Index", "asset", "mutual fund", 7000, initial["revision"])
+            saved = post(write, json=asset)
+            assert saved == post(write, json=asset)
+            post(
+                write,
+                json=event("Index", "asset", "mutual fund", 10, saved["id"]),
+                status=409,
+            )
+            loan = event("Fees", "debt", "education loan", 5000, saved["id"])
+            post(write, json=loan)
+            snapshot = twin()
+            post(
+                write,
+                json=event(
+                    "Inventory",
+                    "scope",
+                    "register complete",
+                    None,
+                    snapshot["revision"],
+                ),
+            )
+            x = twin()
+            assert x["history"][-1]["net_worth"] == 11448
+            assert twin(known=initial["known"]) == initial
+            with ThreadPoolExecutor(2) as pool:
+                responses = list(
+                    pool.map(
+                        lambda n: client.post(
+                            write,
+                            json=dict(
+                                loan,
+                                request_id=str(uuid4()),
+                                revision=x["revision"],
+                                data=dict(loan["data"], minor=n),
+                            ),
+                        ),
+                        [4000, 3000],
+                    )
+                )
+            assert sorted(r.status_code for r in responses) == [200, 409]
+            assert twin(known=x["known"]) == x
+            assert twin()["history"][-1]["net_worth"] in (12448, 13448)
         exported = get("/privacy/export")
+        assert len(exported["twin_events"]) >= 4 and exported["twin_days"]
         assert (
             len(exported["ledger_corrections"]) == 1
             and len(exported["transactions"]) == 6
@@ -218,6 +297,8 @@ def exercise(db):
         )
         login(B)
         assert get("/v1/accounts") == []
+        assert not twin()["events"] and not twin()["evidence"]
+        assert not get("/privacy/export")["twin_events"]
         get(base + "/transactions", status=404)
         get(base + "/imports/" + i["id"], status=404)
         publish(i, status=404)
@@ -229,6 +310,7 @@ def exercise(db):
             dict(scope="financial", allowed=False, version="2026-12-26"),
         ).execute()
         publish(i, status=403)
+        get("/v1/twin/state", params={"currency": "INR"}, status=403)
         assert rest(A, "service_role").rpc(
             "ledger_write",
             dict(
@@ -241,20 +323,13 @@ def exercise(db):
             "record_consent",
             dict(scope="financial", allowed=True, version="2026-12-26"),
         ).execute()
-        legacy = post(
-            "/upload",
-            files={
-                "file": (
-                    "test.csv",
-                    Path("backend/tests/sample_data/messy_test.csv").read_bytes(),
-                )
-            },
-        )
-        assert legacy["rows_found"] == 38 and legacy["rows_accepted"] == 32, legacy
         for n in (1000, 10000, 10001):
             data = (
                 "date,amount,merchant,ref\n"
-                + "".join(f"2026-02-03,-0.11,Amazon,{n}-{j}\n" for j in range(n))
+                + "".join(
+                    f"2026-02-{1 if n == 1000 else 3:02},-0.11,Amazon,{n}-{j}\n"
+                    for j in range(n)
+                )
             ).encode()
             start = time.perf_counter()
             if n > 10000:
@@ -263,9 +338,23 @@ def exercise(db):
             p = preview(data)
             middle = time.perf_counter()
             assert publish(p)["rows_accepted"] == n
-            print(
-                f"{n}: preview {middle - start:.3f}s publish {time.perf_counter() - middle:.3f}s"
+            closed = time.perf_counter()
+            period_args = dict(
+                starts="2026-02-01" if n == 1000 else "2026-02-03", ends="2026-02-28"
             )
+            report = twin(**period_args)
+            assert report["period"]["gross"] == (11000 if n == 1000 else 110000)
+            measured = time.perf_counter()
+            historical = twin(known=report["known"], **period_args)
+            assert historical == report
+            old = time.perf_counter()
+            tail = twin(starts="2026-02-04", ends="2026-02-04")
+            target = next(p for p in tail["positions"] if p["entity"] == a["id"])
+            assert target["minor"] == 9448 - (11000 if n == 1000 else 121000)
+            print(
+                f"Twin {report['period']['count']}: full {measured - closed:.3f}s historical {old - measured:.3f}s prefix {time.perf_counter() - old:.3f}s"
+            )
+            print(f"{n}: preview {middle - start:.3f}s publish {closed - middle:.3f}s")
         assert (
             len(
                 get(base + "/transactions", params=dict(offset=1001, limit=100))[
@@ -280,8 +369,46 @@ def exercise(db):
             ]["gross"]
             == 121000
         )
+        started = time.perf_counter()
+        assert twin(starts="2026-02-01", ends="2026-02-28")["period"]["gross"] == 121000
+        print(f"Twin 11000: full {time.perf_counter() - started:.3f}s")
+        # A backdated posting must invalidate current closes but preserve the prior vintage.
+        old_tail = twin(starts="2026-02-04", ends="2026-02-04")
+        started = time.perf_counter()
+        post(
+            base + "/transactions",
+            json=dict(manual, key="backdated-test", date="2026-02-02", amount="1.21"),
+        )
+        inserted = time.perf_counter()
+        new_tail = twin(starts="2026-02-04", ends="2026-02-04")
+        print(
+            f"Twin 11001: backdated write {inserted - started:.3f}s updated close {time.perf_counter() - inserted:.3f}s"
+        )
+        assert new_tail["revision"] > old_tail["revision"]
+        assert (
+            next(p for p in new_tail["positions"] if p["entity"] == a["id"])["minor"]
+            == 9448 - 121000 - 121
+        )
+        assert (
+            twin(starts="2026-02-04", ends="2026-02-04", known=old_tail["known"])
+            == old_tail
+        )
+        assert twin(currency="USD")["period"]["income"] == 950
+        assert not twin(currency="JPY")["positions"]
+        legacy = post(
+            "/upload",
+            files={
+                "file": (
+                    "test.csv",
+                    Path("backend/tests/sample_data/messy_test.csv").read_bytes(),
+                )
+            },
+        )
+        assert legacy["rows_found"] == 38 and legacy["rows_accepted"] == 32, legacy
         db.execute("delete from auth.users where id=%s", (A,))
         for table in (
+            "twin_events",
+            "twin_days",
             "ledger_accounts",
             "ledger_imports",
             "ledger_corrections",
@@ -293,7 +420,7 @@ def exercise(db):
             assert not db.execute(
                 f"select from {table} where user_id=%s", (A,)
             ).fetchone()
-        print("P03 integration passed")
+        print("P03 and P05 integration passed")
 
 
 if __name__ == "__main__":

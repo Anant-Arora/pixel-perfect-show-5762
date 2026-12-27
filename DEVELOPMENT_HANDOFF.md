@@ -1,5 +1,30 @@
 # Development handoff
 
+## P05 · Financial twin · 27 December 2026
+
+[PR #5](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/5) · Synthetic verification only. Apply the [P05 migration](supabase/migrations/202612270001_twin.sql) after P04 in isolated staging.
+
+1. P05 · Personal financial digital twin, wealth intelligence and temporal reconstruction.
+2. Personal Financial Digital Twin & Predictive Simulation conversation.
+3. Reproduce the owner's recorded financial position at a financial date and a separate information cutoff.
+4. Replay account balances, manual valuations, debts, reserves and scheduled obligations. Compare daily closes and inspect evidence in the responsive workspace.
+5. Created backend/app/twin/, backend/app/api/twin.py, backend/tests/test_twin.py, src/components/cashronicle/twin/, supabase/migrations/202612270001_twin.sql, ADR 0005 and the mathematical model.
+6. Updated API registration, export, security tests, shell, workspace tests, PostgreSQL suite, migration and API guides, README, status, changelog and handoff.
+7. Additive twin_events and twin_days, owner keys, RLS, baseline backfill, transaction triggers, revision lock and two RPCs. No hosted database changes.
+8. GET /v1/twin/state with dated aliases and POST /v1/twin/events. Same envelope for dashboard, history, indicators, comparison, register and quality.
+9. No new application or CI package. Local browser verification used temporary Chromium and Playwright.
+10. Local npm run check passed. 32 frontend tests, 105 backend tests, web line coverage 17.90%, backend statement coverage 78%, twin engine 95%. TypeScript, lint, production build and seeds 7, 42 and 91 passed. PostgreSQL 19 and PostgREST passed isolation, retries, concurrent writes, historical rollback of classifications, currency separation, late postings, export and erasure. Chromium widths 360, 390, 768, 1024 and 1440 had no document overflow. A mobile-width add and privacy toggle passed with synthetic authentication, preference doubles and intercepted transport to FastAPI and PostgreSQL.
+11. Current financial consent and owner session required. Known-at views are read-only in the UI. Manual entries are never sent to a model.
+12. ADR 0005 records checkpoint replay, observation semantics and explicit inventory confirmation. Monetary state uses integer minor units.
+13. Historical information starts at migration for legacy accounts. Unknown anchors, coverage gaps, unpriced assets and estimated recurrence need review. No FX, live prices, probabilistic forecast or mobile binary. Bound of 366 days and 50,000 selected postings. No production or hosted Auth tests.
+14. Rehearse migration and recovery, verify hosted permissions, valuation workflows, page accessibility and concurrent load. Confirm real-world identity mapping for differently named duplicate holdings.
+15. P02 identity and consent, P03 ledger revisions and P04 dashboard controls.
+16. feature/p05-personal-financial-digital-twin from fe7c5c3 · [PR #5](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/5).
+17. API guide, equations, ADR, migration guide and release records updated. Master Control records maintained separately.
+18. P06 · Forecasting and confidence. Pin the information cutoff in each backtest and measure calibration before surfacing probabilities.
+
+Local synthetic single-run timings in seconds with the application and disposable database on the same host. At 1,000 postings, the first requested range took 0.096, a pinned replay 0.078 and a later one-day checkpoint read 0.027. At 10,000 the corresponding times were 0.773, 0.689 and 0.026. The 11,000-row combined period took 0.596. The next backdated write took 0.070 and its updated one-day close took 0.024. Existing connections and database buffers were warm. These are not throughput or latency guarantees.
+
 ## P04 · Responsive financial workspace · 26 December 2026
 
 [PR #4](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/4) · Synthetic verification only. No hosted database or production deployment.
