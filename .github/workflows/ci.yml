@@ -35,6 +35,7 @@ jobs:
       - run: npm run test:all
       - run: npm run build
       - run: npm run benchmark
+      - run: python backend/verify_forecast.py
       - name: Store coverage summaries
         uses: actions/upload-artifact@v6
         with:

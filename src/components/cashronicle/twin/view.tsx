@@ -1,3 +1,4 @@
+import { ForecastPanel } from "../forecast/view";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight, Landmark, Plus, History, ShieldCheck } from "lucide-react";
@@ -293,6 +294,25 @@ function Report({
       )}
       <div className="tw-grid">
         <Timeline s={s} fmt={fmt} />
+        {!locked &&
+          s.positions
+            .filter((v) => v.kind === "account")
+            .map((v) => (
+              <div key={v.entity}>
+                <h3>{v.label}</h3>
+                <ForecastPanel
+                  owner={s.owner}
+                  account={v.entity}
+                  revision={s.ledger_revisions[v.entity]!}
+                  twin={s.revision}
+                  currency={s.currency}
+                  end={s.ends}
+                  budget={p.budgets[v.entity]}
+                  fmt={fmt}
+                  hidden={p.hidden}
+                />
+              </div>
+            ))}
         <Card title="Wealth register" action={<Landmark size={19} />}>
           {!locked &&
             retired.map((e) => (

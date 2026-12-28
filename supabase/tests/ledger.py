@@ -107,6 +107,10 @@ def exercise(db):
                 ),
             )
 
+        forecast_path = base + "/forecast"
+        forecast_input = dict(end="2026-01-31", horizon=7)
+        first = post(forecast_path, json=forecast_input)
+        assert first["status"] == "insufficient" and first["owner"] == A
         before = twin()
         assert before["history"][-1]["closing"] == 10000
         i = preview(blob)
@@ -150,6 +154,7 @@ def exercise(db):
         assert facts["closing"] == 10398 and facts["totals"]["gross"] == 602
         prior = twin()
         assert prior["history"][-1]["closing"] == facts["closing"]
+        post(forecast_path, json=dict(forecast_input, revision=first["ledger_revision"]), status=409)
         assert twin(known=before["known"]) == before
         row = get(base + "/transactions", params={"q": "uber"})["items"][0]
         edit = dict(
@@ -299,6 +304,7 @@ def exercise(db):
         assert get("/v1/accounts") == []
         assert not twin()["events"] and not twin()["evidence"]
         assert not get("/privacy/export")["twin_events"]
+        post(forecast_path, json=forecast_input, status=404)
         get(base + "/transactions", status=404)
         get(base + "/imports/" + i["id"], status=404)
         publish(i, status=404)
@@ -310,6 +316,7 @@ def exercise(db):
             dict(scope="financial", allowed=False, version="2026-12-26"),
         ).execute()
         publish(i, status=403)
+        post(forecast_path, json=forecast_input, status=403)
         get("/v1/twin/state", params={"currency": "INR"}, status=403)
         assert rest(A, "service_role").rpc(
             "ledger_write",

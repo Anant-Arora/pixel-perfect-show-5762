@@ -114,7 +114,7 @@ def predict(state, aid, h, budget, single):
         r.reasons.append("Review statement discrepancies first.")
         return r
     drift = x["trend"] / max(1, x["spend_60_sd"])
-    if abs(drift) > 1.5:
+    if abs(drift) > 1.5 and abs(x["trend"]) > 0.25 * max(1, abs(x["spend_60_mean"])):
         r.status = "unreliable"
         r.reasons.append("Recent spending shifted sharply. Wait for more history.")
         return r

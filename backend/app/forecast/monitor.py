@@ -9,7 +9,7 @@ from dataclasses import dataclass
 class Limits:
     minimum: int = 30
     missing: float = 0.10
-    drift: float = 2.0
+    drift: float = 1.5
     coverage: float = 0.75
     fallback: float = 0.25
     latency_ms: int = 500

@@ -1,3 +1,4 @@
+import { ForecastPanel } from "../forecast/view";
 import { useAction } from "./use-action";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -470,6 +471,23 @@ export function Dashboard({
         </p>
       )}
       <Metrics s={s} />
+      {home && (
+        <ForecastPanel
+          owner={s.key[1]!}
+          account={s.a.id}
+          currency={s.a.currency}
+          revision={s.a.revision}
+          end={
+            [
+              r.ends,
+              day(new Intl.DateTimeFormat("sv-SE", { timeZone: s.a.zone }).format(new Date()), -1),
+            ].sort()[0]!
+          }
+          budget={p.budgets[s.a.id]}
+          fmt={fmt}
+          hidden={p.hidden}
+        />
+      )}
       <div className="tiles">
         {home ? (
           p.order
