@@ -82,7 +82,19 @@ def schedule(s, p, b):
             for g in goals
             if d <= g.deadline and occurs(first, d, g.frequency)
         ]
-        rows.append((d, income, expense, change, extra, dues.get(d, 0), timing, due))
+        rows.append(
+            (
+                d,
+                income,
+                expense,
+                change,
+                extra,
+                dues.get(d, 0),
+                timing,
+                due,
+                b.expense_bps,
+            )
+        )
     return goals, rows
 
 
@@ -109,11 +121,15 @@ def project(s, p, prepared, name, path=None):
                 Explanation(day=d, reason=reason, amount=x, goal=g.name if g else None)
             )
 
-    for i, (d, income, expense, change, extra, bill, timing, due) in enumerate(rows):
+    for i, (d, income, expense, change, extra, bill, timing, due, rate) in enumerate(
+        rows
+    ):
         if i == 0 or d.day == 1:
             room = a.surplus
         if path is not None:
             income, expense = path[i]
+        if expense > 0 and rate:
+            extra += ((expense * abs(rate) + 5000) // 10000) * (1 if rate > 0 else -1)
         if timing:
             if timing > 0:
                 later[i + timing] = income
@@ -165,7 +181,7 @@ def project(s, p, prepared, name, path=None):
     progress = []
     for g in goals:
         gap = g.target - g.funded
-        slots = sum(any(v.id == g.id for v, _ in r[-1]) for r in rows)
+        slots = sum(any(v.id == g.id for v, _ in r[-2]) for r in rows)
         beyond = g.deadline > rows[-1][0]
         if beyond:
             start = s.day + DAY

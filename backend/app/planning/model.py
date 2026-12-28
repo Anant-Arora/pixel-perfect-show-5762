@@ -78,6 +78,7 @@ class Event(Record):
 
 
 class Branch(Record):
+    expense_bps: int = Field(0, ge=-10000, le=10000, strict=True)
     name: Name
     events: tuple[Event, ...] = Field(default=(), max_length=16)
 

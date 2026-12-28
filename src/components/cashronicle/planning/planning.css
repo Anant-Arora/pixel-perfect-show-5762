@@ -1,0 +1,126 @@
+.decisions {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  margin-block: 16px;
+  min-width: 0;
+}
+.decisions :is(fieldset, figure) {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.decisions h3 {
+  font-size: 1.15rem;
+  font-weight: 650;
+  margin: 22px 0 6px;
+}
+.decisions h4,
+.decisions summary {
+  font-weight: 650;
+  margin: 8px 0;
+}
+.decisions summary {
+  cursor: pointer;
+}
+.decisions p {
+  font-size: 0.89rem;
+  margin: 10px 0;
+  opacity: 0.84;
+}
+.decisions article,
+.decisions figure {
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  margin: 12px 0;
+  min-width: 0;
+  background: color-mix(in srgb, var(--teal) 3%, transparent);
+}
+.decision-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.decision-fields,
+.decision-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 12px;
+  align-items: end;
+  margin: 12px 0;
+}
+.decision-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  align-items: stretch;
+}
+.decisions label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  font-size: 0.86rem;
+}
+.decisions :is(input, select, button) {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  min-height: 42px;
+  min-width: 0;
+  padding: 8px 11px;
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+}
+.decisions :is(input, select, progress, svg) {
+  width: 100%;
+  display: block;
+  accent-color: var(--teal);
+}
+.decisions option {
+  background: Canvas;
+  color: CanvasText;
+}
+.decisions button {
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin: 3px;
+}
+.decisions button:is(:hover, [aria-pressed="true"], .primary-plan) {
+  background: #57debf;
+  color: #0b322b;
+}
+.decisions button:disabled {
+  opacity: 0.5;
+}
+.decisions dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+  padding: 6px 0;
+  font-size: 0.86rem;
+}
+.decisions dd {
+  margin: 0;
+  font-weight: 600;
+}
+.decisions progress {
+  height: 10px;
+  margin: 10px 0;
+}
+.decisions .decision-results svg {
+  width: 100%;
+  height: 155px;
+}
+.decisions figure output {
+  display: block;
+  text-align: center;
+}
+.decisions details {
+  max-height: 340px;
+  overflow: auto;
+}

@@ -6,7 +6,7 @@ from typing import Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 from fastapi import APIRouter, HTTPException
-from pydantic import Field
+
 from app.api.forecast import read
 from app.api.ledger import Owner
 from app.api.privacy import require
@@ -147,8 +147,10 @@ def snapshot(ctx, p):
                 d = s.ends + timedelta(days=i)
                 if due(v, d):
                     dues.append((d, v.label, v.minor))
-            if len(dues) > 2048 or sum(x[2] for x in dues) > 10**15:
+            if len(dues) > 2048:
                 raise HTTPException(422, "Reduce commitment load or horizon.")
+    if sum(x[2] for x in dues) > 10**15 or last.reserved > 10**15:
+        raise HTTPException(422, "Outside supported range.")
     history = ()
     model = None
     if p.samples:

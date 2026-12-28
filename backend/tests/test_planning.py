@@ -149,3 +149,39 @@ def test_invalid():
         plan(samples=513)
     with pytest.raises(ValueError):
         plan(event("purchase", 1.2))
+
+
+def test_expense_sensitivity():
+    p = Plan(
+        horizon=29,
+        assumptions=dict(essential=2900),
+        alternatives=[
+            dict(name="Adverse", expense_bps=1500),
+            dict(name="Reduced", expense_bps=-1500),
+        ],
+    )
+    a, b, c = compare(S.model_copy(update=dict(day=D("2024-01-31"))), p)
+    assert (a.spending, b.spending, c.spending) == (2900, 3335, 2465)
+
+
+@pytest.mark.parametrize("h", [7, 30])
+def test_live_p06_adapter(h):
+    from app.api.planning import snapshot
+    from .test_forecast import fixture, A
+    from fastapi import HTTPException
+
+    p = plan(horizon=h, samples=128)
+
+    def load(s):
+        return snapshot(
+            (dict(id=A, zone="UTC"), s, True, dict(data=dict(generation=0, goals={}))),
+            p,
+        )
+
+    s = load(fixture(scheduled=True))
+    assert len(s.history) == 180 and s.dues and s.model
+    a, b = compare(s, p)
+    assert a.risk == b.risk and a.risk.blocks == 181 - h
+    for invalid in (fixture(hole=True), fixture(opening=None)):
+        with pytest.raises(HTTPException):
+            load(invalid)

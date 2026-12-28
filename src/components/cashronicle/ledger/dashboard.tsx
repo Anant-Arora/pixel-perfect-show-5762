@@ -1,3 +1,4 @@
+import { Planner } from "../planning/view";
 import { ForecastPanel } from "../forecast/view";
 import { useAction } from "./use-action";
 import { useState } from "react";
@@ -471,6 +472,9 @@ export function Dashboard({
         </p>
       )}
       <Metrics s={s} />
+      {home && !p.hidden && (
+        <Planner owner={s.key[1]!} account={s.a.id} revision={s.a.revision} fmt={fmt} />
+      )}
       {home && (
         <ForecastPanel
           owner={s.key[1]!}
