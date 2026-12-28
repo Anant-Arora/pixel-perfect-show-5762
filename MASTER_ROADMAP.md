@@ -1,5 +1,12 @@
 # Master development roadmap
 
+## P07 · Decision simulation · 28 December 2026
+
+[PR #7](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/7) builds on P06 main 1ff5798. Synthetic checks cover goal allocation, stress tests, opportunity costs and frozen replay. [Methods and results](docs/SIMULATION_ENGINE.md) · [Examples](docs/SCENARIO_LIBRARY.md) · [Architecture](docs/adr/0007-planning.md).
+
+The local pipeline passed with 146 backend and 37 frontend tests, 78% backend statement coverage and a production build. Hosted database rollout and individual calibration remain pending. Review P08 separately after integration. Earlier entries are historical.
+
+
 ## P06 · Financial forecasting · 28 December 2026
 
 [PR #6](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/6) · Synthetic evaluation only
@@ -127,10 +134,10 @@ Master Control verified PR #3, merge 661d28d and both CI jobs on main. 13 web an
 
 ## P07 · Goals and simulation
 
-**Pending** · Chats 03 + 02 · Dependencies — P05 for deterministic work, P06 for probability claims
+**Implemented · synthetic checks passed** · Chats 03 + 02 · Dependencies — P05 for deterministic work, P06 for probability claims
 
 - **Objective** — Compare plans without changing records.
-- **Current implementation** — Profile goal and purchase prompt only.
+- **Current implementation** — Account planner with dated events, saved comparisons, constrained goals and P06 joint blocks.
 - **Proposed improvements and technical requirements** — Isolated scenario state, explicit assumptions, reproducible seeded runs.
 - **Implementation steps** — Implement target schedules, branch purchases, compare opportunity costs and stress income loss.
 - **Testing requirements** — Zero-change, impossible target, month-end, shock and repeated-seed scenarios.

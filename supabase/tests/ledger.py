@@ -48,7 +48,9 @@ def exercise(db):
     login(A)
 
     def call(method, path, status=200, **kwargs):
-        response = client.request(method, path, **kwargs)
+        # Model the planning UI as a distinct test device under the same production rate limit.
+        device = studio if "/planning" in path else client
+        response = device.request(method, path, **kwargs)
         assert response.status_code == status, (
             path,
             response.status_code,
@@ -81,6 +83,11 @@ def exercise(db):
 
     with (
         TestClient(app) as client,
+        TestClient(app, client=("127.0.0.2", 50001)) as studio,
+        patch(
+            "app.api.planning.get_supabase_service_client",
+            return_value=rest(A, "service_role"),
+        ),
         patch(
             "app.ledger.service.get_supabase_service_client",
             return_value=rest(A, "service_role"),
@@ -97,6 +104,59 @@ def exercise(db):
             ),
         )
         base = "/v1/accounts/" + a["id"]
+        planning = base + "/planning"
+        workspace = get(planning)
+        assert workspace["opening"] == 10000
+        stamp = {k: workspace[k] for k in ("day", "revision", "twin")}
+        tomorrow = date.fromisoformat(stamp["day"]) + timedelta(days=1)
+        goal = dict(
+            id=str(uuid4()),
+            name="Tuition",
+            target=15000,
+            funded=8000,
+            deadline=str(tomorrow),
+        )
+        cmd = dict(stamp, action="goal", goal=goal, id=goal["id"], request=str(uuid4()))
+
+        def put(body, status=200):
+            return call("PUT", planning, status=status, json=body)
+
+        assert put(cmd) == put(cmd)
+        put(dict(cmd, request=str(uuid4())), 409)
+        stamp["revision"] = 1
+        put(
+            dict(cmd, **stamp, goal=dict(goal, protected=3000), request=str(uuid4())),
+            422,
+        )
+        other = dict(goal, id=str(uuid4()), name="Travel")
+        put(dict(cmd, **stamp, goal=other, id=other["id"], request=str(uuid4())), 422)
+        plan = dict(
+            alternatives=[
+                dict(
+                    name="Equipment",
+                    events=[dict(kind="purchase", start=str(tomorrow), amount=3000)],
+                )
+            ]
+        )
+        run = post(planning + "/compare", json=dict(stamp, plan=plan))
+        assert run["results"][1]["minimum"] == -1000
+        post(
+            planning + "/compare",
+            json=dict(stamp, plan=dict(plan, samples=10)),
+            status=422,
+        )
+        sid = str(uuid4())
+        save = dict(
+            stamp, action="save", request=str(uuid4()), id=sid, name="First", plan=plan
+        )
+        assert not put(save)["saved"][0]["stale"]
+        saved = planning + "/saved/" + sid
+        assert get(saved)["results"] == run["results"] and count() == 0
+        assert get("/privacy/export")["account_plans"]
+        assert not rest(B).table("account_plans").select("*").execute().data
+        login(B)
+        get(saved, status=404)
+        login(A)
         blob = b"date,amount,merchant,ref\n2026-01-02,-1.01,Uber,A\n2026-01-02,-1.01,Uber,B\n2026-01-02,-1.01,Uber,A\n2026-01-03,-2,Shop,\n2026-01-03,-2,Shop,\n"
 
         def twin(**overrides):
@@ -153,9 +213,37 @@ def exercise(db):
         params = dict(starts="2026-01-01", ends="2026-01-31")
         facts = get(base + "/summary", params=params)
         assert facts["closing"] == 10398 and facts["totals"]["gross"] == 602
+        assert get(saved)["stale"] and get(saved)["results"] == run["results"]
+        changed = get(planning)
+        rename = dict(
+            action="rename",
+            request=str(uuid4()),
+            revision=2,
+            twin=changed["twin"],
+            day=changed["day"],
+            id=sid,
+            name="Updated",
+        )
+
+        def compete(_):
+            return client.put(
+                planning, json=dict(rename, request=str(uuid4()))
+            ).status_code
+
+        with ThreadPoolExecutor(2) as pool:
+            assert sorted(pool.map(compete, range(2))) == [200, 409]
+        assert get(planning)["saved"][0]["name"] == "Updated"
+        assert not put(dict(rename, action="delete", request=str(uuid4()), revision=3))[
+            "saved"
+        ]
+        get(saved, status=404)
         prior = twin()
         assert prior["history"][-1]["closing"] == facts["closing"]
-        post(forecast_path, json=dict(forecast_input, revision=first["ledger_revision"]), status=409)
+        post(
+            forecast_path,
+            json=dict(forecast_input, revision=first["ledger_revision"]),
+            status=409,
+        )
         assert twin(known=before["known"]) == before
         row = get(base + "/transactions", params={"q": "uber"})["items"][0]
         edit = dict(
@@ -316,6 +404,8 @@ def exercise(db):
             "record_consent",
             dict(scope="financial", allowed=False, version="2026-12-26"),
         ).execute()
+        get(planning, status=403)
+        put(cmd, 403)
         publish(i, status=403)
         post(forecast_path, json=forecast_input, status=403)
         get("/v1/twin/state", params={"currency": "INR"}, status=403)
@@ -417,6 +507,7 @@ def exercise(db):
         for table in (
             "twin_events",
             "twin_days",
+            "account_plans",
             "ledger_accounts",
             "ledger_imports",
             "ledger_corrections",
@@ -429,23 +520,45 @@ def exercise(db):
                 f"select from {table} where user_id=%s", (A,)
             ).fetchone()
         login(B)
-        bank = post("/v1/accounts",json=dict(label="History",zone="Asia/Kolkata",currency="INR",
-                    opening_day="2025-01-01",opening_minor=800000))
+        bank = post(
+            "/v1/accounts",
+            json=dict(
+                label="History",
+                zone="Asia/Kolkata",
+                currency="INR",
+                opening_day="2025-01-01",
+                opening_minor=800000,
+            ),
+        )
         base = "/v1/accounts/" + bank["id"]
-        start = date(2025,1,1)
+        start = date(2025, 1, 1)
         csv = "date,amount,merchant,ref\n" + "".join(
-            f"{start+timedelta(days=j)},-200,Groceries,T{j}\n" for j in range(180))
-        csv += "".join(f"{start+timedelta(days=j)},30000,Salary,S{j}\n" for j in range(0,180,30))
-        publish(preview(csv.encode(),data={"options": '{"starts":"2025-01-01","ends":"2025-06-29"}'}))
-        for horizon in (7,30):
-            body = dict(end="2025-06-29",horizon=horizon,budget=700000)
-            r=post(base+"/forecast",json=body)
-            assert r["owner"]==B and r["days"]==180 and r["samples"]==181-horizon, r["reasons"]
-            assert r["expected"]["spend"]==20000*horizon
-            assert r["bands"]["balance"]["median"]-r["bands"]["net"]["median"]==15200000
-            assert r["risks"]["budget"]==0
-            post(base+"/forecast/history",json=body,status=404)
-        print("P03, P05 and P06 integration passed")
+            f"{start + timedelta(days=j)},-200,Groceries,T{j}\n" for j in range(180)
+        )
+        csv += "".join(
+            f"{start + timedelta(days=j)},30000,Salary,S{j}\n"
+            for j in range(0, 180, 30)
+        )
+        publish(
+            preview(
+                csv.encode(),
+                data={"options": '{"starts":"2025-01-01","ends":"2025-06-29"}'},
+            )
+        )
+        for horizon in (7, 30):
+            body = dict(end="2025-06-29", horizon=horizon, budget=700000)
+            r = post(base + "/forecast", json=body)
+            assert (
+                r["owner"] == B and r["days"] == 180 and r["samples"] == 181 - horizon
+            ), r["reasons"]
+            assert r["expected"]["spend"] == 20000 * horizon
+            assert (
+                r["bands"]["balance"]["median"] - r["bands"]["net"]["median"]
+                == 15200000
+            )
+            assert r["risks"]["budget"] == 0
+            post(base + "/forecast/history", json=body, status=404)
+        print("P03, P05, P06 and P07 integration passed")
 
 
 if __name__ == "__main__":

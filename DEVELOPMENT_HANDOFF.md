@@ -1,5 +1,31 @@
 # Development handoff
 
+## P07 · Decision simulation · 28 December 2026
+
+[PR #7](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/7) builds on P06 main 1ff5798. Synthetic checks cover goal allocation, stress tests, opportunity costs and frozen replay. [Methods and results](docs/SIMULATION_ENGINE.md) · [Examples](docs/SCENARIO_LIBRARY.md) · [Architecture](docs/adr/0007-planning.md).
+
+The local pipeline passed with 146 backend and 37 frontend tests, 78% backend statement coverage and a production build. Hosted database rollout and individual calibration remain pending. Review P08 separately after integration. Earlier entries are historical.
+
+1. P07 financial decisions and goals.
+2. Financial Digital Twin and Predictive Simulation.
+3. Compare choices while preserving actual balances.
+4. Constrained funding, daily scenarios, P06 sampling, saved versions and responsive controls.
+5. New planning domain, API, migration, benchmark, tests, UI, ADR, scenario library and simulation report.
+6. Updated router, export, dashboard and twin, security and isolation suites, benchmark script and project records.
+7. Additive account_plans and service-only plan_commit.
+8. Account planning workspace, compare, save and replay. See the ledger API.
+9. No new packages.
+10. Local checks above plus disposable PostgreSQL/PostgREST, P06 benchmark, anomaly seeds 7, 42 and 91, and Chromium at 360, 390, 768, 1024 and 1440 px with synthetic identity.
+11. Session and consent enforcement, owner RLS, export, cascade and revision checks.
+12. Integer cash and earmarks, daily priority policy, common historical blocks.
+13. No empirical long horizons, causal evidence, hosted verification or native release.
+14. Rehearse provider migration and verify real-session permission changes before release.
+15. P02 consent, P03 ledger, P04 shell, P05 twin, P06 observations.
+16. feature/p07-financial-decision-simulation and PR #7. GitHub records the final merge and workflow results.
+17. README, control documents, API, database, equations, validation, simulation, scenarios and ADR 0007.
+18. P08 requires separate authorization.
+
+
 ## P06 · Financial forecasting · 28 December 2026
 
 [PR #6](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/6) · Synthetic evaluation only

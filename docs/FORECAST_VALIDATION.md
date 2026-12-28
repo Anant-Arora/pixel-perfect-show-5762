@@ -22,3 +22,7 @@ For probability levels .025, .1, .5, .9 and .975, calibrate each point estimate 
 Pinball loss at q is max(qe, (q−1)e) for residual e. Average across all five levels and test origins. Report median MAE, RMSE and scaled absolute error using h times the mean historical absolute lag-seven difference when positive. Interval score equals width plus 2/alpha times the distance outside the interval. Resample entire held-out user histories together 1,000 times for paired loss differences. The bootstrap retains within-user dependence but cannot capture alternative generators.
 
 A target requires at least 300 scored origins, lower mean pinball than seasonal, 75–85% inclusive coverage at 80%, leakage and reconciliation tests, and documented limitations. The numeric eligibility flag alone never promotes a model. Recheck the selected serving code with forecast_benchmark.py. Keep exploratory category allocations, path event frequencies and daily bands separate from qualified target forecasts. Do not issue a personal confidence percentage. Real deployment needs independent prospectively collected evidence and privacy review.
+
+## P07 downstream checks
+
+P07 tests both P06 horizons, rejects missing anchors and unsupported histories, and checks paired differences on synthetic daily paths. The [simulation measurements](SIMULATION_ENGINE.md) concern conditional scenario stability and runtime. They do not change P06's frozen forecast scores. Prospective goal adherence, real-world coverage and intervention effects remain untested.

@@ -1,3 +1,4 @@
+import { Planner } from "../planning/view";
 import { ForecastPanel } from "../forecast/view";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -292,6 +293,16 @@ function Report({
           close={() => setEdit(undefined)}
         />
       )}
+      {!locked &&
+        !p.hidden &&
+        s.positions
+          .filter((v) => v.kind === "account")
+          .map((v) => (
+            <div key={v.entity}>
+              <h3>{v.label}</h3>
+              <Planner owner={s.owner} account={v.entity} revision={s.revision} fmt={fmt} />
+            </div>
+          ))}
       <div className="tw-grid">
         <Timeline s={s} fmt={fmt} />
         {!locked &&

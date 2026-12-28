@@ -18,7 +18,7 @@
     "backend": "cd backend && python -m uvicorn main:app --reload",
     "test:backend": "python -m pytest -q --cov=backend/app --cov-report=term --cov-report=xml",
     "test:all": "npm run coverage && npm run test:backend",
-    "benchmark": "python backend/verify_benchmark.py",
+    "benchmark": "python backend/verify_benchmark.py && python backend/planning_benchmark.py",
     "check": "npm ls --depth=0 && python -m pip check && npm run lint && npm run typecheck && npm run test:all && npm run build && npm run benchmark"
   },
   "overrides": {
