@@ -123,3 +123,27 @@ def patterns(s, merchants, values, scale):
         for k in ("Entertainment", "Shopping", "Food and dining", "Subscriptions")
     )
     return x
+
+
+def vector(hist):
+    drivers = features(hist)
+    x = [
+        drivers.get(k, -1)
+        for k in (
+            "days_since_income",
+            "income_gap",
+            "income_gap_sd",
+            "day",
+            "weekday",
+            "frequency",
+            "trend",
+            "weekend_pace",
+        )
+    ]
+    x.extend(
+        v
+        for k, v in drivers.items()
+        if k.startswith(("income_", "spend_", "net_"))
+        and k not in ("income_gap", "income_gap_sd")
+    )
+    return np.array(x)
