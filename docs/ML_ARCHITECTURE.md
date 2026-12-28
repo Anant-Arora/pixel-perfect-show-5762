@@ -1,0 +1,21 @@
+# P06 · Financial forecasting
+
+[Validation](FORECAST_VALIDATION.md) · [Evaluation](EVALUATION_REPORT.md) · [Data](DATASET_DOCUMENTATION.md) · [Models](MODEL_CARDS.md) · [Release](MODEL_REGISTRY.md) · [Runs](EXPERIMENT_TRACKER.md)
+
+The P05 event journal supersedes the old statement-only audit. A FastAPI request uses the signed-in database client and the existing financial consent check. The twin_read RPC selects one information vintage under RLS, restores prior classifications and restricts effective dates before Python isolates the chosen account. Its 50,000 posting cap applies to the whole currency scope. No external provider receives request features. No new database records, session-independent cache, exports or deletion jobs are needed.
+
+## Contract
+
+POST /v1/accounts/{account_id}/forecast with JSON like `{"end":"2026-06-25","horizon":7,"revision":2,"budget":3500000}`. Budget is optional, account-specific and in minor units. Pass twin_revision for the twin view. The end date is the last observation date. This endpoint uses the latest available information, including corrections. POST the same shape to the /history suffix for a reconstructed vintage as known just before local midnight at the end of that day. Omit contemporary revisions and budget when replaying. A later review of observed minus median uses today's classification only after inference and only with covered outcomes. It does not reconstruct previously served requests or older model versions.
+
+One typed response contains all targets, supporting statistics, revision, time, model, sufficiency, risk frequencies and daily scenario summaries. Owner and currency come from the authenticated session and account. Unknown accounts or unavailable vintages return 404, denied consent 403, stale revisions 409, excessive currency history 413 and invalid horizons 422. No batch training in this path. The web client scopes query keys by owner, account, revision, range and budget, discards inactive forecast entries and hides during refresh. Revalidate on open, focus and every minute. No subscription guarantees instantaneous changes across devices.
+
+## Semantics
+
+The daily panel has an income column and separate net expenditure categories. Only declared, reconciled windows count as observed. The last uncovered day truncates the suffix. Use 90–180 contiguous days, 24 postings, two positive income days and some expenditure. Score INR only. Missing balance history suppresses balances even if flow estimation is available. Multi-account views project each account separately. Currency-level reserves and commitments have no account allocation in P05, so suppress combined liquidity or decline ambiguous commitments. Exclude internal transfers and abstain on unresolved transfers, financing or capital movements. No forecast assumes future transfers or changes to reserves.
+
+Apply P05 due dates and match one equal debit on the historical due date per obligation. Ambiguous or unmatched historical payments require review. Remove matched amounts before sampling. Add each confirmed future amount once on its date. Newly recorded schedules, changed prices and payments on different dates need human review because P05 lacks explicit posting links. Debt service needs a split. Recent growth statistics compare adjacent 30-day windows of the residual stream. A change exceeding 1.5 pooled daily standard deviations and 25% of the pooled pace suppresses inference. This is an engineering safeguard, not a validated diagnostic.
+
+## Monitoring
+
+monitor.py holds process-local aggregate counters. Each replay contributes an error and interval hit per eligible target. After 30 observations, investigate coverage below 75%, fallback above 25%, or over 10% missing days, shifted requests or slow calls. Slow means over 500 ms, shift means an absolute 30-day pace contrast above 1.5 pooled standard deviations. Failures alert immediately. These initial thresholds reflect the coverage gate, an interactive response budget and tolerance for occasional thin histories. They need staging review. Counts mix horizons, repeated replays and baseline usage. No customer identifiers, automatic promotion or central alert delivery. Deploy separate per-version monitoring before production.

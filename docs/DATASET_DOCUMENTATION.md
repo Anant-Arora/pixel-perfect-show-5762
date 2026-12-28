@@ -1,0 +1,9 @@
+# Synthetic-v1 · P06 provenance
+
+All generated series are synthetic INR minor units. No customer data or downloaded financial data. The generator in backend/app/forecast/synthetic.py starts 1 January 2024, uses a NumPy SeedSequence derived from population and profile, and generates 600 days. Config controls duration, noise, shock probability and missingness. Income timing varies across users. Food, travel, rent, bills, subscription charges, refunds, occasional large purchases and income delays introduce within-person dependence. Seasonal profiles have annual modulation. The shift group changes after day 450.
+
+Eight profiles cover salary, student, freelance, irregular, obligations, seasonal, sparse and shifted patterns. Seeds 17, 29, 53. User key equals group offset + 100 times seed + user index, paired with profile. Training and validation use offset zero and three users per seed/profile. Calibration uses 10,000 and four. Test uses 20,000 and six. Calendar-budget diagnostics use 30,000 and six. No calibration or test user belongs to the training group.
+
+72 development, 96 calibration and 144 test series yield 43,200, 57,600 and 86,400 generated person-days. Sparse users have coverage gaps every 45 days and cannot supply a 90-day window. Their 72 test origins abstain. The remaining 126 test series contribute 504 scored origins per horizon. Cold-start and incomplete-history cases are reported as abstentions, not zero-error predictions. The scripts regenerate rows in memory. Source version and parameters define provenance.
+
+Simplifications include one salary process, a small category vocabulary and synthetic shocks. Synthetic transaction counts use nonzero daily category cells. Application counts use actual postings. Scheduled obligation removal, balance availability and user-entered budgets require separate integration tests. The generator cannot establish commercial accuracy, fairness or actual savings.

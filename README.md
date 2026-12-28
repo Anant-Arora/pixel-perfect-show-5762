@@ -8,6 +8,12 @@ Review statement rows, reconcile spending and explore the transactions behind ea
 
 </div>
 
+## P06 · Forecasts
+
+Open **Explore outlook** on the account overview or financial twin. Choose 7 or 30 days. Forecasts need at least 90 contiguous days of declared INR statements and repeated income. Missing coverage is unknown. Balance estimates require a verified anchor. The dashboard uses the earlier of yesterday and the period end. Scenario frequencies are exploratory. Only synthetic data has been evaluated.
+
+[Architecture and API](docs/ML_ARCHITECTURE.md) · [Reproduce](docs/FORECAST_VALIDATION.md) · [Results](docs/EVALUATION_REPORT.md) · [Decision](docs/adr/0006-forecast.md)
+
 ## P05 · Financial twin
 
 [Replay decisions](docs/adr/0005-twin.md) · [Equations](docs/MATHEMATICAL_MODEL.md) · [API](docs/ledger-api.md) · [Migration](supabase/README.md)

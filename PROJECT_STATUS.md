@@ -1,5 +1,11 @@
 # Cashronicle status
 
+## P06 · Financial forecasting · 28 December 2026
+
+[PR #6](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/6) · Synthetic evaluation only
+
+Implemented on the P05 baseline f638ad7. Local verification passed 129 backend and 35 web tests, the production build, both benchmarks and disposable PostgreSQL integration. Synthetic evidence only. No hosted changes. See [results](docs/EVALUATION_REPORT.md).
+
 ## P05 · Financial twin · 27 December 2026
 
 [PR #5](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/5) · Synthetic verification only. Apply the [P05 migration](supabase/migrations/202612270001_twin.sql) after P04 in isolated staging.

@@ -1,5 +1,11 @@
 # Product feature matrix
 
+## P06 · Financial forecasting · 28 December 2026
+
+[PR #6](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/6) · Synthetic evaluation only
+
+F01 uses the P05 journal. F02 now has per-account INR endpoint intervals and exploratory path frequencies. Other currencies and external validation remain open.
+
 ## P04 · Responsive financial workspace · 26 December 2026
 
 [PR #4](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/4) · Synthetic verification only. No hosted database or production deployment.
@@ -20,8 +26,8 @@ P03 backend evidence updates F04, F05, F16, F19, F20 and F25. Full product gates
 
 | ID | Capability | Status | Evidence or gap and next proof | Phase |
 |---|---|---|---|---|
-| F01 | Personal financial digital twin | Missing | Latest summary is not a time-indexed state. Rebuild balances as of a cutoff | 05 |
-| F02 | Probabilistic forecasting | Missing | experiment.py scores anomalies. Backtest forecast intervals | 06 |
+| F01 | Personal financial digital twin | Implemented | P05 event replay and dated anchors | 05 |
+| F02 | Probabilistic forecasting | Partial | P06 tested INR projections and uncertainty. External validation pending | 06 |
 | F03 | Financial decision simulator | Missing | Purchase reflection lacks a projected balance path. Compare two immutable branches | 07 |
 | F04 | Spending velocity | Partial | Covered daily pace and spending chart. Validate sparse periods in staging | 04 |
 | F05 | Merchant recognition | Partial | Alias, fuzzy and unknown handling plus owner corrections tested. Validate merchant accuracy on consented examples | 03 |
