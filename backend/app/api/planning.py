@@ -134,6 +134,13 @@ def snapshot(ctx, p):
         if e.kind == "commitment" and e.effective <= s.ends
     }
     warnings = list(s.quality["reasons"])
+    if (
+        sum(v["funded"] for v in data["goals"].values() if not v["archived"])
+        > last.closing
+    ):
+        warnings.append(
+            "Recorded cash cannot cover earmarks. Review allocations before relying on goal progress."
+        )
     dues = []
     if not single and (active or last.reserved):
         warnings.append(
@@ -235,7 +242,11 @@ def update_goal(ctx, g):
         raise HTTPException(422, "Use unique active names and up to 32 goals.")
     last = s.history[-1]
     floor = max([last.reserved if single else 0] + [v["protected"] for v in live])
-    increase = g.funded > (0 if old.get("archived") else old.get("funded", 0))
+    # A higher protection floor also consumes otherwise unassigned liquidity.
+    previous = {} if old.get("archived") else old
+    increase = g.funded > previous.get("funded", 0) or g.protected > previous.get(
+        "protected", 0
+    )
     if (
         not g.archived
         and increase

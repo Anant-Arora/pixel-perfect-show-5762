@@ -48,7 +48,9 @@ def exercise(db):
     login(A)
 
     def call(method, path, status=200, **kwargs):
-        response = client.request(method, path, **kwargs)
+        # Model the planning UI as a distinct test device under the same production rate limit.
+        device = studio if "/planning" in path else client
+        response = device.request(method, path, **kwargs)
         assert response.status_code == status, (
             path,
             response.status_code,
@@ -81,6 +83,7 @@ def exercise(db):
 
     with (
         TestClient(app) as client,
+        TestClient(app, client=("127.0.0.2", 50001)) as studio,
         patch(
             "app.api.planning.get_supabase_service_client",
             return_value=rest(A, "service_role"),
@@ -121,6 +124,10 @@ def exercise(db):
         assert put(cmd) == put(cmd)
         put(dict(cmd, request=str(uuid4())), 409)
         stamp["revision"] = 1
+        put(
+            dict(cmd, **stamp, goal=dict(goal, protected=3000), request=str(uuid4())),
+            422,
+        )
         other = dict(goal, id=str(uuid4()), name="Travel")
         put(dict(cmd, **stamp, goal=other, id=other["id"], request=str(uuid4())), 422)
         plan = dict(
@@ -217,7 +224,15 @@ def exercise(db):
             id=sid,
             name="Updated",
         )
-        assert put(rename)["saved"][0]["name"] == "Updated"
+
+        def compete(_):
+            return client.put(
+                planning, json=dict(rename, request=str(uuid4()))
+            ).status_code
+
+        with ThreadPoolExecutor(2) as pool:
+            assert sorted(pool.map(compete, range(2))) == [200, 409]
+        assert get(planning)["saved"][0]["name"] == "Updated"
         assert not put(dict(rename, action="delete", request=str(uuid4()), revision=3))[
             "saved"
         ]

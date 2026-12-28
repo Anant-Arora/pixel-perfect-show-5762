@@ -25,6 +25,11 @@ export function Results({ report, fmt }: { report: Report; fmt: Format }) {
         Assumption-driven · {p.horizon} days from {s.day} · {s.currency} {fmt(s.opening)} recorded
         close
       </p>
+      {s.warnings.map((w) => (
+        <p key={w} role="note">
+          {w}
+        </p>
+      ))}
       <div className="decision-line">
         <button aria-pressed={!cash} onClick={() => toggle(false)}>
           Available funds
@@ -222,9 +227,6 @@ export function Results({ report, fmt }: { report: Report; fmt: Format }) {
           replaces assumed income and essential spending with paired observed days. Only known
           charges and explicit changes are added. These are conditional scenarios, never guarantees.
         </p>
-        {s.warnings.map((w) => (
-          <p key={w}>{w}</p>
-        ))}
       </details>
     </section>
   );
