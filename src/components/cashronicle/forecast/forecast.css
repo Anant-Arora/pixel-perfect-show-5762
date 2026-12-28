@@ -1,0 +1,54 @@
+.fc-controls,
+.fc-result .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.fc-controls button[aria-pressed="true"] {
+  background: var(--teal);
+  color: #062521;
+}
+.fc-stats {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+}
+.fc-stats article,
+.fc-chart {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  min-width: 0;
+}
+.fc-stats strong {
+  display: block;
+  font-size: 1.35rem;
+  margin: 8px 0;
+}
+.fc-result {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.fc-result summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px 0;
+}
+.fc-chart svg,
+.fc-chart input {
+  width: 100%;
+  display: block;
+  accent-color: var(--teal);
+}
+.fc-chart output {
+  display: block;
+  text-align: center;
+  margin-top: 12px;
+}
+.fc-result .row {
+  justify-content: space-between;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}

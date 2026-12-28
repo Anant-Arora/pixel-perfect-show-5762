@@ -1,5 +1,11 @@
 # Changelog
 
+## P06 · Financial forecasting · 28 December 2026
+
+[PR #6](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/6) · Synthetic evaluation only
+
+Added owner-scoped 7/30-day forecasting, replay, dashboard and twin panels, joint scenarios, risk diagnostics, calibrated endpoints, a compact model registry and deterministic CI replay. No database migration or new package.
+
 ## P05 · Financial twin · 27 December 2026
 
 [PR #5](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/5) · Synthetic verification only. Apply the [P05 migration](supabase/migrations/202612270001_twin.sql) after P04 in isolated staging.

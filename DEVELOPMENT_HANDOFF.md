@@ -1,5 +1,28 @@
 # Development handoff
 
+## P06 · Financial forecasting · 28 December 2026
+
+[PR #6](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/6) · Synthetic evaluation only
+
+1. P06 · Probabilistic financial forecasting and explainability.
+2. Artificial Intelligence, Machine Learning and Data Science.
+3. Provide evidence-backed 7/30-day projections.
+4. Shared covered histories, offline evaluation, selected endpoint estimates, path risk and replay.
+5. Created backend/app/forecast, backend/app/api/forecast.py, tests, benchmark and release verifier, forecast panel and styles, ML records and ADR 0006.
+6. Updated FastAPI router, dashboard, twin, database journey, workflow and control records.
+7. No migration or hosted operations.
+8. POST /v1/accounts/{account_id}/forecast and /forecast/history.
+9. No new package. Use locked development dependencies for research.
+10. Local npm run check passed. 129 backend, 35 web, 78% backend statement coverage, 18.65% frontend line coverage, one Starlette warning. PostgreSQL 19 and PostgREST 13.0.7 integration passed. Both benchmark paths verified.
+11. Existing financial permission, session and owner checks. No new stored customer data or third-party processing.
+12. [ADR 0006](docs/adr/0006-forecast.md). Reconstruct historical results instead of storing private forecasts.
+13. INR only, synthetic performance, overlapping scenario paths, imperfect calibration, no guarantee of actual outcomes. Historical reconstruction uses this release.
+14. Verify staging, obtain independent evidence and improve calibration on changes in behavior.
+15. Depends on P02 financial consent, P03 ledger, P04 web workspace and P05 journal.
+16. feature/p06-probabilistic-financial-forecasting based on f638ad7. Implementation through 736d4e0. Use the linked PR for the authoritative merged SHA and CI.
+17. [Architecture](docs/ML_ARCHITECTURE.md), validation, experiment record, results, registry, cards, dataset provenance and control records.
+18. Recommend P07 review after merge verification. No P07 implementation included.
+
 ## P05 · Financial twin · 27 December 2026
 
 [PR #5](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/5) · Synthetic verification only. Apply the [P05 migration](supabase/migrations/202612270001_twin.sql) after P04 in isolated staging.

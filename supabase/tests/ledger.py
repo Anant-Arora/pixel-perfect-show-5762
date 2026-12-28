@@ -1,5 +1,6 @@
 """Run only against ephemeral provider.sql and loopback PostgREST. Auth provider is stubbed."""
 
+from datetime import date, timedelta
 import os
 import secrets
 import subprocess
@@ -107,6 +108,10 @@ def exercise(db):
                 ),
             )
 
+        forecast_path = base + "/forecast"
+        forecast_input = dict(end="2026-01-31", horizon=7)
+        first = post(forecast_path, json=forecast_input)
+        assert first["status"] == "insufficient" and first["owner"] == A
         before = twin()
         assert before["history"][-1]["closing"] == 10000
         i = preview(blob)
@@ -150,6 +155,7 @@ def exercise(db):
         assert facts["closing"] == 10398 and facts["totals"]["gross"] == 602
         prior = twin()
         assert prior["history"][-1]["closing"] == facts["closing"]
+        post(forecast_path, json=dict(forecast_input, revision=first["ledger_revision"]), status=409)
         assert twin(known=before["known"]) == before
         row = get(base + "/transactions", params={"q": "uber"})["items"][0]
         edit = dict(
@@ -299,6 +305,7 @@ def exercise(db):
         assert get("/v1/accounts") == []
         assert not twin()["events"] and not twin()["evidence"]
         assert not get("/privacy/export")["twin_events"]
+        post(forecast_path, json=forecast_input, status=404)
         get(base + "/transactions", status=404)
         get(base + "/imports/" + i["id"], status=404)
         publish(i, status=404)
@@ -310,6 +317,7 @@ def exercise(db):
             dict(scope="financial", allowed=False, version="2026-12-26"),
         ).execute()
         publish(i, status=403)
+        post(forecast_path, json=forecast_input, status=403)
         get("/v1/twin/state", params={"currency": "INR"}, status=403)
         assert rest(A, "service_role").rpc(
             "ledger_write",
@@ -420,7 +428,24 @@ def exercise(db):
             assert not db.execute(
                 f"select from {table} where user_id=%s", (A,)
             ).fetchone()
-        print("P03 and P05 integration passed")
+        login(B)
+        bank = post("/v1/accounts",json=dict(label="History",zone="Asia/Kolkata",currency="INR",
+                    opening_day="2025-01-01",opening_minor=800000))
+        base = "/v1/accounts/" + bank["id"]
+        start = date(2025,1,1)
+        csv = "date,amount,merchant,ref\n" + "".join(
+            f"{start+timedelta(days=j)},-200,Groceries,T{j}\n" for j in range(180))
+        csv += "".join(f"{start+timedelta(days=j)},30000,Salary,S{j}\n" for j in range(0,180,30))
+        publish(preview(csv.encode(),data={"options": '{"starts":"2025-01-01","ends":"2025-06-29"}'}))
+        for horizon in (7,30):
+            body = dict(end="2025-06-29",horizon=horizon,budget=700000)
+            r=post(base+"/forecast",json=body)
+            assert r["owner"]==B and r["days"]==180 and r["samples"]==181-horizon, r["reasons"]
+            assert r["expected"]["spend"]==20000*horizon
+            assert r["bands"]["balance"]["median"]-r["bands"]["net"]["median"]==15200000
+            assert r["risks"]["budget"]==0
+            post(base+"/forecast/history",json=body,status=404)
+        print("P03, P05 and P06 integration passed")
 
 
 if __name__ == "__main__":

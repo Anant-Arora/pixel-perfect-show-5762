@@ -1,5 +1,11 @@
 # Master development roadmap
 
+## P06 · Financial forecasting · 28 December 2026
+
+[PR #6](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/6) · Synthetic evaluation only
+
+P05 merged at f638ad7. P06 synthetic implementation and evaluation are complete on the feature branch. See [gates](docs/FORECAST_VALIDATION.md) and [handoff](DEVELOPMENT_HANDOFF.md). After integration verification, review P07 with Master Control. The historical entries below describe earlier snapshots.
+
 ## P04 · Responsive financial workspace · 26 December 2026
 
 [PR #4](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/4) · Synthetic verification only. No hosted database or production deployment.
@@ -110,10 +116,10 @@ Master Control verified PR #3, merge 661d28d and both CI jobs on main. 13 web an
 
 ## P06 · Forecasting and confidence
 
-**Pending** · Chats 03 + 08 · Dependencies — P05
+**Implemented · synthetic validation passed** · Chats 03 + 08 · Dependencies — P05
 
 - **Objective** — Estimate uncertainty before predicting user outcomes.
-- **Current implementation** — Research runner addresses anomalies only.
+- **Current implementation** — See the P06 validation records and release registry.
 - **Proposed improvements and technical requirements** — Time-based folds, naive baselines, interval scoring and model records.
 - **Implementation steps** — Predeclare 7 and 30 day targets, build seasonal baseline, train quantiles, evaluate trends and show uncertainty.
 - **Testing requirements** — Rolling origins, sparse histories, regime shifts, leakage checks and subgroup errors.
