@@ -27,6 +27,8 @@ def panel(state, h, single):
         )
     if any(v.class_name == "debt service" for v in obligations):
         return None, {}, schedule, "Split principal and interest before forecasting."
+    if sum(int(r["minor"]) for r in state.evidence) > 2**52:
+        return None, {}, schedule, "Outside supported forecast range."
     byday = defaultdict(list)
     names = {"Groceries"}
     for r in state.evidence:
@@ -46,6 +48,11 @@ def panel(state, h, single):
         rows = byday[day.day]
         counts[i] = len(rows)
         unmatched = [v.minor for v in obligations if due(v, day.day)]
+        for amount in set(unmatched):
+            if sum(
+                r["minor"] == amount and r["direction"] == "debit" for r in rows
+            ) > unmatched.count(amount):
+                invalid[i] = "Ambiguous payment match. Review scheduled expenses."
         for r in rows:
             m = measurements([r])
             x = m["expenditure"]

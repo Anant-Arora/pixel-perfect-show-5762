@@ -15,6 +15,7 @@ class Band(BaseModel):
     seasonal: int
     raw: float
     adjustment: float
+    contributions: dict[str, float] = Field(default_factory=dict)
 
 
 class Step(BaseModel):

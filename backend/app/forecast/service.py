@@ -3,7 +3,7 @@
 from calendar import monthrange
 from datetime import datetime, timezone
 import numpy as np
-from .features import ONE, features, vector
+from .features import ONE, features, inputs
 from .paths import Q, TARGETS, blocks, totals, events
 from .contracts import Band, Step, Forecast
 from .dataset import panel
@@ -11,7 +11,7 @@ from .registry import load
 
 
 def estimate(hist, h, records, scheduled):
-    x = vector(hist)
+    fields, x = inputs(hist)
     paths = blocks(hist, h)
     y = totals(paths).sum(axis=1)
     seasonal = np.resize(hist.targets()[-7:], (h, 3)).sum(0)
@@ -33,6 +33,19 @@ def estimate(hist, h, records, scheduled):
         if key == "income":
             q = np.maximum(q, 0)
         vals = [int(round(z)) + extra for z in q]
+        parts = {}
+        if name == "ridge":
+            # Group exact linear terms including intercept. No surrogate explanations.
+            parts = {
+                "intercept": rec["linear"][0],
+                "timing": 0.0,
+                "income": 0.0,
+                "spend": 0.0,
+                "net": 0.0,
+            }
+            for col, term in zip(fields, x * np.array(rec["linear"][1:]), strict=True):
+                group = col.split("_")[0]
+                parts[group if group in parts else "timing"] += float(term)
         bands[key] = Band(
             floor=vals[0],
             low=vals[1],
@@ -44,13 +57,16 @@ def estimate(hist, h, records, scheduled):
             seasonal=int(seasonal[j]) + extra,
             raw=raw,
             adjustment=vals[2] - raw,
+            contributions=parts,
         )
     return bands
 
 
 def shifted(b, amount):
+    shifted_parts = {**b.contributions, "opening": amount} if b.contributions else {}
     return b.model_copy(
-        update={
+        update={"contributions": shifted_parts}
+        | {
             k: getattr(b, k) + amount
             for k in ("floor", "low", "median", "high", "ceiling", "seasonal", "raw")
         }
@@ -58,6 +74,12 @@ def shifted(b, amount):
 
 
 def predict(state, aid, h, budget, single):
+    if (
+        h not in (7, 30)
+        or aid not in state.ledger_revisions
+        or len(state.ledger_revisions) != 1
+    ):
+        raise ValueError("Select one supported account and horizon")
     hist, stats, dues, issue = panel(state, h, single)
     n = len(hist.flows) if hist else 0
     last = state.history[-1]
@@ -104,7 +126,15 @@ def predict(state, aid, h, budget, single):
         r.reasons.append("Forecast release could not be verified.")
         return r
     x = features(hist)
-    r.evidence = {**stats, **x}
+    r.evidence = {
+        **stats,
+        **x,
+        "scheduled": r.confirmed,
+        "last_liquidity": last.liquidity if single else None,
+        "observed_balance_change": None
+        if last.closing is None or state.history[-30].opening is None
+        else last.closing - state.history[-30].opening,
+    }
     r.observed_spend = sum(d.spending for d in state.history[-h:])
     if (
         state.quality["duplicate_candidates"]
@@ -120,6 +150,15 @@ def predict(state, aid, h, budget, single):
         return r
     r.status = "available" if h == 30 else "baseline"
     r.bands = estimate(hist, h, records, r.confirmed)
+    if any(
+        abs(v) > 2**51
+        for band in r.bands.values()
+        for v in [band.floor, band.ceiling, band.raw, *band.contributions.values()]
+    ):
+        r.bands = {}
+        r.status = "unreliable"
+        r.reasons.append("Outside supported forecast range.")
+        return r
     close = last.closing
     if (
         state.quality["anchor_gaps"]

@@ -17,6 +17,7 @@ interface Band {
   coverage: number;
   raw: number;
   adjustment: number;
+  contributions?: Record<string, number>;
 }
 type Step = {
   day: string;
@@ -158,6 +159,7 @@ export function Results({ r, fmt }: { r: Result; fmt: Format }) {
               <article key={k}>
                 <small>{names[k]} · median</small>
                 <strong>{fmt(b.median)}</strong>
+                <p>Scenario mean {cash(r.expected[k]!)}</p>
                 <span>
                   80% · {fmt(b.low)} – {fmt(b.high)}
                 </span>
@@ -174,7 +176,18 @@ export function Results({ r, fmt }: { r: Result; fmt: Format }) {
                     95% range {fmt(b.floor)} – {fmt(b.ceiling)}. Synthetic 80% coverage{" "}
                     {pct(b.coverage)}.
                   </p>
-                  <p>Historical scenario mean {cash(r.expected[k]!)}</p>
+                  {b.contributions && Object.keys(b.contributions).length > 0 && (
+                    <details>
+                      <summary>Linear contributions to base</summary>
+                      {Object.entries(b.contributions).map(([term, value]) => (
+                        <div className="row" key={term}>
+                          {term}
+                          <b>{cash(value)}</b>
+                        </div>
+                      ))}
+                      <small>Rounded terms describe the fitted model, not causes.</small>
+                    </details>
+                  )}
                 </details>
               </article>
             ))}

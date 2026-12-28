@@ -150,3 +150,47 @@ def test_serve_replay():
         b = estimate(s, h, records, 0)
         assert b["spend"].seasonal == int(np.resize(s.targets()[-7:], (h, 3)).sum(0)[1])
         assert b["net"].method == ("joint" if h == 7 else "ridge")
+
+
+def test_linear_attribution_and_currency_boundaries():
+    s = fixture()
+    r = predict(s, A, 30, None, True)
+    for k in ("net", "income", "balance", "liquidity"):
+        b = r.bands[k]
+        assert sum(b.contributions.values()) == pytest.approx(b.raw)
+    s.currency = "USD"
+    assert not predict(s, A, 7, None, True).samples
+
+
+def test_synthetic_shift_and_no_false_high_confidence():
+    s = fixture()
+    for row in s.evidence:
+        if row["direction"] == "debit" and D(row["txn_date"]) > s.ends - timedelta(
+            days=30
+        ):
+            row["minor"] *= 5
+    assert predict(s, A, 7, None, True).status == "unreliable"
+
+
+def test_history_cutoff_for_local_close(monkeypatch):
+    from app.api import forecast
+    from types import SimpleNamespace
+
+    calls = []
+    monkeypatch.setattr(forecast, "account", lambda *args: dict(zone="Asia/Kolkata"))
+    monkeypatch.setattr(forecast, "require", lambda *args: None)
+
+    def read(owner, a, end, cutoff=None):
+        calls.append((end, cutoff))
+        return fixture(), True
+
+    monkeypatch.setattr(forecast, "read", read)
+    result = forecast.run(
+        SimpleNamespace(db=None), A, forecast.Request(end="2024-07-29", horizon=7), True
+    )
+    assert calls[0][1].isoformat() == "2024-07-29T23:59:59.999999+05:30"
+    assert (
+        calls[1][1] is None
+        and result.accuracy["spend"]
+        == result.observed_spend - result.bands["spend"].median
+    )
