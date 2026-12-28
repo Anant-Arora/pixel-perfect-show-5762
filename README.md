@@ -8,6 +8,15 @@ Review statement rows, reconcile spending and explore the transactions behind ea
 
 </div>
 
+## P07 · Financial decisions
+
+Open **Explore scenarios** from the account overview or current financial twin with amounts visible. Enter income, essentials and a monthly funding cap. Add goals or shocks and compare up to three choices with the same baseline. **Replay** uses the saved evidence. **Recalculate copy** uses current data. Nothing is posted to the ledger.
+
+[Examples](docs/SCENARIO_LIBRARY.md) · [Equations](docs/MATHEMATICAL_MODEL.md) · [Measurements and limits](docs/SIMULATION_ENGINE.md) · [API](docs/ledger-api.md) · [Migration](supabase/README.md)
+
+Sampling requires eligible P06 INR evidence for 7 or 30 days. Longer projections are assumption-driven. No outcome is guaranteed.
+
+
 ## P06 · Forecasts
 
 Open **Explore outlook** on the account overview or financial twin. Choose 7 or 30 days. Forecasts need at least 90 contiguous days of declared INR statements and repeated income. Missing coverage is unknown. Balance estimates require a verified anchor. The dashboard uses the earlier of yesterday and the period end. Scenario frequencies are exploratory. Only synthetic data has been evaluated.

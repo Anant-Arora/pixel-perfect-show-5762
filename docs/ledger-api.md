@@ -80,3 +80,18 @@ POST /v1/twin/events accepts one revision-checked event. Use the owner revision 
 - For scope, use register complete after explicitly verifying all holdings and obligations. Reuse the entity for withdrawal. Distinct names and stable IDs are required. Different names for the same real-world asset still require owner review.
 
 See [ADR 0005](adr/0005-twin.md), [equations](MATHEMATICAL_MODEL.md) and the typed input catalogue in backend/app/twin/model.py. P06 and P07 should consume the versioned evidence and maintain their own outputs.
+
+## P07 · Planning API
+
+All calls below are relative to /v1/accounts/{account_id}/planning. Use the normal session and financial permission. IDs are UUIDs. The account determines currency, precision and local day. Use unsigned integer minor amounts up to 100,000,000,000 on input. Use dates in YYYY-MM-DD form. Never submit an owner, balance or projection.
+
+| Operation | Contract |
+|---|---|
+| GET | Workspace with day, revision, twin, ledger, opening, goals, recent progress and saved summaries |
+| PUT | Supply day, revision and twin from GET, a fresh request UUID, resource id and action. For goal send goal with matching id. For save send name and plan with a new id. For rename send name. For delete use the saved id. |
+| POST /compare | Send day, revision, twin and plan. Returns source, plan, results, calculated and stale. First result is the deterministic baseline with optional empirical risk. Includes goal feasibility, allocations via funded differences, resilience, monthly flows and opportunity costs. |
+| GET /saved/{id} | Recompute from immutable inputs. Only calculation time and staleness should change. |
+
+A minimal plan is `{"version":"p07.1","horizon":30,"alternatives":[{"name":"Unchanged"}]}`. The authoritative field definitions live in [model.py](../backend/app/planning/model.py). Up to three alternatives, sixteen events each, 731 days, 2,048 scheduled charges, 512 samples and 32 goals including archived records. Zero samples selects deterministic mode. A missing budget disables budget tests. Change a goal with the same ID, including archived=true to release its earmark. Save a modified scenario with a new ID to preserve original evidence.
+
+Retry the identical last write using the same request UUID. A later change invalidates its revision. Refresh after 409, review validation and eligibility after 422, reduce retained data after 413. A withdrawn permission returns 403. An unowned account or missing comparison returns 404. The default global guard allows 120 requests per client IP per minute. Editors debounce changes by 500 ms.

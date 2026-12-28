@@ -1,5 +1,12 @@
 # Product feature matrix
 
+## P07 · Decision simulation · 28 December 2026
+
+[PR #7](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/7) builds on P06 main 1ff5798. Synthetic checks cover goal allocation, stress tests, opportunity costs and frozen replay. [Methods and results](docs/SIMULATION_ENGINE.md) · [Examples](docs/SCENARIO_LIBRARY.md) · [Architecture](docs/adr/0007-planning.md).
+
+The local pipeline passed with 146 backend and 37 frontend tests, 78% backend statement coverage and a production build. Hosted database rollout and individual calibration remain pending. Review P08 separately after integration. Earlier entries are historical.
+
+
 ## P06 · Financial forecasting · 28 December 2026
 
 [PR #6](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/6) · Synthetic evaluation only
@@ -28,7 +35,7 @@ P03 backend evidence updates F04, F05, F16, F19, F20 and F25. Full product gates
 |---|---|---|---|---|
 | F01 | Personal financial digital twin | Implemented | P05 event replay and dated anchors | 05 |
 | F02 | Probabilistic forecasting | Partial | P06 tested INR projections and uncertainty. External validation pending | 06 |
-| F03 | Financial decision simulator | Missing | Purchase reflection lacks a projected balance path. Compare two immutable branches | 07 |
+| F03 | Financial decision simulator | Implemented | Immutable branches and saved replay tested synthetically | 07 |
 | F04 | Spending velocity | Partial | Covered daily pace and spending chart. Validate sparse periods in staging | 04 |
 | F05 | Merchant recognition | Partial | Alias, fuzzy and unknown handling plus owner corrections tested. Validate merchant accuracy on consented examples | 03 |
 | F06 | Financial behaviour profiling | Proposed | Require explicit, reversible enrolment and transparent descriptive features | 08 |
@@ -37,7 +44,7 @@ P03 backend evidence updates F04, F05, F16, F19, F20 and F25. Full product gates
 | F09 | Financial well-being assessment | Proposed | Review rubric and limits before use. No clinical labels | 08 |
 | F10 | Personalised behavioural experiments | Proposed | Require protocol, stop control and opt-out evidence | 08 |
 | F11 | Cashronicle AI assistant | Partial | routes_ai.py and chat_service.py. Recompute each numeric claim | 09 |
-| F12 | Goal-based planning | Partial | user_context.py reads main_goal and monthly_budget. Test dated contributions | 07 |
+| F12 | Goal-based planning | Implemented | Account earmarks and constrained schedules tested synthetically | 07 |
 | F13 | Explainable AI with evidence | Partial | explanations.py, experiment.py and validation.py. Link user-visible claims to inputs | 09 |
 | F14 | Long-term AI memory | Partial | chat_messages writes and recent context. Verify consent, expiry and forgetting | 09 |
 | F15 | Proactive intelligence | Partial | routes_nudge.py handles requests. Kit tests suppression separately. Prove production scheduling and caps | 08 |
@@ -49,10 +56,10 @@ P03 backend evidence updates F04, F05, F16, F19, F20 and F25. Full product gates
 | F21 | Financial time machine | Proposed | Reconstruct historical snapshots without later records | 05 |
 | F22 | Lifestyle inflation detection | Proposed | Compare like periods and handle missing months | 06 |
 | F23 | Financial calendar | Partial | Activity heatmap and candidate dates implemented. Verify accessibility | 04 |
-| F24 | Financial resilience simulation | Proposed | Reconcile a synthetic income interruption scenario | 07 |
+| F24 | Financial resilience simulation | Implemented | Income interruptions, reserve and deficit checks tested synthetically | 07 |
 | F25 | Spending pattern discovery | Partial | Monthly, weekly and category comparisons. Validate longer histories | 04 |
 | F26 | Annual recap | Partial | Recorded-year totals, groups and incomplete-year warning. Verify provider data | 04 |
-| F27 | Opportunity cost visualiser | Proposed | Compare explicit assumptions with a hand-worked case | 07 |
+| F27 | Opportunity cost visualiser | Implemented | Paired cost, liquidity and completion comparisons tested synthetically | 07 |
 | F28 | User correction learning | Partial | Classification history and restore as a new event. No trained model | 04 |
 | F29 | Financial knowledge graph | Proposed | Justify graph use with traceable entity links and removal tests | 11 |
 | F30 | Model confidence dashboard | Proposed | Expose validated uncertainty and insufficient-data states | 06 |
