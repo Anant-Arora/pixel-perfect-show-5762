@@ -7,10 +7,11 @@ const purposes = {
   financial: "Process statements and store cleaned transactions",
   external_ai:
     "Send filtered financial summaries and submitted questions or purchase details to Gemini",
-  behavioural: "Use previous feedback for personalised analysis",
-  journal: "Allow emotional spending journal processing",
+  behavioural: "Analyse account habits and store voluntary labels and experiments",
+  journal: "Store private purchase reflections separately",
   recommendations: "Generate and save purchase recommendations",
   memory: "Save chat history and include recent messages in answers",
+  adaptive: "Allow adaptive learning (reserved, inactive)",
   research: "Allow participation in research",
   notifications: "Allow reminders and notifications",
 };

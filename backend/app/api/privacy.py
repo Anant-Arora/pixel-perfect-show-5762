@@ -14,6 +14,7 @@ class Purpose(str, Enum):
     financial = "financial"
     external_ai = "external_ai"
     behavioural = "behavioural"
+    adaptive = "adaptive"
     journal = "journal"
     recommendations = "recommendations"
     memory = "memory"
