@@ -27,7 +27,7 @@ export function PrivacyControls() {
   const [code, setCode] = useState("");
   useEffect(() => {
     let alive = true;
-    apiRequest<Preferences>("/privacy/consent")
+    apiRequest<Preferences>("/privacy/consent?include_adaptive=true")
       .then((r) => {
         if (alive) set(r);
       })
