@@ -1,5 +1,13 @@
 # Development handoff
 
+## P09 · Verified conversational assistant · 31 December 2026
+
+[PR #9](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/9)
+
+Conversational AI & Intelligent Financial Assistant built on P08 a3441b6 on feature/p09-verified-conversational-ai. Reuses financial and behavioural consent, ledger, twin, forecast, planning and reflection. No new runtime dependency. Apply the topic migration and verify retention before deployment.
+
+Local checks passed 201 backend and 46 web tests, 78% backend statement coverage, lint, typecheck, build and P01/P06/P07/P08 regressions. The language benchmark covers 330 synthetic single turns and six follow-ups. See [results and limits](LLM_EVALUATION.md), [API](docs/assistant-api.md) and [ADR](docs/adr/0009-assistant.md). Review final PR checks and merge history for release status. No production rollout or Android code. P10 should reuse scope and evidence validation.
+
 ## P08 · Behavioural financial intelligence · 31 December 2026
 
 [PR #8](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/8)
