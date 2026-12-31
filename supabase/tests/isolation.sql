@@ -51,8 +51,12 @@ do $$ declare t text; n int; begin
  raise exception 'consent write'; exception when insufficient_privilege then null; end;
 end $$;
 do $$ declare affected int; begin update profiles set dashboard='{"dark":true}'; get diagnostics affected = row_count; if affected<>1 then raise exception 'dashboard ownership failed'; end if; end $$;
+select record_consent('financial',true,'2026-12-26');
+select record_consent('memory',true,'2026-12-26');
+select remember_topic(null,'summary','hi');
 select record_consent('memory',false,'2026-12-26');
 do $$ begin if exists(select from chat_messages) then raise exception 'memory withdrawal'; end if; end $$;
+do $$ begin perform remember_topic(null,'summary','en'); raise exception 'revoked memory'; exception when insufficient_privilege then null; end $$;
 reset role;
 delete from auth.sessions where user_id=auth.uid();
 set local role authenticated;

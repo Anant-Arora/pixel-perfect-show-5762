@@ -60,6 +60,7 @@ class Query(Strict):
     remember: bool = False
     thread: UUID | None = None
     portfolio: bool = False
+    suggest_related: bool = False
 
 
 class Fact(Strict):
