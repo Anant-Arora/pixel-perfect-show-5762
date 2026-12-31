@@ -139,3 +139,14 @@ class TestHabits(TestCase):
                 api.journal_list(owner,"a")
             guard.assert_called_once_with(owner.db,"financial","journal")
             client.assert_not_called()
+
+    def test_session_recheck_uses_postgrest_signature(self):
+        from app.api import behaviour as api
+        from unittest.mock import Mock
+        from fastapi import HTTPException
+        guard=api.Store.__new__(api.Store)
+        guard.owner=Mock()
+        guard.owner.db.rpc.return_value.execute.return_value.data=False
+        with self.assertRaises(HTTPException):
+            guard.call("check")
+        guard.owner.db.rpc.assert_called_once_with("active_session", {})

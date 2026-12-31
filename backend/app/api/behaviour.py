@@ -35,7 +35,7 @@ class Store:
         self.permissions=doc["permissions"]
 
     def call(self,op):
-        if self.owner.db.rpc("active_session").execute().data is not True:
+        if self.owner.db.rpc("active_session", {}).execute().data is not True:
             raise HTTPException(401,"Session expired.")
         result=get_supabase_service_client().rpc("habit_access",dict(self.args,op=op,
             payload=self.body if op=="write" else None)).execute().data
