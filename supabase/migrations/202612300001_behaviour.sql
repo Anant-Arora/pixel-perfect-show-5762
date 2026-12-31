@@ -67,4 +67,20 @@ begin
 end $$;
 revoke all on function public.habit_access(uuid,uuid,text,text,uuid,bigint,bigint,bigint,bigint,jsonb) from public,anon,authenticated;
 grant execute on function public.habit_access(uuid,uuid,text,text,uuid,bigint,bigint,bigint,bigint,jsonb) to service_role;
+-- Schedule with privileged maintenance credentials. Expiration only removes old records.
+create function public.expire_habit_decisions() returns bigint
+language plpgsql security invoker set search_path='' as $$
+declare affected bigint;
+begin
+ update public.habit_documents d
+ set body=jsonb_set(d.body,'{records}',coalesce((select jsonb_object_agg(key,value)
+     from jsonb_each(d.body->'records') where (value->>'at')::timestamptz>now()-interval '30 days'),'{}')),
+     version=gen_random_uuid()
+ where purpose='recommendations' and exists(select from jsonb_each(d.body->'records')
+     where (value->>'at')::timestamptz<=now()-interval '30 days');
+ get diagnostics affected=row_count;
+ return affected;
+end $$;
+revoke all on function public.expire_habit_decisions() from public,anon,authenticated;
+grant execute on function public.expire_habit_decisions() to service_role;
 commit;

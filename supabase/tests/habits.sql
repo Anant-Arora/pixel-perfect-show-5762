@@ -20,6 +20,12 @@ begin
  e:=(v->>'epoch')::bigint;
  if habit_access(a,a,'behavioural','write',null,e,0,null,null,'{}')->>'ok' is distinct from 'true' then raise exception 'write'; end if;
  if habit_access(a,a,'behavioural','write',null,e,0,null,null,'{}')->>'error' is distinct from '409' then raise exception 'race'; end if;
+ insert into habit_documents(user_id,account_id,purpose,body)
+ values(a,a,'recommendations',jsonb_build_object('records',jsonb_build_object(
+ 'old',jsonb_build_object('at',now()-interval '31 days'),'new',jsonb_build_object('at',now()))));
+ if expire_habit_decisions()<>1 then raise exception 'retention count'; end if;
+ if (select jsonb_object_keys(body->'records') from habit_documents where purpose='recommendations')
+ is distinct from 'new' then raise exception 'retention boundary'; end if;
  begin insert into habit_documents(user_id,account_id,purpose,body) values(b,a,'journal','{}');
  raise exception 'foreign account'; exception when foreign_key_violation then null; end;
 end $$;

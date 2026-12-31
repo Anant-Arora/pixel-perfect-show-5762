@@ -42,3 +42,9 @@ Apply 202612280001_planning.sql after the P05 journal, before serving planning r
 One bounded document contains up to 12 saved comparisons, 32 goals and the last 128 goal edits. The serialized document limit is 1,500,000 bytes. Saved snapshots include aggregate daily evidence only for empirical runs. Deleting a comparison removes its embedded snapshot. Archiving a goal releases its allocation while retaining history. Account deletion cascades. Privacy export includes account_plans even after consent withdrawal. Apply the approved external backup retention policy separately.
 
 Verify isolation, concurrent updates, replay after correction, export and deletion with supabase/tests/ledger.py. To roll back the application, disable planning clients and routes and retain the table under its restricted grants. Never drop saved plans as an application rollback.
+
+## P08 · Optional behaviour
+
+Apply 202612300001_behaviour.sql after planning in staging first. Review existing consent constraint names and tell users earlier optional grants will be reset for expanded purposes. The service role alone may call habit_access. Never distribute its key. Verify journal denial, withdrawal, export, erased rows and concurrent conflicts using disposable identities. CI runs tests/habits.sql and tests/ledger.py against ephemeral PostgreSQL and PostgREST. Never run those fixtures against hosted accounts.
+
+History older than 30 days is pruned when the recommendation document is accessed. For inactive accounts, schedule a daily privileged SELECT public.expire_habit_decisions() before release. Inspect retention in backups. Keep P08 disabled if that job has not been provisioned. Revert by disabling the workspace and its API while retaining the schema, receipt history and deletion trigger. Do not reinstate withdrawn grants.
