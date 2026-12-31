@@ -164,6 +164,7 @@ def insights(owner:Owner,account_id:UUID,small:int=0,budget:int=0):
     labels=store.body.get("entries",{})
     recent=sorted(purchases(rows),key=lambda r:r["txn_date"],reverse=True)
     data["labels"]=labels
+    data["goals"]=[dict(id=g["id"],name=g["name"]) for g in ctx[3]["data"]["goals"].values() if not g["archived"]]
     data["candidates"]={r["id"]:candidate(r,recent,labels) for r in recent[:50] if r["id"] not in labels}
     data["experiments"]={k:dict(config=v,**progress(Experiment.model_validate(v),rows,imports,labels,
         ctx[1].ends,ctx[3]["data"]["history"])) for k,v in store.body.get("experiments",{}).items()}

@@ -49,7 +49,7 @@ def exercise(db):
 
     def call(method, path, status=200, **kwargs):
         # Model the planning UI as a distinct test device under the same production rate limit.
-        device = studio if "/planning" in path else client
+        device = habits if "/behaviour" in path else studio if "/planning" in path else client
         response = device.request(method, path, **kwargs)
         assert response.status_code == status, (
             path,
@@ -83,6 +83,8 @@ def exercise(db):
 
     with (
         TestClient(app) as client,
+        TestClient(app, client=("127.0.0.3",50002)) as habits,
+        patch("app.api.behaviour.get_supabase_service_client",side_effect=lambda:rest(A,"service_role")),
         TestClient(app, client=("127.0.0.2", 50001)) as studio,
         patch(
             "app.api.planning.get_supabase_service_client",
@@ -256,6 +258,49 @@ def exercise(db):
         assert (
             call("PUT", base + "/transactions/" + row["id"], json=edit)["revision"] == 3
         )
+        root=base+"/behaviour"
+        def permission(user,scope,enabled=True):
+            rest(user).rpc("record_consent",dict(scope=scope,allowed=enabled,version="2026-12-26")).execute()
+
+        get(root+"/summary",status=403)
+        get(root+"/journal",status=403)
+        check=dict(day=stamp["day"],amount=100,revision=3,category="Food")
+        post(root+"/reflection",json=dict(check,revision=2),status=409)
+        purchase=post(root+"/reflection",json=check)
+        assert purchase["available"]-purchase["after"]==100
+        for scope in ("journal","behavioural","recommendations","notifications"):
+            permission(A,scope)
+        entry=root+"/journal/"+row["id"]
+        call("PUT",entry,json={"notes":"private synthetic"})
+        call("PUT",entry,json={"notes":"edited synthetic"})
+        assert get(root+"/export?scope=journal")["entries"][row["id"]]["notes"]=="edited synthetic"
+        login(B)
+        permission(B,"journal")
+        get(root+"/journal",status=404)
+        login(A)
+        assert "edited synthetic" not in str(get(root+"/summary"))
+        call("DELETE",entry)
+        assert not get(root+"/journal")
+        call("PUT",entry,json={"notes":"withdraw"})
+        permission(A,"journal",False)
+        get(root+"/journal",status=403)
+        permission(A,"journal")
+        assert not get(root+"/journal")
+        call("PUT",root+"/preferences",json=dict(enabled=True,topics=["goal"],quiet_start=0,quiet_end=0))
+        event=root+"/decisions/"+str(uuid4())
+        with ThreadPoolExecutor(2) as pool:
+            codes=list(pool.map(lambda _:habits.post(event).status_code,range(2)))
+        assert 200 in codes and set(codes)<={200,409}
+        records=get(root+"/decisions")
+        assert len(records)==1 and records[0]["verified"]
+        permission(A,"notifications",False)
+        denied=post(root+"/decisions/"+str(uuid4()))
+        assert denied["action"]=="none" and "permission" in denied["suppression"]
+        call("DELETE",root)
+        assert get(root+"/decisions")==[]
+        permission(A,"behavioural",False)
+        get(root+"/summary",status=403)
+        print("P08 purchase, isolation, concurrent replay, erasure and withdrawal passed")
         history = get(base + "/transactions/" + row["id"] + "/history")
         assert (
             history["revision"] == 3

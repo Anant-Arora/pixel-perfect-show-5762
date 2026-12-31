@@ -1,0 +1,117 @@
+.habits {
+  max-width: 980px;
+  margin: auto;
+  color: var(--ink);
+  padding: clamp(12px, 3vw, 32px);
+}
+.habits header,
+.habits nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: space-between;
+}
+.habits nav {
+  justify-content: flex-start;
+  margin: 16px 0;
+}
+.habits small {
+  color: var(--deep);
+  font-weight: 750;
+  letter-spacing: 0.14em;
+}
+.habits fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.habits article,
+.habits fieldset > form {
+  display: grid;
+  gap: 14px;
+  padding: clamp(14px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  margin-bottom: 16px;
+  background: var(--panel);
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.habits .hgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 16px;
+}
+.habits section {
+  background: var(--bg);
+  padding: 16px;
+  border-radius: 14px;
+  min-width: 0;
+}
+.habits label {
+  display: block;
+  margin: 6px 0;
+  color: var(--soft);
+  font-weight: 550;
+}
+.habits :is(select, textarea, input:not([type="checkbox"])) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 5px;
+  color: var(--ink);
+  background: var(--bg);
+}
+.habits button {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 14px;
+  color: var(--deep);
+  background: var(--panel);
+  font-weight: 650;
+}
+.habits button[aria-pressed="true"],
+.habits form > button:first-of-type {
+  background: var(--deep);
+  color: var(--panel);
+}
+.habits button:hover {
+  box-shadow: 0 0 0 2px var(--teal);
+}
+.habits :focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
+}
+.habits h2 {
+  font-size: clamp(21px, 3vw, 30px);
+  letter-spacing: -0.04em;
+}
+.habits h3 {
+  font-size: 20px;
+}
+.habits p {
+  color: var(--soft);
+  margin: 6px 0;
+}
+.habits meter {
+  display: block;
+  width: 100%;
+  height: 16px;
+  accent-color: var(--teal);
+}
+.habits pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.habits input[type="checkbox"] {
+  accent-color: var(--deep);
+  width: 19px;
+  height: 19px;
+  vertical-align: middle;
+}
