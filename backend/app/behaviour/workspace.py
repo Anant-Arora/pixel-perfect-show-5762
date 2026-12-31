@@ -1,8 +1,8 @@
-from datetime import date, timedelta
+from datetime import date
 from typing import Literal
 from uuid import UUID
 from pydantic import Field, StrictBool, model_validator
-from app.planning.model import Record, Money, Plan, Branch, Event
+from app.planning.model import Record, Money, Plan, Branch, Event, Assumptions
 from app.behaviour.features import period, budget_left, DAY
 
 class Label(Record):
@@ -84,6 +84,9 @@ def reflection(body,ctx,rows,imports):
     a,s,single,_=ctx
     p=projection(body,s.ends)
     src=snapshot(ctx,p)
+    # Permit planned contributions only from available liquidity. No unrecorded income.
+    cap=sum(g.planned*(5 if g.frequency=="weekly" else 1) for g in src.goals if not g.archived)
+    p=p.model_copy(update={"assumptions":Assumptions(surplus=min(10**11,cap))})
     results=compare(src,p)
     forecast=predict(s,a["id"],30,body.budget,single)
     band=forecast.bands.get("balance")
@@ -92,11 +95,11 @@ def reflection(body,ctx,rows,imports):
     free=src.opening-src.reserved-sum(g.funded for g in src.goals if not g.archived)
     return dict(category=body.category,day=str(body.day),amount=body.amount,opening=src.opening,
         available=free,reserved=src.reserved,after=free-body.amount,
-        reserve_gap=max(0,src.reserved-src.opening+body.amount) if single else None,
+        reserve_gap=max(0,body.amount-free) if single else None,
         remaining=left,budget_after=None if left is None else left-body.amount,
         budget_basis="Current posted month" if same else "Future month assuming no other spending",
         obligations=src.dues, warnings=src.warnings,forecast_status=forecast.status,
         forecast_reasons=forecast.reasons,baseline_band=[band.low,band.high] if band else None,
         scenarios=[dict(name=r.name,closing=r.closing,minimum=r.minimum,available=r.available,
                         goals=[g.model_dump(mode="json") for g in r.goals]) for r in results],
-        note="30-day planning uses known obligations and goals only. Today's purchase enters the next projection day. Forecast range is a separate baseline.")
+        note="30-day planning uses recorded obligations and planned goal contributions from available cash only. Today's purchase enters the next projection day. Forecast range is a separate baseline.")

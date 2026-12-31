@@ -8,7 +8,7 @@ from app.api.deps import authenticate, Identity
 from app.api.ledger import Owner
 from app.api.planning import load, snapshot
 from app.api.privacy import require
-from app.behaviour.features import analyse, purchases, window, candidate, budget_left, DAY
+from app.behaviour.features import analyse, purchases, candidate, budget_left, DAY
 from app.behaviour.policy import Preferences, decide, feedback, replay
 from app.behaviour.workspace import Label, Journal, Experiment, Purchase, progress, reflection
 from app.core.supabase_client import get_supabase_service_client
@@ -181,7 +181,7 @@ def signals(ctx,data,p):
     if single and s.history[-1].closing is not None:
         src=snapshot(ctx,Plan(horizon=7,alternatives=(Branch(name="Check"),)))
         due=sum(x[2] for x in src.dues)
-        free=src.opening-src.reserved
+        free=src.opening-src.reserved-sum(g.funded for g in src.goals if not g.archived)
     streams=[r for r in data["recurring"] if not r["possible_missed"]] if data["current"]["complete"] else []
     return dict(budget=p.budget,left=data["left"],free=free,due=due,streams=len(streams),
         increase=max([0]+[r["price_change_minor"] for r in streams]),
@@ -208,6 +208,8 @@ def opportunity(owner:Owner,account_id:UUID,key:UUID):
     latest=Store(owner,account_id,N)
     if latest.args["epoch"]!=store.args["epoch"] or latest.args["ledger"]!=store.args["ledger"] or latest.body!=store.body:
         return {"action":"none","suppression":["state_changed"]}
+    latest.bind(ctx)
+    latest.call("check")
     return decision
 
 

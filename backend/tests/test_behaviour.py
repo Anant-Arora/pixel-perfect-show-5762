@@ -101,3 +101,41 @@ class TestHabits(TestCase):
         with self.assertRaises(ValueError):
             Journal(satisfaction=6)
         self.assertIsNone(Journal().again)
+
+    def test_goal_impact_reconciles(self):
+        from types import SimpleNamespace as Obj
+        from unittest.mock import patch
+        from uuid import UUID
+        from app.planning.model import Source,Goal
+        from app.behaviour.workspace import reflection
+        src=Source(account=UUID(int=1),day=TODAY,known=NOW,currency="INR",zone="UTC",
+            scale=2,ledger=1,twin=1,generation=1,opening=10000,reserved=2000,
+            goals=(Goal(id=UUID(int=2),name="Test",target=5000,planned=5000,deadline=TODAY+timedelta(days=20)),),dues=())
+        q=Purchase(amount=6000,category="Food",day=TODAY,revision=1,budget=100000)
+        with patch("app.api.planning.snapshot",return_value=src),patch("app.forecast.service.predict",return_value=Obj(status="insufficient",reasons=[],bands={})):
+            result=reflection(q,({"id":"a"},Obj(ends=TODAY),True,{}),ROWS,IMPORTS)
+        self.assertEqual(result["budget_after"],64000)
+        self.assertEqual([s["goals"][0]["gap"] for s in result["scenarios"]],[0,3000,0])
+        self.assertIsNone(result["baseline_band"])
+
+    def test_revoke_before_delivery(self):
+        from app.api import behaviour as api
+        from types import SimpleNamespace as Obj
+        from unittest.mock import patch,Mock
+        from fastapi import HTTPException
+        original=Mock(body={"preferences":P.model_dump(mode="json")},permissions=PERMS)
+        with patch.object(api,"Store",side_effect=[original,HTTPException(403,"Withdrawn")]),patch.object(api,"summary",return_value=({"source":{"day":str(TODAY)}},Mock(),(),[],[])),patch.object(api,"signals",return_value=F):
+            with self.assertRaises(HTTPException) as exc:
+                api.opportunity(Obj(),"a","k")
+            self.assertEqual(exc.exception.status_code,403)
+
+    def test_journal_requires_separate_permission(self):
+        from app.api import behaviour as api
+        from unittest.mock import patch,Mock
+        from fastapi import HTTPException
+        with patch.object(api,"require",side_effect=HTTPException(403,"Denied")) as guard,patch.object(api,"get_supabase_service_client") as client:
+            owner=Mock()
+            with self.assertRaises(HTTPException):
+                api.journal_list(owner,"a")
+            guard.assert_called_once_with(owner.db,"financial","journal")
+            client.assert_not_called()

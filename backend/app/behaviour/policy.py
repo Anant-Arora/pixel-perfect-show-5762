@@ -36,7 +36,7 @@ class Preferences(Record):
 
 def triggers(f):
     checks = [
-        ("pressure", f["free"] is not None and f["free"] < f["due"], "Recorded commitments exceed available funds."),
+        ("pressure", f["due"]>0 and f["free"] is not None and f["free"] < f["due"], "Recorded commitments exceed available funds."),
         ("commitment", f["due"]>0, "Review recorded commitments due within seven days."),
         ("budget", f["budget"] and f["left"] is not None and f["left"]*5<=f["budget"], "At least 80% of this month's budget is recorded."),
         ("price", f["increase"]>0, "A possible recurring payment increased. Check whether it is the same service."),
@@ -95,7 +95,7 @@ def decide(records, key, now, prefs, facts, permissions, source):
     prior = [{k:r.get(k) for k in ("at","period","action","until")}
              for r in records.values() if r["action"]!="none"]
     inputs = dict(at=now.isoformat(), preferences=prefs.model_dump(mode="json"),
-                  facts=facts, permissions=permissions, prior=prior, period=source["day"][:7])
+                  facts=facts, permissions=sorted(set(permissions)&{"financial","behavioural","recommendations","notifications"}), prior=prior, period=source["day"][:7])
     entry = dict(id=key, version=VERSION, source=source, inputs=inputs, at=inputs["at"],
                  period=inputs["period"],feedback=None,**evaluate(inputs))
     records[key]=entry
