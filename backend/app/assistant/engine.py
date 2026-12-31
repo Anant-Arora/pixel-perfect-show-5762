@@ -33,7 +33,7 @@ class Tool(BaseModel):
 
 
 def register(k):
-    dep=("P05" if k in TWIN else {"forecast":"P06","goals":"P07","purchase":"P07/P08","habits":"P08",
+    dep=("P05" if k in TWIN else {"delay":"P07","forecast":"P06","goals":"P07","purchase":"P07/P08","habits":"P08",
         "education":"KB1","scenario":"P03/input"}.get(k,"P03"))
     return Tool(name=k,adapter="services" if dep in ("P05","P06","P07","P07/P08","P08") else "ledger",
         permissions=("financial","behavioural") if k=="habits" else ("financial",),
@@ -98,7 +98,7 @@ def run(owner,body:Query,clock=None):
     require(db,*tool.permissions)
     if monotonic()-begin>tool.deadline_seconds:
         raise HTTPException(503,"Request exceeded time limit.")
-    if body.remember and out.status=="ok" and p.intent!="habits":
+    if body.remember and p.intent!="delay" and out.status=="ok" and p.intent!="habits":
         require(db,"memory")
         out.thread=db.rpc("remember_topic",{"conversation":str(body.thread) if body.thread else None,
             "topic":p.intent,"lang":p.language}).execute().data

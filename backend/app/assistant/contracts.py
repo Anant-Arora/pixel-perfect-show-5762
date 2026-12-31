@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
 Language = Literal["en", "hi", "hinglish"]
 Intent = Literal["summary","income","spend","search","category","merchant","recurring",
     "refunds","budget","velocity","compare","wealth","assets","history","cashflow",
-    "forecast","liquidity","goals","purchase","scenario","reserve","habits","savings",
+    "forecast","delay","liquidity","goals","purchase","scenario","reserve","habits","savings",
     "education","clarify","unsupported"]
 
 
@@ -14,7 +14,13 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class Scope(Strict):
+class DelayInputs(Strict):
+    payday: date | None = None
+    delay_days: StrictInt | None = Field(None,ge=1,le=90)
+    salary_minor: StrictInt | None = Field(None,gt=0,le=10**11)
+
+
+class Scope(DelayInputs):
     account_id: UUID
     starts: date
     ends: date
@@ -45,7 +51,7 @@ class Plan(Scope):
     topic: str = "budget"
 
 
-class Query(Strict):
+class Query(DelayInputs):
     account_id: UUID
     question: str = Field(min_length=1,max_length=500,pattern=r"\S")
     language: Language | None = None

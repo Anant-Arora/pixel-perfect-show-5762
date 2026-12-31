@@ -48,8 +48,8 @@ def normalize(q):
 
 
 def amount(q, scale):
-    matches = re.findall(r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s*("+"|".join(UNITS)+r")?(?![\w%])", q)
-    if len(matches)!=1:
+    matches = re.findall(r"(?<![\w.−-])(\d[\d,]*(?:\.\d+)?)\s*("+"|".join(UNITS)+r")?(?![\w%])", q)
+    if len(matches)!=1 or re.search(r"[-−]\s*₹?\s*\d",q):
         return None
     digits, unit = matches[0]
     if "," in digits and not re.fullmatch(r"\d{1,3}(?:,\d{2,3})*,\d{3}(?:\.\d+)?",digits):
@@ -115,6 +115,8 @@ def parse(body:Query,a,today):
     if category and category not in CATEGORIES:
         raise ValueError
     intent=next((k for k,v in RULES if re.search(v,q)),"spend" if category or merchant else "clarify")
+    if re.search("salary|payday|वेतन",q) and re.search("delay|late|देरी",q):
+        intent="delay"
     if re.search("net worth|कुल संपत्ति",q):
         intent="wealth"
     if re.search("income|आय|kamai",q) and re.search("spen|expense|खर्च|kharch",q):
@@ -122,7 +124,7 @@ def parse(body:Query,a,today):
     if follow:
         category=category or old.category
         merchant=merchant or old.merchant
-        if intent in ("clarify","refunds","spend"):
+        if intent in ("clarify","refunds","spend") or old.intent=="compare" and "contributed" in q:
             intent=old.intent
     salary=bool(re.search("since (my )?last salary|वेतन से|salary se",q))
     if salary:
@@ -150,23 +152,31 @@ def parse(body:Query,a,today):
         money=money or old.amount
     if re.search("what is (a |an )?|define |meaning|कैसे काम|क्या है|kya hota|how does",q) and not re.search(r"\b(my|mera|meri|mere)\b|मेर",q):
         intent="education"
+    if intent=="scenario" and pct and not when and follow:
+        start,end=old.starts,old.ends
     if re.search(BLOCK,q):
         intent="unsupported"
-    elif re.search(r"\bkal\b|(?<!बीता )कल\b|other account|दूसरा खाता|all accounts|all banks|last year|last quarter|\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\b",q):
+    elif re.search(r"(?<!beeta )\bkal\b|(?<!बीता )कल\b|other account|दूसरा खाता|all accounts|all banks|last year|last quarter|\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\b",q):
         intent="clarify"
     elif (("₹" in q or "inr" in q) and a["currency"]!="INR") or re.search(r"\$|€|£|\busd\b|\beur\b",q):
         intent="clarify"
     elif intent=="forecast" and re.search(r"\d+ (days?|months?|दिन|महीने)",q) and not re.search(r"\b(7|30) (days?|दिन)",q):
+        intent="clarify"
+    elif intent=="delay" and not (body.payday and body.delay_days and body.salary_minor):
+        intent="clarify"
+    elif intent=="scenario" and not pct and not months:
         intent="clarify"
     elif intent in ("purchase","scenario") and not (money or pct):
         intent="clarify"
     elif intent=="budget" and not (money or body.budget_minor or follow and old.budget_minor):
         intent="clarify"
     metric=next((v for k,v in [("balance|बैलेंस","balance"),("liquid","liquidity"),("net flow","net")] if re.search(k,q)),old.metric if follow else "spend")
-    return Plan(account_id=body.account_id,starts=start,ends=end,revision=a["revision"],
+    if intent=="education" and "net worth" in q:
+        q="net worth"
+    return Plan(payday=body.payday,delay_days=body.delay_days,salary_minor=body.salary_minor,account_id=body.account_id,starts=start,ends=end,revision=a["revision"],
         intent=intent,language=lang,category=category,merchant=merchant,reference=body.reference or (old.reference if follow else None),
         gross=bool(re.search("exclude refunds|gross|बिना रिफंड",q) or follow and old.gross),
-        offset=body.offset,budget_minor=body.budget_minor or (money if intent=="budget" else None) or (old.budget_minor if follow else None),
+        offset=body.offset,budget_minor=(money if intent=="budget" else None) or body.budget_minor or (old.budget_minor if follow else None),
         amount=money,pct=int(pct[1]) if pct else old.pct if follow else None,
         months=int(months[1]) if months and intent=="scenario" else old.months if follow else 0,
         horizon=7 if re.search(r"\b7\b|next week|अगले सप्ताह",q) else old.horizon if follow else 30,

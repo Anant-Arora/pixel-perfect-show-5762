@@ -88,6 +88,22 @@ def integrated(owner,p,a,today,portfolio):
         return result(p,a,facts=facts,source="P07/P08",coverage="hypothetical",
             method="Available funds after earmarks less purchase. Compare next-day and delayed purchase over 30 days using recorded obligations. Check reserves and unassigned commitments.",
             refs=[f'reflection/{d["twin"]}/{d["planning"]}'])
+    if k=="delay":
+        from app.planning.model import Plan, Branch, Event, Assumptions
+        if not today<p.payday<=today+timedelta(days=30):
+            return result(p,a,"clarify")
+        plan=Plan(assumptions=Assumptions(income=p.salary_minor,payday=p.payday.day),
+            alternatives=(Branch(name="Delayed",events=(Event(kind="delay",start=p.payday,delay=p.delay_days),)),))
+        ctx=planning.load(owner,aid)
+        src=planning.snapshot(ctx,plan)
+        if src.ledger!=p.revision or src.day!=today or str(src.account)!=str(aid):
+            raise HTTPException(409,"Refresh.")
+        base,late=planning.execute(owner,src,plan).results
+        return result(p,a,facts=[fact("baseline",base.closing,source="P07"),
+            fact("after",late.closing,source="P07"),fact("change",late.closing-base.closing,source="P07"),
+            fact("amount",p.salary_minor,source="input"),fact("days",p.delay_days,"days",source="input")],
+            method=f"30-day closing balances with recorded obligations and monthly salary due {p.payday}. Delay applies once. No other discretionary spending.",
+            refs=[f"planning/{src.twin}/{src.generation}"],source="P07",coverage="hypothetical")
     if k=="goals":
         w=planning.workspace(owner,aid)
         if w["ledger"]!=p.revision or w["day"]!=today or w["currency"]!=a["currency"]:
