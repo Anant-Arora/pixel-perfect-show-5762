@@ -1,0 +1,8 @@
+android/
+ios/
+.expo/
+generated/
+*.jks
+*.keystore
+*.apk
+*.aab
