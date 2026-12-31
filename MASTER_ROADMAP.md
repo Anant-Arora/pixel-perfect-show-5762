@@ -1,5 +1,12 @@
 # Master development roadmap
 
+## P08 · Behavioural financial intelligence · 31 December 2026
+
+[PR #8](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/8)
+
+P08 builds on accepted P07 e3bab28. Keep adaptive learning offline. Require passing verification and isolation checks before merge. Before hosted activation, apply the migration in staging and schedule decision expiry. Next is P09 verified conversational tools. Exclude journal content and preserve account permissions.
+
+
 ## P07 · Decision simulation · 28 December 2026
 
 [PR #7](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/7) builds on P06 main 1ff5798. Synthetic checks cover goal allocation, stress tests, opportunity costs and frozen replay. [Methods and results](docs/SIMULATION_ENGINE.md) · [Examples](docs/SCENARIO_LIBRARY.md) · [Architecture](docs/adr/0007-planning.md).

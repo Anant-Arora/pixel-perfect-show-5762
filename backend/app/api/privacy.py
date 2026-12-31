@@ -14,6 +14,7 @@ class Purpose(str, Enum):
     financial = "financial"
     external_ai = "external_ai"
     behavioural = "behavioural"
+    adaptive = "adaptive"
     journal = "journal"
     recommendations = "recommendations"
     memory = "memory"
@@ -45,8 +46,8 @@ def require(db, *purposes):
 
 
 @router.get("/consent")
-def choices(identity: Identity = Depends(authenticate)):
-    return {"policy_version": VERSION, "permissions": {p.value: allowed(identity.db, p.value) for p in Purpose}}
+def choices(identity: Identity = Depends(authenticate), include_adaptive: bool = False):
+    return {"policy_version": VERSION, "permissions": {p.value: allowed(identity.db, p.value) for p in Purpose if include_adaptive or p != Purpose.adaptive}}
 
 
 @router.put("/consent")

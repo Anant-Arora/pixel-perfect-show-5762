@@ -8,6 +8,15 @@ Review statement rows, reconcile spending and explore the transactions behind ea
 
 </div>
 
+
+## P08 · Behavioural financial intelligence · 31 December 2026
+
+[PR #8](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/8)
+
+Open Reflection and choose an account. Check a purchase without external AI, then opt into Patterns, Labels, Journal, Experiments or Reminders as needed. Apply the [P08 migration](supabase/README.md) first. The old latest-statement purchase input is retired.
+
+[Measures](BEHAVIOURAL_ENGINE.md) · [Consent](CONSENT_MODEL.md) · [Policy](NUDGE_POLICY.md) · [Safeguards](RESPONSIBLE_AI.md) · [API](docs/behaviour-api.md) · [Synthetic results](BEHAVIOURAL_EVALUATION.md)
+
 ## P07 · Financial decisions
 
 Open **Explore scenarios** from the account overview or current financial twin with amounts visible. Enter income, essentials and a monthly funding cap. Add goals or shocks and compare up to three choices with the same baseline. **Replay** uses the saved evidence. **Recalculate copy** uses current data. Nothing is posted to the ledger.

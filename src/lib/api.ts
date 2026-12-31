@@ -4,7 +4,6 @@ import { supabase } from "@/lib/supabase";
 import type {
   ChatAnswerResponse,
   FeedbackResponse,
-  NudgeResponse,
   ProfileResponse,
   SpendingAnalysisResponse,
   UploadResponse,
@@ -154,18 +153,6 @@ export function saveProfile(body: {
   preferences?: Record<string, unknown> | null;
 }) {
   return apiRequest<ProfileResponse>("/profile", {
-    method: "POST",
-    body: JSON.stringify(body),
-  });
-}
-
-export function createNudge(body: {
-  merchant: string;
-  item: string;
-  amount: number;
-  category?: string | null;
-}) {
-  return apiRequest<NudgeResponse>("/nudge", {
     method: "POST",
     body: JSON.stringify(body),
   });

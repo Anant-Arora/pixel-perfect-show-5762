@@ -1,5 +1,12 @@
 # Changelog
 
+## P08 · Behavioural financial intelligence · 31 December 2026
+
+[PR #8](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/8)
+
+Added owner-scoped optional documents, consent withdrawal cleanup, private journal, purchase labels, experiments, 28-day comparisons and replayable reminders. Replaced statement-based /nudge inputs with account and revision requirements. Prior expanded grants require fresh opt-in. Added synthetic regression checks and [migration instructions](supabase/README.md).
+
+
 ## P07 · Decision simulation · 28 December 2026
 
 [PR #7](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/7) builds on P06 main 1ff5798. Synthetic checks cover goal allocation, stress tests, opportunity costs and frozen replay. [Methods and results](docs/SIMULATION_ENGINE.md) · [Examples](docs/SCENARIO_LIBRARY.md) · [Architecture](docs/adr/0007-planning.md).

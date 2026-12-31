@@ -29,13 +29,9 @@ jobs:
           npm install -g npm@11.21.3
           test "npm@$(npm --version)" = "$(node -p 'require("./package.json").packageManager')"
       - run: npm run setup
-      - run: npm ls --depth=0 && python -m pip check
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run test:all
-      - run: npm run build
-      - run: npm run benchmark
+      - run: npm run check
       - run: python backend/verify_forecast.py
+      - run: python backend/behaviour_benchmark.py
       - name: Store coverage summaries
         uses: actions/upload-artifact@v6
         with:
@@ -64,7 +60,7 @@ jobs:
         env:
           PGPASSWORD: disposable_ci_only
         run: |
-          for file in supabase/tests/provider.sql supabase/migrations/*.sql supabase/tests/isolation.sql; do
+          for file in supabase/tests/provider.sql supabase/migrations/*.sql supabase/tests/isolation.sql supabase/tests/habits.sql; do
             psql -X -v ON_ERROR_STOP=1 -h localhost -U postgres -f "$file"
           done
       - uses: actions/setup-python@v6

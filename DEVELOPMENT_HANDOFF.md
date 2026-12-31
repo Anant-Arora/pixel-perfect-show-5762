@@ -1,5 +1,14 @@
 # Development handoff
 
+## P08 · Behavioural financial intelligence · 31 December 2026
+
+[PR #8](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/8)
+
+Behavioural Intelligence & Financial Psychology implemented deterministic reflection, consent-scoped habit measures, a separate journal, purchase labels, experiments, reminder suppression and offline contextual research. See [ADR 0008](docs/adr/0008-behaviour.md), [API](docs/behaviour-api.md), [migration](supabase/README.md) and [evaluation](BEHAVIOURAL_EVALUATION.md).
+
+The feature/p08-behavioural-financial-intelligence branch builds on P07 e3bab28. No new dependencies. Local suites passed 165 backend and 40 frontend tests. Synthetic replay matched all 12,000 records. PostgreSQL tests exercise owner boundaries, withdrawal, erasure, concurrent selection and retention. See PR checks and merge history for canonical commit and verification. No production migration, real-user experiment or device delivery. P09 may consume approved deterministic facts and must exclude journal content.
+
+
 ## P07 · Decision simulation · 28 December 2026
 
 [PR #7](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/7) builds on P06 main 1ff5798. Synthetic checks cover goal allocation, stress tests, opportunity costs and frozen replay. [Methods and results](docs/SIMULATION_ENGINE.md) · [Examples](docs/SCENARIO_LIBRARY.md) · [Architecture](docs/adr/0007-planning.md).

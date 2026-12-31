@@ -1,5 +1,17 @@
 # Product feature matrix
 
+## P08 · Behavioural financial intelligence · 31 December 2026
+
+[PR #8](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/8)
+
+| Capability | Evidence |
+|---|---|
+| Account purchase timing and goals | P03 + P05–P07 snapshots, 30-day branches and separate baseline uncertainty |
+| Optional habits, experiments, intent labels and journal | Authenticated Reflection tabs with separate P02 grants, export and erasure |
+| Reminder history | Deterministic in-app eligibility, silence and replay |
+| Contextual learning | Offline synthetic only. No live targeting or push transport |
+
+
 ## P07 · Decision simulation · 28 December 2026
 
 [PR #7](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/7) builds on P06 main 1ff5798. Synthetic checks cover goal allocation, stress tests, opportunity costs and frozen replay. [Methods and results](docs/SIMULATION_ENGINE.md) · [Examples](docs/SCENARIO_LIBRARY.md) · [Architecture](docs/adr/0007-planning.md).

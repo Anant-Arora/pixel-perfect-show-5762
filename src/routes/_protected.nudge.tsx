@@ -5,7 +5,7 @@ export const Route = createFileRoute("/_protected/nudge")({
   head: () => ({
     meta: [
       { title: "Purchase Nudge — Cashronicle Insight" },
-      { name: "description", content: "Optional purchase nudge based on your uploaded summary." },
+      { name: "description", content: "Account-based purchase reflection and voluntary habits." },
     ],
   }),
   component: NudgePage,

@@ -5,12 +5,12 @@ import { signOut } from "@/services/authentication";
 
 const purposes = {
   financial: "Process statements and store cleaned transactions",
-  external_ai:
-    "Send filtered financial summaries and submitted questions or purchase details to Gemini",
-  behavioural: "Use previous feedback for personalised analysis",
-  journal: "Allow emotional spending journal processing",
-  recommendations: "Generate and save purchase recommendations",
+  external_ai: "Send filtered financial summaries and submitted questions to Gemini",
+  behavioural: "Analyse account habits and store voluntary labels and experiments",
+  journal: "Store private purchase reflections separately",
+  recommendations: "Store personalised reminders and decision history",
   memory: "Save chat history and include recent messages in answers",
+  adaptive: "Allow adaptive learning (reserved, inactive)",
   research: "Allow participation in research",
   notifications: "Allow reminders and notifications",
 };
@@ -26,7 +26,7 @@ export function PrivacyControls() {
   const [code, setCode] = useState("");
   useEffect(() => {
     let alive = true;
-    apiRequest<Preferences>("/privacy/consent")
+    apiRequest<Preferences>("/privacy/consent?include_adaptive=true")
       .then((r) => {
         if (alive) set(r);
       })
@@ -57,6 +57,14 @@ export function PrivacyControls() {
       !confirm("Withdraw permission and permanently clear saved chat?")
     )
       return;
+    if (
+      !granted &&
+      ["financial", "journal", "behavioural", "recommendations", "notifications"].includes(
+        purpose,
+      ) &&
+      !confirm("Withdraw permission and erase linked optional data across all accounts?")
+    )
+      return;
     await apiRequest("/privacy/consent", {
       method: "PUT",
       body: JSON.stringify({ purpose, granted, policy_version: choices.policy_version }),
@@ -68,9 +76,10 @@ export function PrivacyControls() {
     <section className="st-card">
       <h3>Permissions and account security</h3>
       <p className="st-sub">
-        All choices start off. Withdraw at any time. Turning off memory deletes saved chats. Other
-        saved records remain until cleared. Journal, research and notifications are reserved for
-        future features.
+        All choices start off. Turning off memory clears chats. Withdrawing journal or behavioural
+        permission removes its data. Turning off behavioural analysis, recommendations or
+        notifications clears reminder settings and history. Withdrawing financial permission clears
+        all optional habit data and journal entries. Research and adaptive learning remain inactive.
       </p>
       <fieldset disabled={busy} style={{ display: "grid", gap: 12 }}>
         {choices && (
