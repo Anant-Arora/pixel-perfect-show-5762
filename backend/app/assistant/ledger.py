@@ -96,19 +96,24 @@ def ledger(p,a,rows,imports):
         facts=[fact("reduced",spent-saving),fact("savings",saving),fact("before",spent),fact("reduction",p.pct*100,"bps",source="input")]
         method="Hypothetical reduction on observed spending, rounded to nearest minor unit. Other flows unchanged."
     elif k=="compare":
-        if start.day==1 and (end+DAY).day==1 and start.month!=end.month:
+        if start.day==1 and (start.year,start.month)!=(end.year,end.month):
             windows=[]
             while start<=end:
                 nxt=advance(start,1)
-                windows.append((start,nxt-DAY))
+                # Match elapsed calendar days when the current month is partial.
+                cutoff=nxt-DAY if (end+DAY).day==1 else min(nxt-DAY,start+(end.day-1)*DAY)
+                windows.append((start,cutoff))
                 start=nxt
         else:
             prev=advance(start,-1) if start.day==1 else start-(end-start)-DAY
             last=min(start-DAY,prev+(end-start)) if end+DAY!=advance(start,1) else start-DAY
             windows=[(prev,last),(start,end)]
+        if len(windows)>12:
+            return result(p,a,"clarify")
         periods=[reconcile(a,filtered,imports,l,h) for l,h in windows]
         if any(x["coverage"]!="complete" for x in periods):
             return result(p,a,"incomplete")
+        selected=[row for row in selected if any(str(l)<=row["txn_date"]<=str(h) for l,h in windows)]
         prev,now=periods[-2:]
         base=prev["totals"][metric]
         delta=now["totals"][metric]-base
@@ -127,4 +132,3 @@ def ledger(p,a,rows,imports):
     refs.extend("transaction/"+r["id"] for r in selected[:5])
     return result(p,a,"ok" if len(facts)>1 else "unavailable",facts,method,refs,
                   source="Scenario" if k=="scenario" else "P03")
-

@@ -92,4 +92,3 @@ class Answer(Strict):
     thread: UUID | None = None
     elapsed_ms: float = 0
     tool_ms: float = 0
-

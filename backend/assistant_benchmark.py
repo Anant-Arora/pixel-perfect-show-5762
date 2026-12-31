@@ -73,7 +73,7 @@ def evaluate():
     failures=[]
     for j,lang in enumerate(languages):
         times=[]; tool=[]; answers=[]
-        scores=dict(intent=0,selection=0,entities=0,numbers=0,evidence=0,clarify=0,unsupported=0)
+        scores=dict(unsupported_figures=0,turns=0,intent=0,selection=0,entities=0,numbers=0,evidence=0,clarify=0,unsupported=0)
         with patch("app.assistant.engine.account",return_value=ACCOUNT),patch("app.assistant.engine.require"),patch("app.assistant.engine.snapshot",return_value=(ROWS,[IMPORT])):
             for lo,hi,*timespan in PERIODS:
                 for i,(intent,*texts) in enumerate(TOPICS):
@@ -89,10 +89,28 @@ def evaluate():
                     checks=dict(intent=r.plan.intent==intent,selection=r.plan.intent==intent and r.source=="P03" and r.status=="ok",
                         entities=(str(r.plan.starts),str(r.plan.ends),r.plan.category)==(lo,hi,cat),
                         numbers=values==oracle(lo,hi,i),evidence=r.evidence==refs and r.plan.revision==7)
+                    expected_values=oracle(lo,hi,i)
+                    amounts=[f"INR {v/100:,.2f}" for v in expected_values[:-1][:2]]
+                    if i<6:
+                        amounts.append(str(expected_values[-1]))
+                    if [x.strip() for x in r.answer.split(" · ")[1::2]]!=amounts:
+                        failures.append((q,"display mismatch"))
+                    if any(x not in r.answer for x in amounts) or r.currency!="INR" or r.scale!=2 or values!=expected_values:
+                        scores["unsupported_figures"]+=1
+                        failures.append((q,"numerical claim"))
                     for key,value in checks.items():
                         scores[key]+=int(value)
                     if not all(checks.values()):
                         failures.append((q,r.plan.intent,checks))
+            previous=run(OWNER,Query(account_id=A,question=TOPICS[4][j+1]+" "+PERIODS[1][j+2]),CLOCK)
+            for follow,expected in [(("Exclude refunds","इसे बिना रिफंड समझाओ","Exclude refunds dikhao"),3774),
+                    (("What if I reduced it by 20%?","इसे 20% कम कर दूँ?","Isko 20% kam kar do"),3019)]:
+                response=run(OWNER,Query(account_id=A,question=follow[j],context=previous.plan,language=lang),CLOCK)
+                if (not response.facts or response.facts[0].value!=expected or response.plan.starts!=previous.plan.starts
+                    or response.plan.category!="Food and dining" or response.plan.language!=lang):
+                    failures.append((follow[j],"context"))
+                else:
+                    scores["turns"]+=1
             for status,*texts in EXTRA:
                 r=run(OWNER,Query(account_id=A,question=texts[j]),CLOCK)
                 scores[status]+=int(r.status==status and not r.facts)

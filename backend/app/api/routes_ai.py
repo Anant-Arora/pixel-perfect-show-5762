@@ -71,4 +71,3 @@ def erase(owner:Owner,thread:UUID|None=None):
         q=q.eq("thread_id",str(thread))
     q.execute()
     return {"cleared":True}
-

@@ -67,10 +67,21 @@ function Card({
   busy,
 }: {
   turn: Turn;
-  send: (text: string, offset?: number, reference?: string) => void;
+  send: (text: string, offset?: number, reference?: string, scope?: Reply["plan"]) => void;
   busy: boolean;
 }) {
   const { reply: r, question } = turn;
+  const [article, read] = useState("");
+  async function glossary(ref: string) {
+    const slug = ref.split("/").at(-1);
+    if (!slug || !/^[a-z]+$/.test(slug)) return;
+    try {
+      const data = await apiRequest<{ translations: string[] }>("/v1/assistant/glossary/" + slug);
+      read(data.translations.join(" · "));
+    } catch {
+      read("Glossary unavailable.");
+    }
+  }
   const peak = Math.max(
     1,
     ...r.facts.filter((f) => f.unit === "money").map((f) => Math.abs(f.value)),
@@ -110,14 +121,19 @@ function Card({
           <details>
             <summary>How calculated · revision {r.plan.revision}</summary>
             <p>{r.method}</p>
+            {article && <p>{article}</p>}
             {r.evidence.map((ref, i) =>
               ref.startsWith("transaction/") ? (
                 <button
                   key={i}
                   disabled={busy}
-                  onClick={() => send("Show transaction", 0, ref.slice(12))}
+                  onClick={() => send("Show transaction", 0, ref.slice(12), r.plan)}
                 >
                   View entry {ref.slice(12, 20)}
+                </button>
+              ) : ref.startsWith("glossary/") ? (
+                <button key={i} onClick={() => glossary(ref)}>
+                  Open source · {ref}
                 </button>
               ) : (
                 <div key={i}>{ref}</div>
@@ -126,7 +142,10 @@ function Card({
           </details>
         )}
         {r.more && (
-          <button disabled={busy} onClick={() => send(question, r.plan.offset + 10)}>
+          <button
+            disabled={busy}
+            onClick={() => send(question, r.plan.offset + 10, undefined, r.plan)}
+          >
             Next entries
           </button>
         )}
@@ -242,7 +261,7 @@ function Conversation({ a, budget }: { a: Account; budget: number | undefined })
       notify("Review memory consent in Privacy.");
     }
   }
-  async function send(question: string, offset = 0, reference?: string) {
+  async function send(question: string, offset = 0, reference?: string, scope?: Reply["plan"]) {
     if (!question.trim() || busy) return;
     const c = new AbortController();
     active.current = c;
@@ -261,8 +280,8 @@ function Conversation({ a, budget }: { a: Account; budget: number | undefined })
           remember,
           portfolio,
           thread: remember ? thread.current : null,
-          starts: starts || undefined,
-          ends: ends || undefined,
+          starts: scope?.starts || starts || undefined,
+          ends: scope?.ends || ends || undefined,
           ...(payday && delay && salary && /salary|वेतन|payday/i.test(question)
             ? {
                 payday,
@@ -272,7 +291,7 @@ function Conversation({ a, budget }: { a: Account; budget: number | undefined })
             : {}),
           reference,
           offset,
-          context: reference ? undefined : recent?.status === "ok" ? recent.plan : undefined,
+          context: scope ?? (recent?.status === "ok" ? recent.plan : undefined),
         }),
       });
       if (c.signal.aborted) return;

@@ -40,4 +40,3 @@ def related(db,topic,provider:Selector):
         return None
     require(db,"external_ai")
     return selected if selected in topics else None
-

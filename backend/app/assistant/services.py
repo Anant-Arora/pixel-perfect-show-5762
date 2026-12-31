@@ -29,10 +29,12 @@ def integrated(owner,p,a,today,portfolio):
         last=s.history[-1]
         facts=[]
         if k=="reserve":
-            metric=s.indicators["Runway days"]
+            monthly=p.topic=="emergency"
+            metric=s.indicators["Emergency months" if monthly else "Runway days"]
             if metric.reason or metric.numerator is None or not metric.denominator:
                 return result(p,a,"unavailable")
-            facts=[fact("runway",metric.numerator//metric.denominator,"days",source="twin")]
+            facts=[fact("months" if monthly else "runway",metric.numerator//metric.denominator,
+                        "count" if monthly else "days",source="twin")]
         else:
             for name in {"wealth":["net_worth","assets","debt"],"history":["net_worth","liquidity"],
                          "assets":["assets","debt"],"liquidity":["liquidity"]}[k]:
@@ -43,7 +45,7 @@ def integrated(owner,p,a,today,portfolio):
                 before=getattr(s.history[0],name)
                 if before is not None and p.starts!=p.ends:
                     facts.append(fact("change",value-before,detail=name,source="twin"))
-        return result(p,a,facts=facts,method="Currency portfolio. Recorded closing values and change from first close, as known now. Runway assumes no income.",
+        return result(p,a,facts=facts,method="Currency portfolio. Recorded closing values and change from first close, as known now. Runway assumes no income. Emergency months use essential expenses.",
                       refs=[f"twin/{s.revision}/{s.known.isoformat()}",*[f"account/{key}/{v}" for key,v in s.ledger_revisions.items()][:30]],
                       coverage="review" if s.quality["reasons"] else "complete",source="P05")
     if k=="forecast":
@@ -105,6 +107,25 @@ def integrated(owner,p,a,today,portfolio):
             method=f"30-day closing balances with recorded obligations and monthly salary due {p.payday}. Delay applies once. No other discretionary spending.",
             refs=[f"planning/{src.twin}/{src.generation}"],source="P07",coverage="hypothetical")
     if k=="goals":
+        if p.months:
+            from app.ledger.facts import advance
+            from app.planning.model import Plan, Assumptions, Branch
+            ctx=planning.load(owner,aid)
+            horizon=(advance(today,p.months)-today).days
+            proposal=Plan(horizon=horizon,alternatives=(Branch(name="Planned"),))
+            src=planning.snapshot(ctx,proposal)
+            if src.ledger!=p.revision or src.day!=today or str(src.account)!=str(aid):
+                raise HTTPException(409,"Refresh.")
+            cap=sum(g.planned*(5 if g.frequency=="weekly" else 1) for g in src.goals if not g.archived)
+            proposal=proposal.model_copy(update={"assumptions":Assumptions(surplus=min(cap,10**11))})
+            projection=planning.execute(owner,src,proposal).results[0]
+            facts=[]
+            for g in projection.goals[:10]:
+                facts.extend([fact("funded",g.funded,detail=g.name,source="P07"),
+                    fact("target",g.target,detail=g.name,source="P07")])
+            return result(p,a,"ok" if facts else "unavailable",facts,
+                f"Projected by {advance(today,p.months)} from current cash with recorded obligations and planned contributions. No added income or discretionary expenses.",
+                [f"planning/{src.twin}/{src.generation}"],source="P07",coverage="hypothetical")
         w=planning.workspace(owner,aid)
         if w["ledger"]!=p.revision or w["day"]!=today or w["currency"]!=a["currency"]:
             raise HTTPException(409,"Refresh.")
@@ -115,4 +136,3 @@ def integrated(owner,p,a,today,portfolio):
         return result(p,a,"ok" if facts else "unavailable",facts,"Recorded progress for up to ten active goals. Future funding is unconfirmed.",
                       [f'plan/{w["revision"]}/{w["twin"]}'],source="P07",coverage="recorded")
     return result(p,a,"clarify")
-

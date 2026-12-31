@@ -9,7 +9,7 @@ from .contracts import Plan, Query
 
 DAY = timedelta(days=1)
 WORDS = {"dedh":"1.5","डेढ़":"1.5","pachis":"25","pachchis":"25","पच्चीस":"25",
-         "teen":"3","तीन":"3","three":"3","six":"6","छह":"6","chhe":"6","two":"2","दो":"2"}
+         "teen":"3","तीन":"3","seven":"7","thirty":"30","three":"3","six":"6","छह":"6","chhe":"6","two":"2","दो":"2"}
 UNITS = {"k":1000,"thousand":1000,"hazaar":1000,"hazar":1000,"हजार":1000,"हज़ार":1000,
          "lakh":100000,"लाख":100000,"crore":10000000,"करोड़":10000000}
 CATS = {"Food and dining":r"food|dining|khana|khaane|khane|खान|भोजन",
@@ -21,7 +21,7 @@ RULES = [
  ("purchase","purchase|buy|खरीदना|खरीदू|kharid|khareed"),
  ("goals","goal|target|लक्ष्य|lakshya"),
  ("forecast",r"forecast|predict|next (?:month|week|7|30)|अगले|अगला|agle|agla|overrun|future"),
- ("reserve","reserve|runway|emergency|आपात|कितने दिन"),
+ ("reserve","reserve|runway|emergency|months of expenses|how many months|आपात|कितने दिन"),
  ("liquidity","liquid|तरल|नकदी"),
  ("assets","asset|liabilit|debts?|संपत्ति|देनदार|karz"),
  ("history","position|स्थिति|months? ago|महिने पहले|महीने पहले|mahine pehle"),
@@ -107,7 +107,7 @@ def parse(body:Query,a,today):
     old=body.context
     if old and (old.account_id!=body.account_id or old.revision!=a["revision"]):
         raise HTTPException(409,"Account or ledger changed. Start a new question.")
-    follow=bool(old and re.search(r"explain|that|previous 6|exclude refunds|contributed|what about|and last|इसे|समझाओ|samjhao|reduced it|next page|in hindi",q))
+    follow=bool(old and re.search(r"explain|that|previous 6|exclude refunds|contributed|what about|and last|इसे|समझाओ|samjhao|reduced it|kam kar|next page|in hindi",q))
     if "in hindi" in q or "हिंदी में" in q:
         lang="hi"
     category=body.category or next((k for k,v in CATS.items() if re.search(v,q)),None)
@@ -152,13 +152,23 @@ def parse(body:Query,a,today):
         money=money or old.amount
     if re.search("what is (a |an )?|define |meaning|कैसे काम|क्या है|kya hota|how does",q) and not re.search(r"\b(my|mera|meri|mere)\b|मेर",q):
         intent="education"
-    if intent=="scenario" and pct and not when and follow:
-        start,end=old.starts,old.ends
+    if intent=="forecast" and re.search("overrun|over budget|exceed.*budget",q) and not body.budget_minor:
+        intent="clarify"
+    if intent=="goals" and months and not 1<=int(months[1])<=24:
+        raise ValueError
+    if intent in ("purchase","goals","delay","forecast") and when and not follow or intent=="habits" and (start!=today-55*DAY or end!=today):
+        intent="clarify"
+    if intent=="forecast":
+        start=end=today
+    if intent=="compare" and "this month" in q and "last 3 months" in q:
+        start,end=advance(today.replace(day=1),-2),today
     if re.search(BLOCK,q):
         intent="unsupported"
     elif re.search(r"(?<!beeta )\bkal\b|(?<!बीता )कल\b|other account|दूसरा खाता|all accounts|all banks|last year|last quarter|\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\b",q):
         intent="clarify"
     elif (("₹" in q or "inr" in q) and a["currency"]!="INR") or re.search(r"\$|€|£|\busd\b|\beur\b",q):
+        intent="clarify"
+    elif intent=="forecast" and re.search("weeks|years|tomorrow|next year|quarter|next [0-9]+ months",q):
         intent="clarify"
     elif intent=="forecast" and re.search(r"\d+ (days?|months?|दिन|महीने)",q) and not re.search(r"\b(7|30) (days?|दिन)",q):
         intent="clarify"
@@ -173,13 +183,20 @@ def parse(body:Query,a,today):
     metric=next((v for k,v in [("balance|बैलेंस","balance"),("liquid","liquidity"),("net flow","net")] if re.search(k,q)),old.metric if follow else "spend")
     if intent=="education" and "net worth" in q:
         q="net worth"
+    if intent=="scenario" and pct and not follow and not re.search(r"reduce|cut by|कम कर|kam kar|reduc",q):
+        intent="clarify"
+    if intent=="scenario" and re.search(r"\d+\.\d+\s*%|[-−]\s*\d+\s*%",q):
+        intent="clarify"
+    if intent=="scenario" and money and not pct and not re.search("monthly|per month|every month|हर महीने|har mahine",q):
+        intent="clarify"
+    if intent=="spend" and not merchant and re.search(r"\b(at|from) [a-z]",q):
+        intent="clarify"
     return Plan(payday=body.payday,delay_days=body.delay_days,salary_minor=body.salary_minor,account_id=body.account_id,starts=start,ends=end,revision=a["revision"],
         intent=intent,language=lang,category=category,merchant=merchant,reference=body.reference or (old.reference if follow else None),
         gross=bool(re.search("exclude refunds|gross|बिना रिफंड",q) or follow and old.gross),
         offset=body.offset,budget_minor=(money if intent=="budget" else None) or body.budget_minor or (old.budget_minor if follow else None),
         amount=money,pct=int(pct[1]) if pct else old.pct if follow else None,
-        months=int(months[1]) if months and intent=="scenario" else old.months if follow else 0,
+        months=int(months[1]) if months and intent in ("scenario","goals") else old.months if follow else 0,
         horizon=7 if re.search(r"\b7\b|next week|अगले सप्ताह",q) else old.horizon if follow else 30,
         metric=metric,salary=salary or bool(follow and old.salary),
-        topic=next((k for k,v in RULES if re.search(v,q)),"privacy" if "privacy" in q else "unknown"))
-
+        topic=old.topic if follow and intent==old.intent else "emergency" if intent=="reserve" and re.search("months|महीने|mahine",q) else next((k for k,v in RULES if re.search(v,q)),"privacy" if "privacy" in q else "unknown"))

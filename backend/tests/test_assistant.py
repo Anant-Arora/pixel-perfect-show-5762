@@ -181,3 +181,50 @@ def test_authenticated_history():
     finally:
         app.dependency_overrides.clear()
 
+
+
+@pytest.mark.parametrize("question,follow,lang",[
+    ("Food spending yesterday","What if I reduced it by 20%?","en"),
+    ("बीता कल खाने का खर्च","इसे 20% कम कर दूँ?","hi"),
+    ("Beeta kal khane pe kitna kharch","What if I reduced it by 20%?","hinglish")])
+def test_language_scenario(ask,question,follow,lang):
+    r=ask(question,language=lang)
+    assert r.facts[0].value==3774
+    next_turn=ask(follow,context=r.plan,language=lang)
+    assert next_turn.plan.language==lang
+    assert next_turn.facts[0].value==3019
+    assert next_turn.facts[1].value==755
+
+
+def test_planning_engine_through_conversation(ask):
+    from app.planning.model import Source, Goal
+    src=Source(account=A,currency="INR",zone=ACCOUNT["zone"],scale=2,day=TODAY,known=CLOCK,
+               ledger=7,twin=1,generation=1,opening=500000,reserved=0,dues=(),
+               goals=(Goal(id=A,name="Book",target=60000,planned=10000,deadline=date(2027,6,30)),))
+    with patch.object(services.planning,"load"),patch.object(services.planning,"snapshot",return_value=src),patch.object(services.planning,"require"):
+        goal=ask("Can I reach my savings target within six months?")
+        assert [v.value for v in goal.facts]==[60000,60000]
+        late=ask("What if my salary is delayed?",payday=date(2027,1,20),delay_days=17,salary_minor=80000)
+        assert [v.value for v in late.facts[:3]]==[580000,500000,-80000]
+
+
+def test_incomplete_and_ambiguous(ask):
+    assert ask("How much did I spend at Nonesuch?").status=="clarify"
+    assert ask("What if I reduce it by 1.5%?").status=="clarify"
+    assert ask("What happens if I save an additional ₹5,000 monthly?").status=="clarify"
+    assert ask("Budget overrun forecast").status=="clarify"
+    assert ask("Forecast seven months ahead").status=="clarify"
+    assert ask("My account balance").status=="unavailable"
+
+
+def test_mid_month_comparison(ask):
+    r=engine.run(OWNER,Query(account_id=A,question="Compare food expenses for the last three months and explain why this month is higher"),CLOCK.replace(day=15))
+    assert [f.detail for f in r.facts if f.label=="spend"]==[
+        "2026-10-01 – 2026-10-15","2026-11-01 – 2026-11-15","2026-12-01 – 2026-12-15"]
+
+
+def test_forced_change_before_response(ask):
+    with patch.object(engine,"account",side_effect=[ACCOUNT,dict(ACCOUNT,revision=8)]):
+        with pytest.raises(HTTPException) as e:
+            ask("Spending")
+        assert e.value.status_code==409

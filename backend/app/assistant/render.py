@@ -64,4 +64,3 @@ def result(p,a,status="ok",facts=(),method="",refs=(),source="P03",coverage="com
 
 def fact(label,value,unit="money",detail="",source="ledger"):
     return Fact(label=label,value=value,unit=unit,detail=detail,source=source)
-

@@ -1,5 +1,6 @@
 from datetime import datetime
 from time import monotonic
+from uuid import UUID
 from typing import get_args
 from zoneinfo import ZoneInfo
 from fastapi import HTTPException
@@ -8,9 +9,9 @@ from app.api.privacy import require
 from app.ai.safety import validate_ai_payload
 from app.ledger.ingest import SCALES
 from app.ledger.service import account
-from .contracts import Query, Plan, Intent, Answer
+from .contracts import Query, Intent, Answer
 from .language import parse
-from .render import KB, local, result, fact
+from .render import KB, LABELS, display, local, result, fact
 from .ledger import snapshot, ledger
 from .services import integrated, TWIN
 from .provider import related, Gemini
@@ -93,6 +94,12 @@ def run(owner,body:Query,clock=None):
         or out.currency!=a["currency"] or out.scale!=a["scale"] or out.plan.ends>today
         or out.status=="ok" and not out.evidence):
         raise HTTPException(409,"Evidence mismatch.")
+    if out.status=="ok" and p.intent!="education":
+        if not out.facts or out.plan.intent!=p.intent or out.plan.ends!=p.ends or (
+            not p.salary and out.plan.starts!=p.starts):
+            raise HTTPException(409,"Unverified scope.")
+        # The adapter cannot introduce a claim outside the structured evidence.
+        out.answer=" · ".join(local(p,LABELS[f.label])+" · "+display(f,a) for f in out.facts[:2])
     if account(db,p.account_id)["revision"]!=p.revision:
         raise HTTPException(409,"Ledger changed. Refresh.")
     require(db,*tool.permissions)
@@ -100,9 +107,8 @@ def run(owner,body:Query,clock=None):
         raise HTTPException(503,"Request exceeded time limit.")
     if body.remember and p.intent!="delay" and out.status=="ok" and p.intent!="habits":
         require(db,"memory")
-        out.thread=db.rpc("remember_topic",{"conversation":str(body.thread) if body.thread else None,
-            "topic":p.intent,"lang":p.language}).execute().data
+        out.thread=UUID(str(db.rpc("remember_topic",{"conversation":str(body.thread) if body.thread else None,
+            "topic":p.intent,"lang":p.language}).execute().data))
         require(db,"memory")
     out.elapsed_ms=round((monotonic()-begin)*1000,3)
     return Answer.model_validate(out.model_dump(mode="json"))
-
