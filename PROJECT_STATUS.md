@@ -1,5 +1,11 @@
 # Cashronicle status
 
+## P09 · Verified conversational assistant · 31 December 2026
+
+[PR #9](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/9)
+
+P09 implements a read-only financial answer path. Local checks passed 201 backend and 46 frontend tests with 78% backend statement coverage. PostgreSQL isolation passed on the PR. See final GitHub checks for integration status. Production migration and provider evaluation remain pending.
+
 ## P08 · Behavioural financial intelligence · 31 December 2026
 
 [PR #8](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/8)

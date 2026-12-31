@@ -191,13 +191,7 @@ export function AppShell({ initial }: { initial: string }) {
           ) : view === "Reflection" ? (
             <Reflection key={id} />
           ) : view === "Assistant" ? (
-            <div className="legacy">
-              <p>
-                Uses the latest statement context, independent of dashboard filters. Check
-                permissions before sharing details.
-              </p>
-              <Ask />
-            </div>
+            <Ask p={p} key={id} />
           ) : (
             <Workspace {...{ id, p, view, open, update, busy }} />
           )}

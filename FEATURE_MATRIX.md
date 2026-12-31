@@ -1,5 +1,16 @@
 # Product feature matrix
 
+## P09 · Verified conversational assistant · 31 December 2026
+
+[PR #9](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/9)
+
+| Capability | Implementation | Limit |
+|---|---|---|
+| Multilingual Ask | English, Hindi, Hinglish and account-local periods | Finite grammar |
+| Financial evidence | P03 ledger, P05 twin, P06 forecast, P07 projections, P08 reflection | Coverage, horizon and consent gates |
+| User memory | Transient context and optional topic history | No saved transcripts |
+| Education | Versioned glossary and optional related topic | No live provider evaluation |
+
 ## P08 · Behavioural financial intelligence · 31 December 2026
 
 [PR #8](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/8)

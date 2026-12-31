@@ -83,6 +83,7 @@ def exercise(db):
 
     with (
         TestClient(app) as client,
+        TestClient(app, client=("127.0.0.4", 50003)) as assistant,
         TestClient(app, client=("127.0.0.3",50002)) as habits,
         patch("app.api.behaviour.get_supabase_service_client",side_effect=lambda:rest(A,"service_role")),
         TestClient(app, client=("127.0.0.2", 50001)) as studio,
@@ -436,6 +437,7 @@ def exercise(db):
         )
         login(B)
         assert get("/v1/accounts") == []
+        assert assistant.post("/v1/ask",json=dict(account_id=a["id"],question="Income")).status_code==404
         assert not twin()["events"] and not twin()["evidence"]
         assert not get("/privacy/export")["twin_events"]
         post(forecast_path, json=forecast_input, status=404)
@@ -603,7 +605,26 @@ def exercise(db):
             )
             assert r["risks"]["budget"] == 0
             post(base + "/forecast/history", json=body, status=404)
-        print("P03, P05, P06 and P07 integration passed")
+        # Auth is stubbed, but these are real user-scoped PostgREST reads.
+        span=dict(starts="2025-01-01",ends="2025-06-29")
+        payload=dict(account_id=bank["id"],question="मेरा खर्च",**span)
+        expected=get(base+"/summary",params=span)["totals"]["expenditure"]
+        reply=assistant.post("/v1/ask",json=payload)
+        assert reply.status_code==200 and reply.json()["status"]=="ok",reply.text
+        assert reply.json()["facts"][0]["value"]==expected==3600000
+        assert assistant.get("/v1/assistant/history").status_code==403
+        for grant in (True, False):
+            rest(B).rpc("record_consent",dict(scope="memory",allowed=grant,version="2026-12-26")).execute()
+            if grant:
+                saved_topic=assistant.post("/v1/ask",json=dict(payload,remember=True)).json()
+                tid=saved_topic["thread"]
+                assert tid and assistant.get("/v1/assistant/history").json()[0]["content"]=="spend"
+                assert assistant.delete("/v1/assistant/history",params={"thread":tid}).status_code==200
+                assert assistant.get("/v1/assistant/history").json()==[]
+                assert assistant.post("/v1/ask",json=dict(payload,remember=True)).json()["thread"]
+        assert assistant.get("/v1/assistant/history").status_code==403
+        assert not rest(B).table("chat_messages").select("*").execute().data
+        print("P03, P05, P06, P07 and P09 integration passed")
 
 
 if __name__ == "__main__":

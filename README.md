@@ -9,6 +9,14 @@ Review statement rows, reconcile spending and explore the transactions behind ea
 </div>
 
 
+## P09 · Verified conversational assistant · 31 December 2026
+
+[PR #9](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/9)
+
+Open Assistant, choose a ledger account and ask about activity in English, Hindi or Hinglish. Core answers run without an AI key. Review statement coverage and calculation details before relying on a figure. Apply the P09 migration for optional topic history.
+
+[Assistant](CONVERSATIONAL_AI.md) · [API](docs/assistant-api.md) · [Tools](TOOL_REGISTRY.md) · [Retrieval](RAG_ARCHITECTURE.md) · [Evaluation](LLM_EVALUATION.md) · [Safety](AI_SAFETY.md)
+
 ## P08 · Behavioural financial intelligence · 31 December 2026
 
 [PR #8](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/8)

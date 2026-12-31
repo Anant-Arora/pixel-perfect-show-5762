@@ -1,5 +1,11 @@
 # Master development roadmap
 
+## P09 · Verified conversational assistant · 31 December 2026
+
+[PR #9](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/9)
+
+P09 implements account-scoped tools, multilingual grammar, deterministic evidence and consented topic history. P10 can consume the [versioned contract](docs/assistant-api.md) after merge. Maintain synthetic staging until retention, independent language evaluation and deployment rehearsal are complete.
+
 ## P08 · Behavioural financial intelligence · 31 December 2026
 
 [PR #8](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/8)
@@ -163,10 +169,10 @@ Master Control verified PR #3, merge 661d28d and both CI jobs on main. 13 web an
 
 ## P09 · Verified conversational AI
 
-**Pending** · Chats 05 + 07 · Dependencies — P04, plus P06 or P07 for those tools
+**Implemented in PR #9** · Chats 05 + 07 · Dependencies — P04, plus P06 or P07 for those tools
 
 - **Objective** — Make answers traceable to authorised calculations.
-- **Current implementation** — Structured Gemini responses, recent messages and fallback code.
+- **Current implementation** — Typed tools, revision checks, local responses and optional glossary suggestions.
 - **Proposed improvements and technical requirements** — Typed read-only tools, period and currency metadata, evidence IDs, retention and output checks.
 - **Implementation steps** — Route requests to deterministic functions, format verified numbers, validate all prompt inputs, expose citations, support erase and service failure.
 - **Testing requirements** — At least 100 synthetic prompts including ambiguous dates, insufficient history, mixed currency, unavailable provider and revoked memory.

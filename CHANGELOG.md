@@ -1,5 +1,11 @@
 # Changelog
 
+## P09 · Verified conversational assistant · 31 December 2026
+
+[PR #9](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/9)
+
+Replaced latest-upload chat with validated ledger reads and typed responses. Added three-language queries, evidence previews, glossary, scenarios and optional topic history. Updated insights clients must supply account_id. Apply 202612310001_assistant.sql after P08.
+
 ## P08 · Behavioural financial intelligence · 31 December 2026
 
 [PR #8](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/8)
