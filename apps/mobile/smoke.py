@@ -59,5 +59,6 @@ try:
     tap("Exit demo")
     find("Explore demo")
 except Exception:
+    print(adb("logcat", "-b", "crash", "-d", "-t", "60").decode(errors="replace"))
     screenshot("Failure")
     raise

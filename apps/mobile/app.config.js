@@ -41,7 +41,6 @@ module.exports = {
       "android.permission.ACCESS_WIFI_STATE",
       "android.permission.RECEIVE_BOOT_COMPLETED",
       "android.permission.READ_MEDIA_IMAGES",
-      "android.permission.DETECT_SCREEN_CAPTURE",
       "android.permission.WAKE_LOCK",
       "com.google.android.c2dm.permission.RECEIVE",
       "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
