@@ -194,40 +194,6 @@ export function Fade({ children }: Kids) {
   }, [opacity]);
   return <Animated.View style={{ gap: 14, opacity }}>{children}</Animated.View>;
 }
-function useAction() {
-  const [msg, set] = useState(""),
-    [busy, wait] = useState(false),
-    lock = useRef(false);
-  async function run(fn: () => Promise<unknown>, ok = "") {
-    if (lock.current) return;
-    lock.current = true;
-    wait(true);
-    set("");
-    try {
-      await fn();
-      set(ok);
-    } catch (e) {
-      set(e instanceof Error ? e.message : "Please retry.");
-    } finally {
-      lock.current = false;
-      wait(false);
-    }
-  }
-  return {
-    run,
-    busy,
-    status: (
-      <>
-        {busy && <ActivityIndicator accessibilityLabel="Working" />}
-        {!!msg && (
-          <View accessibilityLiveRegion="polite">
-            <T bold>{msg}</T>
-          </View>
-        )}
-      </>
-    ),
-  };
-}
 export function Load<V>({
   path,
   body,

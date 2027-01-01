@@ -14,7 +14,7 @@ imports=[dict(id='example',declared=True,receipt=dict(rows_rejected=0),starts='2
 reports={}
 for start in [1,25]:
     r=engine['reconcile'](account,rows,imports,date(2026,12,start),end,4000000)
-    r['candidates']=engine['recurring'](rows,end)
+    r['candidates']=engine['recurring']([x for x in rows if x['txn_date'] >= str(r['starts'])],end)
     reports[str(r['starts'])]=r
 with open('src/sample.json','w') as out:
     json.dump(dict(account=account,rows=rows[::-1],reports=reports),out,default=str)

@@ -47,6 +47,9 @@ jobs:
       matrix:
         api: [30, 35]
     steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v5
         with:
           name: Cashronicle-demo
@@ -72,16 +75,11 @@ jobs:
             adb shell svc data disable
             adb shell am start -W -S -n com.cashronicle.mobile.demo/.MainActivity
             sleep 12
-            adb exec-out screencap -p > Welcome.png
-            adb shell uiautomator dump /sdcard/ui.xml
-            adb pull /sdcard/ui.xml .
-            python3 -c "import re,subprocess,xml.etree.ElementTree as E; n=next(n for n in E.parse('ui.xml').iter() if 'Explore demo' in str(n.attrib)); x,y,r,b=map(int,re.findall('[0-9]+',n.get('bounds')));subprocess.run(['adb','shell','input','tap',str((x+r)//2),str((y+b)//2)],check=True)"
-            sleep 4
-            adb exec-out screencap -p > Overview.png
-            adb shell uiautomator dump /sdcard/ui.xml
-            adb shell cat /sdcard/ui.xml | grep -qi 'cash flow'
+            python3 apps/mobile/smoke.py
       - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: Android-${{ matrix.api }}
-          path: '*.png'
+          path: |
+            *.png
+            ui.xml

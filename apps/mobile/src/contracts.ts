@@ -73,6 +73,7 @@ export type Requester = <T>(
   signal?: AbortSignal,
 ) => Promise<T>;
 export type Auth = {
+  expired: (fn: () => void) => void;
   restore: () => Promise<Session | null>;
   login: (email: string, pw: string) => Promise<Session | null>;
   register: (email: string, pw: string) => Promise<void>;
