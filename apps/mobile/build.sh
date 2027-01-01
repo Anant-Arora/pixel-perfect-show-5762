@@ -22,6 +22,8 @@ python3 - <<'PY'
 from pathlib import Path
 p=Path('android/app/build.gradle')
 s=p.read_text()
+assert s.count('defaultConfig {') == 1
+s=s.replace("defaultConfig {","defaultConfig {\n        ndk { abiFilters 'arm64-v8a', 'x86_64' }")
 assert 'signingConfigs {' in s and s.count('signingConfig signingConfigs.debug')==2
 s=s.replace('signingConfigs {','''signingConfigs {
         distribution {
@@ -45,7 +47,14 @@ if [ "$TASK" = assembleRelease ]; then
   "$tools/aapt" dump badging "$apk" > manifest.txt
   grep "name='com.cashronicle.mobile.$APP_VARIANT'" manifest.txt
   grep -E 'sdkVersion|targetSdkVersion|native-code' manifest.txt
-  ! grep -E 'android.permission.(READ_SMS|READ_CONTACTS|MANAGE_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE|RECORD_AUDIO|ACCESS_FINE_LOCATION)' manifest.txt || exit 1
+  ! grep -E 'android.permission.(READ_MEDIA_IMAGES|READ_SMS|READ_CONTACTS|MANAGE_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE|RECORD_AUDIO|ACCESS_FINE_LOCATION)' manifest.txt || exit 1
+  grep -Fx "native-code: 'arm64-v8a' 'x86_64'" manifest.txt
+  if [ "$APP_VARIANT" = demo ]; then
+    ! grep -E "uses-permission: name='android.permission.(INTERNET|POST_NOTIFICATIONS)'" manifest.txt || exit 1
+  fi
+  for arch in arm64-v8a x86_64; do
+    unzip -t "$apk" "lib/$arch/libexpo-modules-core.so" "lib/$arch/libhermes.so" "lib/$arch/libreactnative.so"
+  done
   unzip -t "$apk" assets/index.android.bundle
   sha256sum "$apk" | tee "$apk.sha256"
   stat --format=%s "$apk"
