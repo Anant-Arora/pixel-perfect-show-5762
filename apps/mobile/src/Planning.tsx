@@ -1,9 +1,10 @@
+import { Timeline } from "./Timeline";
 import React, { useState } from "react";
 import { randomUUID } from "expo-crypto";
 import { useScope } from "./context";
 import { useAction } from "./action";
 import { Btn, Card, Field, Note, Title, Row, Stat, Bar, Load, T } from "./ui";
-import { day, forecast, minor, query, verify } from "./core";
+import { day, forecast, minor, query, verify, compareScope } from "./core";
 import type { Comparison, Forecast, Goal, Planning, Twin } from "./contracts";
 function decimal(n: number, scale: number) {
   const s = String(n).padStart(scale + 1, "0");
@@ -64,15 +65,15 @@ export function Insights({ page }: { page: string }) {
                   {Object.entries(v.risks).map(([k, x]) => (
                     <Stat key={k} label={k} value={(x * 100).toFixed(1) + "%"} />
                   ))}
-                  <Title>Projected balance</Title>
-                  {v.trajectory.map((d) => (
-                    <Card key={d.day}>
-                      <Stat label={d.day} value={fmt(d.mean_close)} />
-                      <Note>
-                        {fmt(d.low)} to {fmt(d.high)}
-                      </Note>
-                    </Card>
-                  ))}
+                  <Timeline
+                    key={h}
+                    title="Projected balance"
+                    points={v.trajectory.map((d) => ({
+                      date: d.day,
+                      amount: d.mean_close,
+                      detail: fmt(d.low) + " to " + fmt(d.high),
+                    }))}
+                  />
                 </>
               )}
             </>
@@ -137,6 +138,10 @@ function Portfolio({ v, edit }: { v: Twin; edit: boolean }) {
           <Btn label="Later" disabled={ix >= v.history.length - 1} on={() => set(ix + 1)} />
         </Row>
       </Card>
+      <Timeline
+        title="Liquidity"
+        points={v.history.map((x) => ({ date: x.day, amount: x.liquidity }))}
+      />
       <Note>
         Recorded by {v.known} · {v.quality.reasons.join(" · ")}
       </Note>
@@ -253,11 +258,7 @@ function Planner({ v, compare }: { v: Planning; compare: boolean }) {
       refresh();
     });
   function accept(x: Comparison) {
-    verify(
-      x.source.account === a.id &&
-        x.source.currency === a.currency &&
-        (x.stale || x.source.ledger === a.revision),
-    );
+    compareScope(a, x);
     show(x);
   }
   function plan() {

@@ -71,6 +71,7 @@ export type Requester = <T>(
   method?: string,
   body?: unknown,
   signal?: AbortSignal,
+  progress?: (percent: number) => void,
 ) => Promise<T>;
 export type Auth = {
   expired: (fn: () => void) => void;

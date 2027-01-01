@@ -141,7 +141,13 @@ export class Cache {
     this.calls.clear();
     this.data.clear();
   }
-  async run<T>(path: string, method = "GET", body?: unknown, signal?: AbortSignal): Promise<T> {
+  async run<T>(
+    path: string,
+    method = "GET",
+    body?: unknown,
+    signal?: AbortSignal,
+    progress?: (percent: number) => void,
+  ): Promise<T> {
     const read = method === "GET";
     const existing = this.data.get(path);
     if (signal?.aborted) throw Error("Cancelled");
@@ -152,7 +158,7 @@ export class Cache {
     signal?.addEventListener("abort", cancel);
     const timer = setTimeout(cancel, 45000);
     try {
-      const result = await this.send<T>(path, method, body, c.signal);
+      const result = await this.send<T>(path, method, body, c.signal, progress);
       if (c.signal.aborted) throw Error("Cancelled");
       if (!read) this.data.clear();
       else if (!/journal|export|history|consent/.test(path)) {
@@ -166,4 +172,12 @@ export class Cache {
       signal?.removeEventListener("abort", cancel);
     }
   }
+}
+
+export function compareScope(a: Account, x: import("./contracts").Comparison) {
+  verify(
+    x.source.account === a.id &&
+      x.source.currency === a.currency &&
+      (x.stale === true || x.source.ledger === a.revision),
+  );
 }

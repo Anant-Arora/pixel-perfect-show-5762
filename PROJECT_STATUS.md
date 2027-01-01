@@ -1,5 +1,11 @@
 # Cashronicle status
 
+## P10 · Android internal testing · 1 January 2027
+
+[PR #10](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/10)
+
+The first signed synthetic APK installed and launched offline on API 30 and 35 in [run 53093575391](https://github.com/Anant-Arora/pixel-perfect-show-5762/actions/runs/53093575391). Use the latest successful build for the current binary. Connected code has been bundled with placeholder configuration only. No hosted staging, production migration, physical phone, release signing or publication is asserted.
+
 ## P09 · Verified conversational assistant · 31 December 2026
 
 [PR #9](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/9)

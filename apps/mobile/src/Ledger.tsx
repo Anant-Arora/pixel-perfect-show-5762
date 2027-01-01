@@ -1,3 +1,4 @@
+import { Timeline } from "./Timeline";
 import { usePalette, useScope, Palette, Scope, light, dark } from "./context";
 import React, { useState } from "react";
 import { View, FlatList } from "react-native";
@@ -141,6 +142,13 @@ function Overview({ r, page }: { r: Report; page: string }) {
           )}
         </Card>
       ))}
+      <Timeline
+        title="Spending on posting days"
+        points={Object.entries(r.aggregates)
+          .filter(([k]) => k.length === 10)
+          .sort()
+          .map(([date, v]) => ({ date, amount: v.expenditure, detail: v.count + " transactions" }))}
+      />
       <Btn label="Spending breakdown" icon="pie-chart" on={() => go("Spending")} />
       <Btn label="Recurring payments" icon="repeat" on={() => go("Recurring")} />
       <Title>Recent activity</Title>

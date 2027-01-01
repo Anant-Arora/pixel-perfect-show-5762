@@ -37,5 +37,9 @@
     "@types/react": "~19.1.10",
     "tsx": "4.21.0",
     "typescript": "~5.9.2"
+  },
+  "overrides": {
+    "postcss": "8.5.35",
+    "tar": "8.2.4"
   }
 }

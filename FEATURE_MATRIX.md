@@ -1,5 +1,16 @@
 # Product feature matrix
 
+## P10 · Android internal testing · 1 January 2027
+
+[PR #10](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/10)
+
+| Capability | Implemented | Validation boundary |
+|---|---|---|
+| Native internal demo | Offline Android APK, sample dashboard, navigation, read-only evidence | Synthetic emulator journeys |
+| Connected client | Supabase and P02–P09 API adapters | Hosted staging acceptance pending |
+| Release | External signing and AAB configuration | No production signing or Play publication |
+| Notifications | Explicit generic local test | No message ingestion or scheduled delivery |
+
 ## P09 · Verified conversational assistant · 31 December 2026
 
 [PR #9](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/9)

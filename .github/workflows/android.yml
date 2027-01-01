@@ -31,6 +31,17 @@ jobs:
           packages: platform-tools
           log-accepted-android-sdk-licenses: false
       - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.1.12297006'
+      - name: Validate connected bundle isolation with inert configuration
+        env:
+          APP_VARIANT: staging
+          API_ORIGIN: https://api.example.test
+          SUPABASE_URL: https://auth.example.test
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_placeholder
+        run: |
+          node art.cjs
+          npx --no-install expo export --platform android --max-workers 2 --output-dir "$RUNNER_TEMP/stage"
+          grep -aql 'cash-session' "$RUNNER_TEMP"/stage/_expo/static/js/android/*.hbc
+          if grep -aq 'Studio North' "$RUNNER_TEMP"/stage/_expo/static/js/android/*.hbc; then exit 1; fi
       - run: bash build.sh
       - uses: actions/upload-artifact@v6
         with:

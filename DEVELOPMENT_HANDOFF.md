@@ -1,5 +1,13 @@
 # Development handoff
 
+## P10 · Android internal testing · 1 January 2027
+
+[PR #10](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/10)
+
+Android Application Development owns the client and build workflow. Based on P09 main 71d6e30. See [implementation and acceptance steps](apps/mobile/README.md), [architecture](MOBILE_ARCHITECTURE.md) and [ADR 0010](docs/adr/0010-mobile.md). The change introduces an isolated npm lockfile, native screens, tests, release variants and Android CI. No migration or API change. Existing P02–P09 services remain authoritative.
+
+The initial APK passed offline installation and launch on API 30 and 35. Check final head and merge runs separately. Use synthetic staging for redirects, consent enforcement, import recovery and result parity. Open gates include real-device testing, audit findings, accessibility and security review, release keys, hosted verification and store approval. Next step is independent P10 acceptance by Master Control.
+
 ## P09 · Verified conversational assistant · 31 December 2026
 
 [PR #9](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/9)

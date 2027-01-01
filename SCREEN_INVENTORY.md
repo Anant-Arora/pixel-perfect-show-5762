@@ -1,5 +1,18 @@
 # Cashronicle screen inventory
 
+## P10 · Android internal testing · 1 January 2027
+
+[PR #10](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/10)
+
+| Destination | Offline demo | Additional connected paths |
+|---|---|---|
+| Welcome | Synthetic onboarding | Email registration, verification, recovery, TOTP and unlock |
+| Home | Period switch, budget, spending groups, calendar, recurring evidence | Account creation, date range and session budget |
+| Activity | Merchant search, details and drill-downs | Manual posting, CSV preview and confirmation, history, correction, labels and journal |
+| Explore | Sample twin, goals and insufficient forecast evidence | Valuations, time cutoffs, forecasts, goal edits, purchase and emergency comparisons, habits, experiments, reflection, preferences and feedback |
+| Ask | Two ledger examples | P09 questions, evidence, follow-up context, glossary and optional topic history |
+| Profile | Theme, accounts and exit | Preferences, consent, screen protection, biometric lock, export, deletion and logout |
+
 ## P04 · Responsive financial workspace · 26 December 2026
 
 [PR #4](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/4) · Synthetic verification only. No hosted database or production deployment.

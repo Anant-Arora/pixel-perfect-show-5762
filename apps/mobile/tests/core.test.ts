@@ -147,3 +147,14 @@ test("redacted error messages guide retry and reauthentication", () => {
   assert.match(explain(409), /Refresh/);
   assert.match(explain(503), /retry/);
 });
+import { compareScope } from "../src/core";
+test("scenario replay distinguishes frozen and current revisions", () => {
+  const x = {
+    source: { account: a.id, ledger: 0, currency: a.currency },
+    stale: false,
+    results: [],
+  };
+  assert.throws(() => compareScope(a, x));
+  compareScope(a, { ...x, stale: true });
+  assert.throws(() => compareScope({ ...a, id: "other" }, { ...x, stale: true }));
+});

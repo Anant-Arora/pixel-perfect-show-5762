@@ -13,6 +13,8 @@ export function AccountForm({ user, refresh }: { user: Session; refresh: () => v
   const { api } = useScope(),
     { run, status } = useAction(),
     [label, set] = useState(""),
+    [opening, amount] = useState(""),
+    [anchor, recorded] = useState(""),
     [currency, cc] = useState(user.currency || "INR"),
     [zone, tz] = useState(user.zone || "Asia/Kolkata");
   return (
@@ -21,6 +23,8 @@ export function AccountForm({ user, refresh }: { user: Session; refresh: () => v
       <Field label="Name" value={label} onChangeText={set} />
       <Field label="Currency code" value={currency} onChangeText={cc} />
       <Field label="Time zone" value={zone} onChangeText={tz} />
+      <Field label="Opening balance · optional" value={opening} onChangeText={amount} />
+      <Field label="Opening day · YYYY-MM-DD" value={anchor} onChangeText={recorded} />
       {status}
       <Btn
         label="Create account"
@@ -28,7 +32,24 @@ export function AccountForm({ user, refresh }: { user: Session; refresh: () => v
         on={() =>
           run(async () => {
             today(zone);
-            await api("/v1/accounts", "POST", { label, currency, zone });
+            const scale = new Intl.NumberFormat("en", {
+              style: "currency",
+              currency,
+            }).resolvedOptions().maximumFractionDigits;
+            if (opening || anchor) range(anchor, anchor);
+            await api("/v1/accounts", "POST", {
+              label,
+              currency,
+              zone,
+              ...(opening
+                ? {
+                    opening_day: anchor,
+                    opening_minor:
+                      minor(opening.replace(/^-/, ""), scale ?? 2, true) *
+                      (opening.startsWith("-") ? -1 : 1),
+                  }
+                : {}),
+            });
             refresh();
           })
         }
@@ -116,6 +137,7 @@ export function Entry() {
 export function Imports() {
   const { api, base, refresh, fmt, a } = useScope(),
     [batch, set] = useState<Batch>(),
+    [percent, progress] = useState(0),
     [keep, choose] = useState<number[]>([]),
     [offset, page] = useState(0),
     { run, status, busy } = useAction();
@@ -134,10 +156,17 @@ export function Imports() {
           below or selected again.
         </Note>
         <Btn
-          label={busy ? "Processing…" : "Pick statement"}
+          label={
+            busy
+              ? percent === 100
+                ? "Reviewing…"
+                : "Uploading " + percent + "%"
+              : "Pick statement"
+          }
           disabled={busy}
           on={() =>
             run(async () => {
+              progress(0);
               nativePicker.open = true;
               const selection = await picker
                 .getDocumentAsync({
@@ -158,7 +187,7 @@ export function Imports() {
                   name: "statement.csv",
                 } as unknown as Blob);
                 form.append("options", "{}");
-                show(await api<Batch>(path + "/preview", "POST", form));
+                show(await api<Batch>(path + "/preview", "POST", form, undefined, progress));
               } finally {
                 if (f.uri.startsWith(files.cacheDirectory!))
                   await files.deleteAsync(f.uri, { idempotent: true });

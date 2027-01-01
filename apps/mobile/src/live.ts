@@ -156,7 +156,13 @@ const identity: Auth = {
 export const adapter: Adapter = {
   demo: false,
   auth: identity,
-  async api<T>(path: string, method = "GET", body?: unknown, signal?: AbortSignal) {
+  async api<T>(
+    path: string,
+    method = "GET",
+    body?: unknown,
+    signal?: AbortSignal,
+    progress?: (percent: number) => void,
+  ) {
     const id = owner,
       g = generation;
     const {
@@ -175,8 +181,11 @@ export const adapter: Adapter = {
       },
       body: form ? body : JSON.stringify(body),
     };
-    const send = () => fetch(cfg.api + path, opts);
-    let r: Response;
+    const send = () =>
+      form
+        ? upload(cfg.api + path, body, opts.headers.Authorization, signal, progress)
+        : fetch(cfg.api + path, opts);
+    let r: Pick<Response, "status" | "ok" | "text">;
     try {
       r = await send();
     } catch {
@@ -201,3 +210,35 @@ export const adapter: Adapter = {
     return data as T;
   },
 };
+
+function upload(
+  url: string,
+  body: FormData,
+  authorization: string,
+  signal?: AbortSignal,
+  progress?: (n: number) => void,
+) {
+  return new Promise<Pick<Response, "status" | "ok" | "text">>((resolve, reject) => {
+    const xhr = new XMLHttpRequest(),
+      abort = () => xhr.abort();
+    if (signal?.aborted) {
+      reject(Error("Cancelled"));
+      return;
+    }
+    signal?.addEventListener("abort", abort);
+    xhr.open("POST", url);
+    xhr.setRequestHeader("Authorization", authorization);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && e.total) progress?.(Math.floor((100 * e.loaded) / e.total));
+    };
+    xhr.onload = () =>
+      resolve({
+        ok: xhr.status >= 200 && xhr.status < 300,
+        status: xhr.status,
+        text: async () => xhr.responseText,
+      });
+    xhr.onerror = xhr.onabort = xhr.ontimeout = () => reject(Error("Upload interrupted"));
+    xhr.onloadend = () => signal?.removeEventListener("abort", abort);
+    xhr.send(body);
+  });
+}

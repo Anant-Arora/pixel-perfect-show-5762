@@ -1,5 +1,13 @@
 # Cashronicle design system audit
 
+## P10 · Android internal testing · 1 January 2027
+
+[PR #10](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/10)
+
+Android uses forest #073937 with mint #C4FFAE on key surfaces, ink #102F30 and muted #526769 over #F3F6F4. Dark surfaces use #091D1E and #142E30. The native type scale uses 14 for supporting text, 15 for body, 22 for section headings and 30–34 for headline values. Financial figures use tabular numerals. Unknown amounts are explicit.
+
+Use 16-unit screen gutters, 18-unit card padding, 48-unit touch controls and safe areas. Preserve system font scaling and reduced motion. Give each chart a selectable value and date. Hiding amounts removes the corresponding chart. Never use colour alone for risk.
+
 ## P04 · Responsive financial workspace · 26 December 2026
 
 [PR #4](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/4) · Synthetic verification only. No hosted database or production deployment.
