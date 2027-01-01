@@ -26,6 +26,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: npm install -g npm@11.21.3 && npm ci && npm run check
+      - uses: android-actions/setup-android@v3
       - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.1.12297006'
       - run: bash build.sh
       - uses: actions/upload-artifact@v6
@@ -46,6 +47,11 @@ jobs:
       - uses: actions/download-artifact@v5
         with:
           name: Cashronicle-demo
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
       - run: sudo chmod 666 /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
