@@ -1,5 +1,11 @@
 # Cashronicle component audit
 
+## P10 · Android internal testing · 1 January 2027
+
+[PR #10](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/10)
+
+The native [component set](apps/mobile/src/ui.tsx) includes T, Title, Note, Card, Row, Stat, Btn, Field, Bar, Fade and Load. Palette controls appearance. Scope supplies the selected account, formatter, permissions, request client and refresh action. Timeline offers labelled selectable observations. Activity uses FlatList and 30 transactions plus one lookahead. Imports pages the preview in groups of 20. Gate owns connected authentication and lifecycle transitions.
+
 ## P04 · Responsive financial workspace · 26 December 2026
 
 [PR #4](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/4) · Synthetic verification only. No hosted database or production deployment.

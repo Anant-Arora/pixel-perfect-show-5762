@@ -1,5 +1,11 @@
 # Master development roadmap
 
+## P10 · Android internal testing · 1 January 2027
+
+[PR #10](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/10)
+
+P10 adds the Android client and internal APK pipeline on P09 main 71d6e30. Require Android build, emulator and engineering checks for integration. Keep physical-device acceptance, hosted identity and data isolation checks, accessibility review and dependency remediation open before production. P11 awaits Master Control.
+
 ## P09 · Verified conversational assistant · 31 December 2026
 
 [PR #9](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/9)

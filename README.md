@@ -8,6 +8,14 @@ Review statement rows, reconcile spending and explore the transactions behind ea
 
 </div>
 
+## P10 · Android internal testing · 1 January 2027
+
+[PR #10](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/10)
+
+[Install the Android demonstration](apps/mobile/README.md) · [Mobile architecture](MOBILE_ARCHITECTURE.md) · [Android builds](https://github.com/Anant-Arora/pixel-perfect-show-5762/actions/workflows/android.yml)
+
+Download the Cashronicle-demo artifact from a successful run. It contains a signed standalone APK with synthetic records. No production rollout has occurred.
+
 
 ## P09 · Verified conversational assistant · 31 December 2026
 

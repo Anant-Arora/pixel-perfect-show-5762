@@ -1,5 +1,11 @@
 # Changelog
 
+## P10 · Android internal testing · 1 January 2027
+
+[PR #10](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/10)
+
+Added a native Expo and React Native client, isolated synthetic fixtures, authenticated API integration, interactive account views, platform-backed credential storage and a signed APK workflow with offline Android smoke tests. No server schema, API or web behaviour changes.
+
 ## P09 · Verified conversational assistant · 31 December 2026
 
 [PR #9](https://github.com/Anant-Arora/pixel-perfect-show-5762/pull/9)
